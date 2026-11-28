@@ -1,0 +1,156 @@
+/* Client booking flow — mobile-first RTL. */
+
+.booking-header {
+  width: min(100% - 2rem, 36rem);
+  margin-inline: auto;
+  padding: 1.5rem 0 0.25rem;
+}
+
+.booking-header h1 {
+  margin-bottom: 0.35rem;
+}
+
+.booking-header .lede {
+  margin: 0;
+}
+
+.booking-main {
+  width: min(100% - 2rem, 36rem);
+  margin-inline: auto;
+  padding-block: 1rem 2.5rem;
+}
+
+.booking-step[hidden] {
+  display: none !important;
+}
+
+.booking-step h2 {
+  margin: 0 0 0.75rem;
+  font-size: 1.35rem;
+  font-weight: 600;
+}
+
+.summary-line {
+  margin-bottom: 1rem;
+}
+
+.text-back {
+  display: inline-block;
+  margin-bottom: 0.85rem;
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  color: var(--muted);
+  text-decoration: underline;
+  cursor: pointer;
+  min-height: 2.5rem;
+}
+
+.form-error {
+  margin: 0 0 1rem;
+  padding: 0.75rem 0.9rem;
+  border: 1px solid color-mix(in srgb, var(--error) 35%, var(--border));
+  border-radius: 0.6rem;
+  background: color-mix(in srgb, var(--error) 8%, var(--surface));
+  color: var(--error);
+}
+
+.choice-list {
+  display: grid;
+  gap: 0.75rem;
+}
+
+.choice-card {
+  display: grid;
+  gap: 0.25rem;
+  width: 100%;
+  padding: 1rem 1.1rem;
+  border: 1px solid var(--border);
+  border-radius: 0.75rem;
+  background: var(--surface);
+  text-align: start;
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+  min-height: 3.5rem;
+}
+
+.choice-card:hover,
+.choice-card:focus-visible {
+  border-color: var(--text);
+  outline: none;
+}
+
+.choice-card strong {
+  font-size: 1.05rem;
+}
+
+.slot-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.65rem;
+}
+
+.slot-btn {
+  min-height: 2.85rem;
+  padding: 0.55rem 0.4rem;
+  border: 1px solid var(--border);
+  border-radius: 0.6rem;
+  background: var(--surface);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.slot-btn:hover,
+.slot-btn:focus-visible,
+.slot-btn[aria-pressed="true"] {
+  border-color: var(--text);
+  background: var(--text);
+  color: var(--surface);
+  outline: none;
+}
+
+.confirm-card {
+  padding: 1.15rem 1.2rem;
+  margin-bottom: 1.25rem;
+  border: 1px solid color-mix(in srgb, var(--ok) 35%, var(--border));
+  border-radius: 0.75rem;
+  background: color-mix(in srgb, var(--ok) 8%, var(--surface));
+}
+
+.confirm-body {
+  margin: 0;
+  color: var(--text);
+  white-space: pre-line;
+}
+
+button.secondary {
+  width: 100%;
+  min-height: 2.75rem;
+  padding: 0.65rem 1rem;
+  border: 1px solid var(--border);
+  border-radius: 0.6rem;
+  font: inherit;
+  font-weight: 600;
+  background: var(--surface);
+  color: var(--text);
+  cursor: pointer;
+}
+
+#booking-form button[type="submit"],
+#load-slots {
+  width: 100%;
+}
+
+#load-slots:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+@media (max-width: 360px) {
+  .slot-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}

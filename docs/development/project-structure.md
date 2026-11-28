@@ -71,7 +71,7 @@ tzamot/
 │   └── .env.example                ✅ every config key with local defaults
 │
 ├── frontend/                       static shell ready; booking UI planned
-│   ├── index.html                  ✅ Hebrew RTL shell; calls `/health` on load
+│   ├── index.html                  ✅ Client booking flow (services → date → slots → form)
 │   ├── admin.html                  ✅ unlisted mobile shell (services / hours / schedule / settings)
 │   ├── css/
 │   │   ├── base.css                ✅ system font stack, mobile-first base

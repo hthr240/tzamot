@@ -5,8 +5,9 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>צמות</title>
     <link rel="stylesheet" href="css/base.css" />
+    <link rel="stylesheet" href="css/booking.css" />
   </head>
-  <body>
+  <body class="booking-app">
     <div
       id="api-loading"
       class="api-loading-bar"
@@ -16,64 +17,113 @@
     >
       טוען…
     </div>
-    <main>
+
+    <header class="booking-header">
       <h1>צמות</h1>
-      <p>עמוד הלקוח. בשלב זה בודקים רק שהשרת זמין.</p>
+      <p class="lede">קביעת תור בקלות — בלי הרשמה.</p>
+    </header>
+
+    <main class="booking-main">
+      <p id="booking-error" class="form-error" hidden></p>
+
       <section
-        id="health-status"
-        class="status"
-        data-state="loading"
-        aria-live="polite"
+        id="step-services"
+        class="booking-step"
+        aria-labelledby="services-title"
       >
-        <strong class="loading-dot">בודקים את השרת</strong>
+        <h2 id="services-title">בחרי שירות</h2>
+        <div id="services-list" class="choice-list" aria-live="polite"></div>
+        <p id="services-empty" class="meta" hidden>אין שירותים פעילים כרגע.</p>
+      </section>
+
+      <section
+        id="step-date"
+        class="booking-step"
+        hidden
+        aria-labelledby="date-title"
+      >
+        <button type="button" class="text-back" data-back="services">
+          חזרה לשירותים
+        </button>
+        <h2 id="date-title">בחרי תאריך</h2>
+        <p id="selected-service-summary" class="meta summary-line"></p>
+        <div class="stack">
+          <label for="booking-date">תאריך</label>
+          <input id="booking-date" type="date" required />
+          <button type="button" id="load-slots" disabled>הצגת שעות פנויות</button>
+        </div>
+      </section>
+
+      <section
+        id="step-slots"
+        class="booking-step"
+        hidden
+        aria-labelledby="slots-title"
+      >
+        <button type="button" class="text-back" data-back="date">
+          חזרה לתאריך
+        </button>
+        <h2 id="slots-title">בחרי שעה</h2>
+        <p id="slots-summary" class="meta summary-line"></p>
+        <div id="slots-list" class="slot-grid" aria-live="polite"></div>
+        <p id="slots-empty" class="meta" hidden>אין שעות פנויות ביום הזה.</p>
+      </section>
+
+      <section
+        id="step-details"
+        class="booking-step"
+        hidden
+        aria-labelledby="details-title"
+      >
+        <button type="button" class="text-back" data-back="slots">
+          חזרה לשעות
+        </button>
+        <h2 id="details-title">פרטים לאישור</h2>
+        <p id="details-summary" class="meta summary-line"></p>
+        <form id="booking-form" class="stack" autocomplete="on">
+          <label for="client-name">שם מלא</label>
+          <input
+            id="client-name"
+            name="client_name"
+            type="text"
+            maxlength="255"
+            required
+            autocomplete="name"
+          />
+          <label for="client-phone">טלפון</label>
+          <input
+            id="client-phone"
+            name="client_phone"
+            type="tel"
+            inputmode="tel"
+            maxlength="32"
+            minlength="9"
+            required
+            autocomplete="tel"
+            placeholder="05XXXXXXXX"
+          />
+          <button type="submit" id="booking-submit">אישור התור</button>
+        </form>
+      </section>
+
+      <section
+        id="step-confirm"
+        class="booking-step"
+        hidden
+        aria-labelledby="confirm-title"
+      >
+        <h2 id="confirm-title">התור נקבע</h2>
+        <div class="confirm-card" aria-live="polite">
+          <p id="confirm-body" class="confirm-body"></p>
+        </div>
+        <button type="button" id="book-another" class="secondary">
+          קביעת תור נוסף
+        </button>
       </section>
     </main>
 
     <script src="js/config.js"></script>
     <script src="js/api.js"></script>
-    <script>
-      const statusEl = document.getElementById("health-status");
-
-      function setLoading(loading) {
-        defaultOnLoading(loading);
-        if (!loading) {
-          return;
-        }
-        statusEl.dataset.state = "loading";
-        statusEl.innerHTML =
-          '<strong class="loading-dot">בודקים את השרת</strong>';
-      }
-
-      function showOk(data) {
-        statusEl.dataset.state = "ok";
-        statusEl.innerHTML = `
-          <strong>השרת פעיל</strong>
-          <p class="meta">סביבה: ${data.env} · מסד נתונים: ${data.database}</p>
-        `;
-      }
-
-      function showError(message) {
-        statusEl.dataset.state = "error";
-        statusEl.innerHTML = `
-          <strong>לא ניתן להתחבר לשרת</strong>
-          <p class="meta">${message}</p>
-        `;
-      }
-
-      apiRequest("/health", {}, { onLoading: setLoading })
-        .then(({ data }) => {
-          if (data && data.status === "ok") {
-            showOk(data);
-            return;
-          }
-          showError("השרת השיב שיש בעיה.");
-        })
-        .catch((error) => {
-          showError(
-            (error && error.userMessage) ||
-              "ייתכן שה־API לא רץ. הריצי את המפעיל המקומי ונסי שוב.",
-          );
-        });
-    </script>
+    <script src="js/booking.js"></script>
   </body>
 </html>

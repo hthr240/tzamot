@@ -32,12 +32,12 @@ Track work in the milestone and
 
 ### Frontend — client flow
 
-- [ ] Landing page listing all active services (name, price, duration)
-- [ ] Simple calendar / date picker
-- [ ] Fetch and display slots dynamically for the chosen service + date
-- [ ] Booking form (full name, phone) and success confirmation screen
-- [ ] Handle `409` gracefully: refresh slots and show a friendly message
-- [ ] Wire admin schedule views to real appointments
+- [x] Landing page listing all active services (name, price, duration) — #93
+- [x] Simple calendar / date picker — #93
+- [x] Fetch and display slots dynamically for the chosen service + date — #93
+- [x] Booking form (full name, phone) and success confirmation screen — #93
+- [ ] Handle `409` gracefully: refresh slots and show a friendly message — #94
+- [ ] Wire admin schedule views to real appointments — #95
 
 ### Automated testing
 
