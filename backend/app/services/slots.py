@@ -1,4 +1,4 @@
-"""Pure slot-finding for a service on one calendar day (ADR-012)."""
+"""Slot-finding for a service on one calendar day (ADR-012)."""
 
 from __future__ import annotations
 
@@ -7,17 +7,28 @@ from datetime import date, datetime, time, timedelta
 from typing import Protocol
 from zoneinfo import ZoneInfo
 
+from sqlalchemy import select
+from sqlalchemy.orm import Session
+
+from app.models import Appointment, Availability, Service
 from app.services.availability import JERUSALEM, business_today
 
 # Re-export so callers/tests can import the business clock from one place.
 __all__ = [
     "InactiveServiceError",
     "JERUSALEM",
+    "ServiceNotFoundError",
     "available_slots",
     "business_now",
     "business_today",
+    "format_slot",
+    "list_slots_for_service_date",
     "overlaps",
 ]
+
+
+class ServiceNotFoundError(LookupError):
+    """Raised when ``service_id`` does not exist."""
 
 
 class InactiveServiceError(ValueError):
@@ -111,3 +122,67 @@ def available_slots(
             cursor += step
 
     return sorted(slots)
+
+
+def format_slot(start: time) -> str:
+    """Serialize a local start time as ``HH:MM`` for the API."""
+    return start.strftime("%H:%M")
+
+
+def appointments_overlapping_day(
+    db: Session,
+    day: date,
+    *,
+    tz: ZoneInfo = JERUSALEM,
+) -> list[Appointment]:
+    """Load appointments whose interval intersects the local calendar ``day``."""
+    day_start = datetime.combine(day, time.min, tzinfo=tz)
+    day_end = day_start + timedelta(days=1)
+    return list(
+        db.scalars(
+            select(Appointment)
+            .where(
+                Appointment.starts_at < day_end,
+                Appointment.ends_at > day_start,
+            )
+            .order_by(Appointment.starts_at, Appointment.id)
+        ).all()
+    )
+
+
+def list_slots_for_service_date(
+    db: Session,
+    *,
+    service_id: int,
+    day: date,
+    step_minutes: int,
+    now: datetime | None = None,
+    tz: ZoneInfo = JERUSALEM,
+) -> list[time]:
+    """Load service, windows, and appointments, then run :func:`available_slots`.
+
+    Missing services raise :class:`ServiceNotFoundError`. Inactive services raise
+    :class:`InactiveServiceError`.
+    """
+    service = db.scalars(select(Service).where(Service.id == service_id)).one_or_none()
+    if service is None:
+        raise ServiceNotFoundError(f"service {service_id} not found")
+
+    windows = list(
+        db.scalars(
+            select(Availability)
+            .where(Availability.date == day)
+            .order_by(Availability.start_time, Availability.id)
+        ).all()
+    )
+    appointments = appointments_overlapping_day(db, day, tz=tz)
+    return available_slots(
+        day=day,
+        duration_minutes=service.duration_minutes,
+        windows=windows,
+        appointments=appointments,
+        step_minutes=step_minutes,
+        is_active=service.is_active,
+        now=now,
+        tz=tz,
+    )

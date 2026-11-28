@@ -19,7 +19,7 @@ Track work in the milestone and
 - [x] Core function: given a date and service, windows, and appointments, return only start times that fit `duration_minutes` — #88; `app/services/slots.py`
 - [x] Decide `SLOT_STEP_MINUTES` (**30**) — #87; [ADR-012](../decisions.md#adr-012-slot-step-of-30-minutes)
 - [x] Exclude past times for today (and past dates → `[]`) — #88
-- [ ] `GET /slots?service_id=&date=`
+- [x] `GET /slots?service_id=&date=` — #89; sorted `HH:MM` list; missing/disabled → 404; past dates → `[]`
 
 ### Backend — Booking API
 
