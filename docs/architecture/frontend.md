@@ -42,6 +42,7 @@ stateDiagram-v2
 - The base URL differs per environment (`http://localhost:8000` locally, `https://api.tzamot.co.il` in production). `js/config.js` picks it by hostname.
 - While a request is in flight, `apiRequest` toggles `body.api-loading` and shows `#api-loading` unless the caller passes a custom `onLoading` hook.
 - Failed responses set `error.userMessage` with a **friendly Hebrew** string — at least for 401, 409, 422, and 500 (plus a network-failure fallback). Example: `409` → "השעה הזו נתפסה הרגע, אנא בחרי שעה אחרת".
+- On booking **409**, `booking.js` keeps that message, re-fetches `GET /slots`, and returns the client to the slot grid so they can pick another time without reloading the page.
 - Admin calls under `/admin/*` automatically send `Authorization: Bearer <token>` from `sessionStorage` (`tzamot_admin_token`) via `getAdminToken` / `setAdminToken`. The token matches `ADMIN_TOKEN` in `backend/.env` locally (`dev-token` in `.env.example`) and must **never** be committed. The owner enters it on `admin.html`. See [ADR-011](../decisions.md#adr-011-static-admin_token-bearer-auth).
 
 ## UI conventions

@@ -36,7 +36,7 @@ Track work in the milestone and
 - [x] Simple calendar / date picker — #93
 - [x] Fetch and display slots dynamically for the chosen service + date — #93
 - [x] Booking form (full name, phone) and success confirmation screen — #93
-- [ ] Handle `409` gracefully: refresh slots and show a friendly message — #94
+- [x] Handle `409` gracefully: refresh slots and show a friendly message — #94
 - [ ] Wire admin schedule views to real appointments — #95
 
 ### Automated testing
