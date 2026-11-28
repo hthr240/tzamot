@@ -78,20 +78,33 @@ but keep their number.
 Sprint 1 is complete (historical orders 1–21). Sprint 2 is complete
 (historical orders 1–9 for #62–#70; milestone and stories #58–#61 closed).
 
-Sprint 3 work queue (see [Sprint 3](../roadmap/sprint-3.md#execution-order)):
+Sprint 3 **engine** (#87–#96) is complete. **Closeout** queue (see
+[Sprint 3](../roadmap/sprint-3.md#execution-order)):
 
 | Execution order | Task |
 |---|---|
-| 1 | #87 — Decide `SLOT_STEP_MINUTES` (proposed 30) *(next)* |
-| 2 | #88 — Slot algorithm + edge-case tests |
-| 3 | #89 — `GET /slots?service_id=&date=` |
-| 4 | #90 — `POST /appointments` with transactional re-validation + `409` |
-| 5 | #91 — Optional Postgres exclusion constraint |
-| 6 | #92 — `GET/DELETE /admin/appointments` |
-| 7 | #93 — Client booking UI (services → date → slots → form) |
-| 8 | #94 — Client `409` handling |
-| 9 | #95 — Wire admin schedule to live appointments |
-| 10 | #96 — Concurrency test + frozen-time harness |
+| 11 | #107 — `SLOT_STEP_MINUTES` → 15 *(next)* |
+| 12 | #108 — Phone `05` + 10 digits |
+| 13 | #109 — Booking Back on every step |
+| 14 | #110 — Admin opens on Settings |
+| 15 | #111 — Sprint 3 close-out (demo, docs, close milestone) |
+
+Sprint 4 **polish** (after Sprint 3 closes; see
+[Sprint 4](../roadmap/sprint-4.md#polish-execution-order)):
+
+| Execution order | Task |
+|---|---|
+| 1 | #113 — Purple/pink theme |
+| 2 | #114 — Services list + plus + search |
+| 3 | #115 — Availability UX |
+| 4 | #116 — יומן free vs occupied |
+| 5 | #117 — Friendlier Settings |
+| 6 | #118 — Client week day list |
+| 7 | #119 — First + last name |
+| 8 | #120 — Consistent Back navigation |
+
+Parent story: #112. PWA / cancellation / deploy remain on the Sprint 4 checklist
+and are ranked after polish (or in parallel by agreement).
 
 This sequence respects native prerequisite links. Do not invent dependencies
 just to force this order. Ask before changing the plan, then update both the
