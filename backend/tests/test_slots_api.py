@@ -217,15 +217,18 @@ def test_get_slots_past_date_returns_empty(slots_api: SlotsApi) -> None:
     assert response.json() == []
 
 
-@freeze_time("2026-12-10 10:05:00+02:00")
-def test_get_slots_today_excludes_past_times(slots_api: SlotsApi) -> None:
+def test_get_slots_today_excludes_past_times(
+    slots_api: SlotsApi,
+    freeze_jerusalem,
+) -> None:
     service = _add_service(slots_api.session, name="CI slots today", duration=30)
     _add_window(slots_api.session, DAY, time(9, 0), time(13, 0))
 
-    response = slots_api.client.get(
-        "/slots",
-        params={"service_id": service.id, "date": DAY.isoformat()},
-    )
+    with freeze_jerusalem("2026-12-10 10:05:00+02:00"):
+        response = slots_api.client.get(
+            "/slots",
+            params={"service_id": service.id, "date": DAY.isoformat()},
+        )
     assert response.status_code == 200
     body = response.json()
     assert "09:00" not in body

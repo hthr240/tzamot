@@ -112,6 +112,7 @@ flowchart LR
             run: uv run python -m scripts.seed_test_db
 
           - name: Tests
+            # Includes concurrency race: tests/test_booking_concurrency.py (#96)
             run: uv run pytest -v
 
           - name: Docker build (sanity, not pushed)

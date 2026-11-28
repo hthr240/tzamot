@@ -95,3 +95,10 @@ sequenceDiagram
 ## Performance
 
 For one business with a handful of appointments per day, the naive O(windows × candidates × appointments) approach is more than fast enough. Index `appointments.starts_at` and `availability.date`; do not optimise further for the MVP.
+
+## Concurrency & frozen time in tests
+
+- **Race:** `backend/tests/test_booking_concurrency.py` fires two parallel `POST /appointments` for the same slot and expects statuses `[201, 409]` (app re-check, exclusion constraint, or deadlock victim → `slot_taken`).
+- **CI:** included in the normal backend job (`uv run pytest -v`); no extra workflow step.
+- **Local:** from `backend/`, `uv run pytest tests/test_booking_concurrency.py -q`.
+- **Clock:** shared helper `freeze_jerusalem` / `frozen_jerusalem` in `tests/conftest.py` freezes wall time for today/past filtering.

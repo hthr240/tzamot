@@ -8,10 +8,12 @@ from __future__ import annotations
 
 import logging
 import os
-from collections.abc import Iterator
+from collections.abc import Callable, Iterator
+from contextlib import AbstractContextManager, contextmanager
 
 import pytest
 from fastapi.testclient import TestClient
+from freezegun import freeze_time
 from sqlalchemy import create_engine, text
 from sqlalchemy.engine import Engine, make_url
 from sqlalchemy.orm import Session
@@ -30,6 +32,24 @@ DEFAULT_TEST_DATABASE_URL = (
 def get_test_database_url() -> str:
     """Return the isolated database URL used by pytest."""
     return os.environ.get("TEST_DATABASE_URL", DEFAULT_TEST_DATABASE_URL)
+
+
+@contextmanager
+def frozen_jerusalem(when: str) -> Iterator[None]:
+    """Freeze the wall clock for deterministic today/past filtering.
+
+    Prefer an ISO-like string with an explicit offset so Asia/Jerusalem
+    business logic does not depend on the runner's local timezone, e.g.
+    ``2026-12-10 10:05:00+02:00``.
+    """
+    with freeze_time(when):
+        yield
+
+
+@pytest.fixture
+def freeze_jerusalem() -> Callable[[str], AbstractContextManager[None]]:
+    """Return :func:`frozen_jerusalem` for tests that need a frozen clock."""
+    return frozen_jerusalem
 
 
 def _admin_url(database_url: str) -> str:
