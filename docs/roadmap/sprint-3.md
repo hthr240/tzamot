@@ -100,4 +100,4 @@ Parent stories (engine):
 ## After Sprint 3
 
 UX polish requested by the owner (theme, admin redesigns, week day list, etc.) lives in
-[Sprint 4](sprint-4.md#admin--client-ux-polish) under story #112.
+[Sprint 4](sprint-4.md#admin-client-ux-polish) under story #112.

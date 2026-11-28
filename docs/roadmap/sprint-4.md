@@ -14,7 +14,7 @@
 
 ## Checklist
 
-### Admin & client UX polish
+### Admin & client UX polish {#admin-client-ux-polish}
 
 Owner feedback after the booking engine. Parent story: **#112**.
 
