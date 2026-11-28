@@ -20,7 +20,11 @@ class AppointmentStatus(enum.StrEnum):
 
 
 class Appointment(Base):
-    """A reservation for one service at a concrete time range."""
+    """A reservation for one service at a concrete time range.
+
+    PostgreSQL also enforces non-overlap for ``status = booked`` via the
+    ``no_overlapping_appointments`` exclusion constraint (Alembic + ``btree_gist``).
+    """
 
     __tablename__ = "appointments"
 

@@ -141,7 +141,7 @@ ALTER TABLE appointments
   ) WHERE (status = 'booked');
 ```
 
-With this in place a race between two clients results in a constraint violation → the API returns `409 Conflict`. Recommended for Sprint 3.
+With this in place a race between two clients results in a constraint violation → the API returns `409 Conflict` (`code: slot_taken`). Landed in #91 (`no_overlapping_appointments` via Alembic + `btree_gist`).
 
 ## Conventions
 
