@@ -91,3 +91,52 @@ p {
 a {
   color: inherit;
 }
+
+.api-loading-bar {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  padding: 0.4rem 1rem;
+  text-align: center;
+  font-size: 0.9rem;
+  background: color-mix(in srgb, var(--text) 8%, var(--surface));
+  border-bottom: 1px solid var(--border);
+  color: var(--muted);
+}
+
+.stack {
+  display: grid;
+  gap: 0.65rem;
+  margin-bottom: 1.25rem;
+}
+
+.stack label {
+  font-weight: 600;
+}
+
+.stack input {
+  width: 100%;
+  min-height: 2.75rem;
+  padding: 0.65rem 0.75rem;
+  border: 1px solid var(--border);
+  border-radius: 0.6rem;
+  font: inherit;
+  background: var(--surface);
+  color: var(--text);
+}
+
+.stack button {
+  min-height: 2.75rem;
+  padding: 0.65rem 1rem;
+  border: 1px solid var(--text);
+  border-radius: 0.6rem;
+  font: inherit;
+  font-weight: 600;
+  background: var(--text);
+  color: var(--surface);
+  cursor: pointer;
+}
+
+code {
+  font-size: 0.9em;
+}
