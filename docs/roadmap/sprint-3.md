@@ -5,7 +5,7 @@
 booking flow. This is the **core complexity** of the product.
 **Budget:** still local-only; no VPS or domain yet.
 
-**Status:** backlog ranked — coding starts at #87. Milestone
+**Status:** engine tasks #87–#96 done — **closeout** in progress (#107–#111). Milestone
 [Sprint 3 — Booking Engine](https://github.com/hthr240/tzamot/milestone/3).
 
 Parent stories: slots (#83), booking (#84), admin schedule (#85), client UI (#86).
@@ -18,6 +18,7 @@ Track work in the milestone and
 
 - [x] Core function: given a date and service, windows, and appointments, return only start times that fit `duration_minutes` — #88; `app/services/slots.py`
 - [x] Decide `SLOT_STEP_MINUTES` (**30**) — #87; [ADR-012](../decisions.md#adr-012-slot-step-of-30-minutes)
+- [ ] Switch default step to **15** minutes — #107 (closeout; supersede ADR-012)
 - [x] Exclude past times for today (and past dates → `[]`) — #88
 - [x] `GET /slots?service_id=&date=` — #89; sorted `HH:MM` list; missing/disabled → 404; past dates → `[]`
 
@@ -26,7 +27,8 @@ Track work in the milestone and
 - [x] `POST /appointments`: **re-validate the slot inside a transaction**; save client name, phone, service, start, computed end — #90
 - [x] Return `409 Conflict` with stable code `slot_taken` when the slot is taken — #90
 - [x] Optional hardening: PostgreSQL exclusion constraint — #91; [Data model](../architecture/data-model.md#the-no-overlap-guarantee)
-- [ ] Admin manual booking uses the same endpoint/validation *(same `POST /appointments`)*
+- [ ] Enforce Israeli mobile phone (`05` + 10 digits) on API + client — #108
+- [ ] Admin manual booking UI *(deferred — same `POST /appointments`; polish if needed in Sprint 4)*
 - [x] `GET /admin/appointments?from=&to=` for the schedule views; `DELETE /admin/appointments/{id}` — #92
 - [x] **Logging:** `booking.started`, `appointment.created`, `booking.conflict`, `appointment.cancelled_by_admin`
 
@@ -38,6 +40,8 @@ Track work in the milestone and
 - [x] Booking form (full name, phone) and success confirmation screen — #93
 - [x] Handle `409` gracefully: refresh slots and show a friendly message — #94
 - [x] Wire admin schedule views to real appointments — #95
+- [ ] Clear **Back** on every booking step — #109
+- [ ] Admin shell opens on **Settings** by default — #110
 
 ### Automated testing
 
@@ -45,25 +49,25 @@ Track work in the milestone and
 - [x] Concurrency test: two bookings for the same slot → exactly one succeeds — #96
 - [x] Freeze time in tests for deterministic "today" — #96 (`freeze_jerusalem` in `conftest.py`)
 
+### Closeout
+
+- [ ] Smoke demo + roadmap sync + close milestone — #111
+
 ## Execution order
 
-Respect prerequisites: algorithm before `/slots`, `/slots` before booking UI, booking
-API before concurrency tests and admin schedule wiring.
+Engine sequence (#87–#96) is complete. **Closeout order:**
 
 | Order | Issue | Work | Depends on |
 |---|---|---|---|
-| 1 | #87 | Decide `SLOT_STEP_MINUTES` (**30**, ADR-012) | — |
-| 2 | #88 | Slot algorithm + edge-case tests | #87 |
-| 3 | #89 | `GET /slots?service_id=&date=` | #88 |
-| 4 | #90 | `POST /appointments` + transactional `409` | #89 |
-| 5 | #91 | Optional Postgres exclusion constraint | #90 |
-| 6 | #92 | `GET/DELETE /admin/appointments` | #90 |
-| 7 | #93 | Client booking UI | #89, #90 |
-| 8 | #94 | Client `409` handling | #93 |
-| 9 | #95 | Wire admin יומן to live appointments | #92 |
-| 10 | #96 | Concurrency test + frozen-time harness | #90 |
+| 11 | #107 | `SLOT_STEP_MINUTES` → **15** (ADR update) | — |
+| 12 | #108 | Phone validation `05` + 10 digits | — |
+| 13 | #109 | Booking flow Back on every step | — |
+| 14 | #110 | Admin opens on Settings | — |
+| 15 | #111 | Sprint 3 close-out (demo, docs, close milestone) | #107–#110 |
 
-Parent stories:
+Historical engine order: #87 → #96 (see git / closed issues).
+
+Parent stories (engine):
 
 1. **#83 Slots** — tasks #87–#89
 2. **#84 Booking** — tasks #90, #91, #96
@@ -75,17 +79,25 @@ Parent stories:
 1. A client can book a real appointment from a phone in under a minute
 2. `pytest` proves no overlapping appointment can be created
 3. The owner sees the booking in her daily view immediately
+4. Closeout items #107–#111 are done and milestone 3 is closed
 
 ## Demo script
 
 1. Seed a day with 09:00–13:00 availability and a 10:00–11:00 booking
-2. Pick a 90-minute service → only 11:00 and 11:30 are offered
-3. Book 11:00 on two phones simultaneously → one succeeds, the other sees "slot just taken"
+2. Pick a 90-minute service → only valid starts for the **current** slot step are offered
+3. Book the first free start on two phones simultaneously → one succeeds, the other sees "slot just taken"
+4. Owner opens יומן and sees/cancels the booking
 
 ## Open decisions
 
 | Question | Options | Target |
 |---|---|---|
-| ~~Slot step~~ | **30** minutes | Done — [ADR-012](../decisions.md#adr-012-slot-step-of-30-minutes) |
-| Phone normalisation | E.164 vs local `05…` storage | Still open — MVP stores submitted local phone as-is (#90) |
-| Admin manual book UI | Reuse client form vs separate admin form | After booking API |
+| ~~Slot step~~ | 30 → **15** | Closeout #107 |
+| ~~Phone normalisation~~ | local `05` + 10 digits | Closeout #108 |
+| Admin manual book UI | Reuse client form vs separate admin form | Sprint 4 if needed |
+| Split first/last name | Two fields | Sprint 4 #119 |
+
+## After Sprint 3
+
+UX polish requested by the owner (theme, admin redesigns, week day list, etc.) lives in
+[Sprint 4](sprint-4.md#admin-client-ux-polish) under story #112.

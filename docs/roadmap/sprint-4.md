@@ -7,8 +7,25 @@
     Finish and test the local MVP before provisioning a VPS or buying a domain.
     Production automation and secrets are deferred here from Sprint 1; the
     production architecture is a design, not an already running environment.
+    Complete [Sprint 3 closeout](sprint-3.md#closeout) first.
+
+**Status:** backlog ranked for polish (#112–#120); PWA / cancel / deploy still unranked until after polish or in parallel by agreement. Milestone
+[Sprint 4 — PWA & Launch](https://github.com/hthr240/tzamot/milestone/4).
 
 ## Checklist
+
+### Admin & client UX polish {#admin-client-ux-polish}
+
+Owner feedback after the booking engine. Parent story: **#112**.
+
+- [ ] Elegant purple and pink theme (client + admin) — #113
+- [ ] Services: list + expandable add + search — #114
+- [ ] Availability: clean dates + click start/end — #115
+- [ ] Schedule יומן: day slots with occupied vs free — #116
+- [ ] Friendlier Settings panel — #117
+- [ ] Client date step: current week as day list — #118
+- [ ] Split name into first + last (both required) — #119
+- [ ] Consistent Back across admin and client — #120
 
 ### PWA transformation
 
@@ -24,12 +41,27 @@
 - [ ] **Logging:** `appointment.cancelled`, `cancellation.refused`
 - [ ] Tests: exactly 24 h, 23 h 59 m, 25 h; timezone edge around DST
 
-### UI/UX polish
+### UI/UX polish (launch QA)
 
-- [ ] Loading spinners during every API call
+- [ ] Loading spinners during every API call *(mostly landed; re-check after theme)*
 - [ ] User-friendly Hebrew error messages — e.g. *"This time slot was just taken, please choose another"*
 - [ ] Empty states (no services, no slots on this day)
 - [ ] Final RTL / mobile QA pass on real devices
+
+## Polish execution order
+
+| Order | Issue | Work | Depends on |
+|---|---|---|---|
+| 1 | #113 | Purple/pink theme tokens | Sprint 3 closed |
+| 2 | #114 | Services list + plus + search | #113 helpful |
+| 3 | #115 | Availability UX redesign | #113 helpful |
+| 4 | #116 | יומן free vs occupied slots | #113 helpful |
+| 5 | #117 | Friendlier Settings | #113 |
+| 6 | #118 | Client week day list | — |
+| 7 | #119 | First + last name fields | — |
+| 8 | #120 | Consistent Back navigation | #114, #115 helpful |
+
+Then continue with self-cancellation, PWA, and deployment checklists below.
 
 ### Deployment — the launch
 
