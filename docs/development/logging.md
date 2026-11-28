@@ -117,8 +117,8 @@ Conventions:
 
 - [x] Request start/end with method, path, status, duration — #14
 - [x] Service **created**, **updated**, and **disabled** — #63
-- [ ] Booking process **start** and **end** — Sprint 3
-- [ ] Booking **validation failures** — e.g. *"User attempted to book an already taken slot"* — Sprint 3
+- [x] Booking process **start** and **end** — #90 (`booking.started`, `appointment.created`)
+- [x] Booking **validation failures** — #90 (`booking.conflict` / `slot_taken`)
 - [ ] Cancellation **refused** by the 24 h rule — Sprint 4
 - [ ] Admin **cancelled** a client's appointment — Sprint 2–3
 - [x] **Unhandled HTTP exceptions** with full traceback and correlated JSON errors — #15

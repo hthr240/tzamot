@@ -8,9 +8,10 @@ from starlette.middleware.cors import CORSMiddleware
 
 from app.core.config import Settings
 from app.core.db import create_db_engine, create_session_factory
-from app.core.errors import handle_unhandled_exception
+from app.core.errors import ApiError, handle_api_error, handle_unhandled_exception
 from app.core.logging import RequestLoggingMiddleware, configure_logging
 from app.routers.admin import router as admin_router
+from app.routers.appointments import router as appointments_router
 from app.routers.health import router as health_router
 from app.routers.services import router as services_router
 from app.routers.slots import router as slots_router
@@ -46,6 +47,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.state.engine = engine
     app.state.SessionLocal = session_factory
     # FastAPI still uses its built-in handlers for HTTP errors and validation.
+    app.add_exception_handler(ApiError, handle_api_error)
     app.add_exception_handler(Exception, handle_unhandled_exception)
     app.add_middleware(RequestLoggingMiddleware)
     # Added last so it wraps the stack and answers browser preflight requests.
@@ -59,6 +61,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.include_router(health_router)
     app.include_router(services_router)
     app.include_router(slots_router)
+    app.include_router(appointments_router)
     app.include_router(admin_router)
 
     @app.get("/")

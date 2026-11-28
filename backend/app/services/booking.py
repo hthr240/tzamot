@@ -1,0 +1,111 @@
+"""Create appointments with in-transaction slot re-validation."""
+
+from __future__ import annotations
+
+import logging
+from datetime import datetime, time, timedelta
+
+from sqlalchemy import select
+from sqlalchemy.orm import Session
+
+from app.models import Appointment, AppointmentStatus, Service
+from app.services.slots import (
+    JERUSALEM,
+    InactiveServiceError,
+    ServiceNotFoundError,
+    list_slots_for_service_date,
+)
+
+logger = logging.getLogger(__name__)
+
+
+class SlotUnavailableError(Exception):
+    """The requested start is not a valid free slot right now."""
+
+
+def mask_phone(phone: str) -> str:
+    """Mask a phone for INFO logs (keep first two and last two digits)."""
+    digits = "".join(ch for ch in phone if ch.isdigit())
+    if len(digits) < 4:
+        return "****"
+    return f"{digits[:2]}******{digits[-2:]}"
+
+
+def _local_start_minute(starts_at: datetime) -> tuple[datetime, time]:
+    """Normalize to Asia/Jerusalem and truncate to minute precision."""
+    if starts_at.tzinfo is None:
+        raise ValueError("starts_at must be timezone-aware")
+    local = starts_at.astimezone(JERUSALEM).replace(second=0, microsecond=0)
+    return local, time(local.hour, local.minute)
+
+
+def create_appointment(
+    db: Session,
+    *,
+    service_id: int,
+    starts_at: datetime,
+    client_name: str,
+    client_phone: str,
+    step_minutes: int,
+    now: datetime | None = None,
+) -> Appointment:
+    """Insert a booked appointment after re-checking the slot in this session.
+
+    Raises :class:`ServiceNotFoundError`, :class:`InactiveServiceError`,
+    :class:`ValueError` (naive ``starts_at``), or :class:`SlotUnavailableError`.
+    """
+    local_start, start_minute = _local_start_minute(starts_at)
+    logger.info(
+        "booking.started service_id=%s starts_at=%s client_phone=%s",
+        service_id,
+        local_start.isoformat(timespec="minutes"),
+        mask_phone(client_phone),
+    )
+
+    service = db.scalars(select(Service).where(Service.id == service_id)).one_or_none()
+    if service is None:
+        raise ServiceNotFoundError(f"service {service_id} not found")
+    if not service.is_active:
+        raise InactiveServiceError("service is inactive")
+
+    try:
+        valid = list_slots_for_service_date(
+            db,
+            service_id=service_id,
+            day=local_start.date(),
+            step_minutes=step_minutes,
+            now=now,
+        )
+    except (ServiceNotFoundError, InactiveServiceError):
+        raise
+
+    if start_minute not in valid:
+        logger.warning(
+            "booking.conflict service_id=%s starts_at=%s reason=%s",
+            service_id,
+            local_start.isoformat(timespec="minutes"),
+            "slot already taken",
+        )
+        raise SlotUnavailableError("slot already taken")
+
+    ends_at = local_start + timedelta(minutes=service.duration_minutes)
+    appointment = Appointment(
+        service_id=service.id,
+        client_name=client_name.strip(),
+        client_phone=client_phone.strip(),
+        starts_at=local_start,
+        ends_at=ends_at,
+        status=AppointmentStatus.BOOKED,
+    )
+    db.add(appointment)
+    db.commit()
+    db.refresh(appointment)
+
+    logger.info(
+        "appointment.created id=%s service_id=%s starts_at=%s client_phone=%s",
+        appointment.id,
+        appointment.service_id,
+        local_start.isoformat(timespec="minutes"),
+        mask_phone(appointment.client_phone),
+    )
+    return appointment
