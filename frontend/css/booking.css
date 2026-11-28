@@ -61,6 +61,63 @@
   display: none !important;
 }
 
+.booking-progress {
+  position: sticky;
+  top: 0;
+  z-index: 12;
+  width: min(100% - 2rem, 36rem);
+  margin-inline: auto;
+  padding: 0.75rem 0 0.55rem;
+  background: color-mix(in srgb, var(--bg) 88%, transparent);
+  backdrop-filter: blur(8px);
+}
+
+.booking-progress-track {
+  height: 0.35rem;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--accent) 18%, var(--border));
+  overflow: hidden;
+  margin-bottom: 0.55rem;
+}
+
+.booking-progress-fill {
+  height: 100%;
+  width: 0%;
+  border-radius: inherit;
+  background: linear-gradient(
+    90deg,
+    var(--accent),
+    var(--accent-pink)
+  );
+  transition: width 0.25s ease;
+}
+
+.booking-progress-steps {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 0.25rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.booking-progress-steps li {
+  margin: 0;
+  text-align: center;
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: var(--muted);
+  line-height: 1.2;
+}
+
+.booking-progress-steps li[data-progress-state="done"] {
+  color: var(--brand);
+}
+
+.booking-progress-steps li[data-progress-state="current"] {
+  color: var(--accent);
+}
+
 .booking-header {
   width: min(100% - 2rem, 36rem);
   margin-inline: auto;

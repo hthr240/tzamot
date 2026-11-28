@@ -8,6 +8,7 @@
   const homePage = document.getElementById("step-home");
   const bookingFlow = document.getElementById("booking-flow");
   const startBtn = document.getElementById("booking-start");
+  const FLOW_ORDER = ["services", "date", "slots", "details", "confirm"];
   const steps = {
     services: document.getElementById("step-services"),
     date: document.getElementById("step-date"),
@@ -15,6 +16,10 @@
     details: document.getElementById("step-details"),
     confirm: document.getElementById("step-confirm"),
   };
+  const progressFill = document.getElementById("booking-progress-fill");
+  const progressItems = Array.from(
+    document.querySelectorAll("[data-progress-step]"),
+  );
   const servicesList = document.getElementById("services-list");
   const servicesEmpty = document.getElementById("services-empty");
   const serviceSummary = document.getElementById("selected-service-summary");
@@ -43,6 +48,31 @@
     errorEl.textContent = message || "";
   }
 
+  function updateProgress(stepName) {
+    const index = FLOW_ORDER.indexOf(stepName);
+    if (index < 0) {
+      return;
+    }
+    const fraction = (index + 1) / FLOW_ORDER.length;
+    if (progressFill) {
+      progressFill.style.width = `${Math.round(fraction * 100)}%`;
+    }
+    for (const item of progressItems) {
+      const key = item.getAttribute("data-progress-step");
+      const itemIndex = FLOW_ORDER.indexOf(key);
+      if (itemIndex < 0) {
+        continue;
+      }
+      if (itemIndex < index) {
+        item.setAttribute("data-progress-state", "done");
+      } else if (itemIndex === index) {
+        item.setAttribute("data-progress-state", "current");
+      } else {
+        item.removeAttribute("data-progress-state");
+      }
+    }
+  }
+
   function showPipelineStep(name) {
     for (const [key, el] of Object.entries(steps)) {
       if (!el) {
@@ -50,6 +80,7 @@
       }
       el.hidden = key !== name;
     }
+    updateProgress(name);
   }
 
   /** Full first page — pipeline is not on screen. */

@@ -69,7 +69,7 @@ Parent: **#112**.
 - [x] Elegant purple and pink theme (client + admin) — #113
 - [x] Admin token via **קוד ניהול** chip; blur UI until authenticated — #149 *(replaces Settings panel #117)*
 - [x] Client home screen with centered Start before booking — #150
-- [ ] Booking progress bar across appointment steps — #151
+- [x] Booking progress bar across appointment steps — #151
 - [ ] Services: list + expandable add + search — #114
 - [ ] Availability: clean dates + click start/end — #115
 - [ ] Schedule יומן: day slots with occupied vs free — #116
