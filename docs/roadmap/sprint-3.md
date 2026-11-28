@@ -23,12 +23,12 @@ Track work in the milestone and
 
 ### Backend — Booking API
 
-- [ ] `POST /appointments`: **re-validate the slot inside a transaction** to prevent race conditions; save client name, phone, service, start, computed end
-- [ ] Return `409 Conflict` with a stable error code when the slot is taken
+- [x] `POST /appointments`: **re-validate the slot inside a transaction**; save client name, phone, service, start, computed end — #90
+- [x] Return `409 Conflict` with stable code `slot_taken` when the slot is taken — #90
 - [ ] Optional hardening: PostgreSQL exclusion constraint — see [Data model](../architecture/data-model.md#the-no-overlap-guarantee)
-- [ ] Admin manual booking uses the same endpoint/validation
+- [ ] Admin manual booking uses the same endpoint/validation *(same `POST /appointments`)*
 - [ ] `GET /admin/appointments?from=&to=` for the schedule views; `DELETE /admin/appointments/{id}`
-- [ ] **Logging:** `booking.started`, `appointment.created`, `booking.conflict`, `appointment.cancelled_by_admin`
+- [x] **Logging:** `booking.started`, `appointment.created`, `booking.conflict` — #90; `appointment.cancelled_by_admin` still open
 
 ### Frontend — client flow
 
@@ -87,5 +87,5 @@ Parent stories:
 | Question | Options | Target |
 |---|---|---|
 | ~~Slot step~~ | **30** minutes | Done — [ADR-012](../decisions.md#adr-012-slot-step-of-30-minutes) |
-| Phone normalisation | E.164 vs local `05…` storage | Booking API task |
+| Phone normalisation | E.164 vs local `05…` storage | Still open — MVP stores submitted local phone as-is (#90) |
 | Admin manual book UI | Reuse client form vs separate admin form | After booking API |

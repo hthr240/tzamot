@@ -119,7 +119,7 @@ The exact paths are finalised during Sprints 2–3. The resources are fixed:
 
     | Method | Path | Who | Purpose |
     |---|---|---|---|
-    | `POST` | `/appointments` | client, admin | Book (re-validates slot in a transaction) |
+    | `POST` | `/appointments` | client, admin | Book (re-validates slot in a transaction). Body: `service_id`, `starts_at` (tz-aware), `client_name`, `client_phone`. Conflict → **409** `{"detail":"…","code":"slot_taken"}`. |
     | `DELETE` | `/appointments/{id}` | client | Cancel — enforces 24 h rule |
     | `GET` | `/admin/appointments?from=&to=` | admin | Daily / weekly schedule — **Sprint 3**; admin יומן UI is ready and shows empty until this exists |
     | `DELETE` | `/admin/appointments/{id}` | admin | Cancel — no time restriction — **Sprint 3** |
