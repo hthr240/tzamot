@@ -54,6 +54,7 @@ stateDiagram-v2
 - **Mobile-first CSS**: design for ~360 px wide, enhance upward.
 - **Big tap targets** — the admin uses this one-handed while working.
 - **No client-side rule enforcement as the only line of defence** — hide what's not allowed for UX, but trust the API's answer.
+- **Brand theme (#113):** shared CSS variables in `css/base.css` — `--brand`, `--accent`, `--accent-pink`, `--accent-soft`, `--on-accent`, plus `--text` / `--muted` / `--bg` / `--surface` / `--border` / `--ok` / `--error`. Client + admin both load `base.css`. The booking header keeps **צמות** as the hero signal (large `--brand` title). Prefer these tokens over hard-coded greys so later polish stays on-brand.
 
 ## Hosting
 

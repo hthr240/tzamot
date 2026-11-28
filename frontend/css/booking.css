@@ -3,15 +3,22 @@
 .booking-header {
   width: min(100% - 2rem, 36rem);
   margin-inline: auto;
-  padding: 1.5rem 0 0.25rem;
+  padding: 1.75rem 0 0.5rem;
 }
 
 .booking-header h1 {
-  margin-bottom: 0.35rem;
+  margin: 0 0 0.45rem;
+  font-size: clamp(2.35rem, 9vw, 3rem);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1.15;
+  color: var(--brand);
 }
 
 .booking-header .lede {
   margin: 0;
+  font-size: 1.05rem;
+  color: var(--muted);
 }
 
 .booking-main {
@@ -88,7 +95,8 @@
 
 .choice-card:hover,
 .choice-card:focus-visible {
-  border-color: var(--text);
+  border-color: var(--accent);
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--accent) 35%, transparent);
   outline: none;
 }
 
@@ -116,9 +124,9 @@
 .slot-btn:hover,
 .slot-btn:focus-visible,
 .slot-btn[aria-pressed="true"] {
-  border-color: var(--text);
-  background: var(--text);
-  color: var(--surface);
+  border-color: var(--accent);
+  background: var(--accent);
+  color: var(--on-accent);
   outline: none;
 }
 
@@ -140,13 +148,20 @@ button.secondary {
   width: 100%;
   min-height: 2.75rem;
   padding: 0.65rem 1rem;
-  border: 1px solid var(--border);
+  border: 1px solid color-mix(in srgb, var(--accent) 40%, var(--border));
   border-radius: 0.6rem;
   font: inherit;
   font-weight: 600;
   background: var(--surface);
-  color: var(--text);
+  color: var(--brand);
   cursor: pointer;
+}
+
+button.secondary:hover,
+button.secondary:focus-visible {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  outline: none;
 }
 
 #booking-form button[type="submit"],

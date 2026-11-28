@@ -1,12 +1,19 @@
 :root {
   color-scheme: light;
-  --text: #1a1a1a;
-  --muted: #5c5c5c;
-  --bg: #f7f7f5;
+  /* Brand — elegant purple / pink (owner polish #113) */
+  --brand: #6b2d6a;
+  --accent: #a24b8a;
+  --accent-pink: #d4789c;
+  --accent-soft: #f7e8f1;
+  --on-accent: #ffffff;
+
+  --text: #2a1830;
+  --muted: #6b5470;
+  --bg: #fbf5f8;
   --surface: #ffffff;
-  --border: #d9d9d4;
+  --border: #e7d4df;
   --ok: #1f6b3a;
-  --error: #9b1c1c;
+  --error: #a61e4d;
 }
 
 *,
@@ -32,6 +39,19 @@ html {
 body {
   margin: 0;
   min-height: 100vh;
+  background:
+    radial-gradient(
+      ellipse 120% 70% at 100% -10%,
+      color-mix(in srgb, var(--accent-pink) 22%, transparent),
+      transparent 55%
+    ),
+    radial-gradient(
+      ellipse 90% 55% at 0% 110%,
+      color-mix(in srgb, var(--brand) 14%, transparent),
+      transparent 50%
+    ),
+    var(--bg);
+  color: var(--text);
 }
 
 main {
@@ -89,7 +109,7 @@ p {
 }
 
 a {
-  color: inherit;
+  color: var(--accent);
 }
 
 .api-loading-bar {
@@ -99,9 +119,9 @@ a {
   padding: 0.4rem 1rem;
   text-align: center;
   font-size: 0.9rem;
-  background: color-mix(in srgb, var(--text) 8%, var(--surface));
+  background: color-mix(in srgb, var(--accent) 12%, var(--surface));
   border-bottom: 1px solid var(--border);
-  color: var(--muted);
+  color: var(--brand);
 }
 
 .stack {
@@ -125,16 +145,29 @@ a {
   color: var(--text);
 }
 
+.stack input:focus-visible {
+  outline: 2px solid color-mix(in srgb, var(--accent) 55%, var(--border));
+  outline-offset: 1px;
+  border-color: var(--accent);
+}
+
 .stack button {
   min-height: 2.75rem;
   padding: 0.65rem 1rem;
-  border: 1px solid var(--text);
+  border: 1px solid var(--accent);
   border-radius: 0.6rem;
   font: inherit;
   font-weight: 600;
-  background: var(--text);
-  color: var(--surface);
+  background: var(--accent);
+  color: var(--on-accent);
   cursor: pointer;
+}
+
+.stack button:hover,
+.stack button:focus-visible {
+  background: var(--brand);
+  border-color: var(--brand);
+  outline: none;
 }
 
 code {
