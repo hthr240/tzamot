@@ -17,8 +17,8 @@ Track work in the milestone and
 ### Backend — the algorithm
 
 - [x] Core function: given a date and service, windows, and appointments, return only start times that fit `duration_minutes` — #88; `app/services/slots.py`
-- [x] Decide `SLOT_STEP_MINUTES` (**30**) — #87; [ADR-012](../decisions.md#adr-012-slot-step-of-30-minutes)
-- [ ] Switch default step to **15** minutes — #107 (closeout; supersede ADR-012)
+- [x] Decide `SLOT_STEP_MINUTES` (**30**) — #87; [ADR-012](../decisions.md#adr-012-slot-step-of-30-minutes) *(superseded)*
+- [x] Switch default step to **15** minutes — #107; [ADR-013](../decisions.md#adr-013-slot-step-of-15-minutes)
 - [x] Exclude past times for today (and past dates → `[]`) — #88
 - [x] `GET /slots?service_id=&date=` — #89; sorted `HH:MM` list; missing/disabled → 404; past dates → `[]`
 
@@ -92,7 +92,7 @@ Parent stories (engine):
 
 | Question | Options | Target |
 |---|---|---|
-| ~~Slot step~~ | 30 → **15** | Closeout #107 |
+| ~~Slot step~~ | **15** minutes | Done — #107; [ADR-013](../decisions.md#adr-013-slot-step-of-15-minutes) |
 | ~~Phone normalisation~~ | local `05` + 10 digits | Closeout #108 |
 | Admin manual book UI | Reuse client form vs separate admin form | Sprint 4 if needed |
 | Split first/last name | Two fields | Sprint 4 #119 |

@@ -1,4 +1,4 @@
-"""Slot-finding for a service on one calendar day (ADR-012)."""
+"""Slot-finding for a service on one calendar day (ADR-013)."""
 
 from __future__ import annotations
 
@@ -71,7 +71,7 @@ def available_slots(
     duration_minutes: int,
     windows: Sequence[_Window],
     appointments: Sequence[_BusyInterval],
-    step_minutes: int = 30,
+    step_minutes: int = 15,
     is_active: bool = True,
     now: datetime | None = None,
     tz: ZoneInfo = JERUSALEM,

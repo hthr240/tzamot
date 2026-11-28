@@ -233,4 +233,4 @@ def test_business_now_respects_frozen_clock() -> None:
         duration_minutes=30,
         windows=[_window("09:00", "10:00")],
         appointments=[],
-    ) == [time(9, 0), time(9, 30)]
+    ) == [time(9, 0), time(9, 15), time(9, 30)]
