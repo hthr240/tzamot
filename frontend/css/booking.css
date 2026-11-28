@@ -1,44 +1,22 @@
 /* Client booking flow — mobile-first RTL. */
 
-.booking-header {
-  width: min(100% - 2rem, 36rem);
-  margin-inline: auto;
-  padding: 1.25rem 0 0.35rem;
-}
-
-.booking-header[hidden] {
-  display: none !important;
-}
-
-.booking-header h1 {
-  margin: 0 0 0.35rem;
-  font-size: clamp(1.65rem, 6vw, 2rem);
-  font-weight: 700;
-  letter-spacing: -0.02em;
-  line-height: 1.15;
-  color: var(--brand);
-}
-
-.booking-header .lede {
-  margin: 0;
-  font-size: 0.98rem;
-  color: var(--muted);
-}
-
-.booking-main {
-  width: min(100% - 2rem, 36rem);
-  margin-inline: auto;
-  padding-block: 1rem 2.5rem;
-}
-
-.booking-home {
+/* Full-viewport first page — not part of the booking column. */
+.booking-home-page {
   display: grid;
   justify-items: center;
   align-content: center;
-  min-height: min(70vh, 32rem);
-  text-align: center;
   gap: 0.85rem;
-  padding-block: 2rem 3rem;
+  box-sizing: border-box;
+  min-height: 100vh;
+  min-height: 100dvh;
+  width: min(100% - 2rem, 36rem);
+  margin-inline: auto;
+  padding: 2rem 0;
+  text-align: center;
+}
+
+.booking-home-page[hidden] {
+  display: none !important;
 }
 
 .home-brand {
@@ -76,6 +54,38 @@
   background: var(--brand);
   border-color: var(--brand);
   outline: none;
+}
+
+/* Selection pipeline — only after התחלה. */
+.booking-flow[hidden] {
+  display: none !important;
+}
+
+.booking-header {
+  width: min(100% - 2rem, 36rem);
+  margin-inline: auto;
+  padding: 1.25rem 0 0.35rem;
+}
+
+.booking-header h1 {
+  margin: 0 0 0.35rem;
+  font-size: clamp(1.65rem, 6vw, 2rem);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1.15;
+  color: var(--brand);
+}
+
+.booking-header .lede {
+  margin: 0;
+  font-size: 0.98rem;
+  color: var(--muted);
+}
+
+.booking-main {
+  width: min(100% - 2rem, 36rem);
+  margin-inline: auto;
+  padding-block: 1rem 2.5rem;
 }
 
 .booking-step[hidden] {
