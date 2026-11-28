@@ -35,16 +35,26 @@
 }
 
 .text-back {
-  display: inline-block;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
   margin-bottom: 0.85rem;
-  padding: 0;
+  padding: 0.35rem 0;
   border: 0;
   background: none;
   font: inherit;
-  color: var(--muted);
+  font-weight: 600;
+  color: var(--text);
   text-decoration: underline;
+  text-underline-offset: 0.2em;
   cursor: pointer;
-  min-height: 2.5rem;
+  min-height: 2.75rem;
+}
+
+.text-back:hover,
+.text-back:focus-visible {
+  color: var(--muted);
+  outline: none;
 }
 
 .form-error {

@@ -40,8 +40,8 @@ Track work in the milestone and
 - [x] Booking form (full name, phone) and success confirmation screen — #93
 - [x] Handle `409` gracefully: refresh slots and show a friendly message — #94
 - [x] Wire admin schedule views to real appointments — #95
-- [ ] Clear **Back** on every booking step — #109
-- [ ] Admin shell opens on **Settings** by default — #110
+- [x] Clear **Back** on every booking step — #109
+- [x] Admin shell opens on **Settings** by default — #110
 
 ### Automated testing
 
