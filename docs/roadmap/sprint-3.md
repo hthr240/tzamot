@@ -16,9 +16,9 @@ Track work in the milestone and
 
 ### Backend — the algorithm
 
-- [ ] Core function: given a date and service id, load availability for the date, subtract all booked appointments, return only start times that fit `duration_minutes` — see [Booking algorithm](../architecture/booking-algorithm.md)
+- [x] Core function: given a date and service, windows, and appointments, return only start times that fit `duration_minutes` — #88; `app/services/slots.py`
 - [x] Decide `SLOT_STEP_MINUTES` (**30**) — #87; [ADR-012](../decisions.md#adr-012-slot-step-of-30-minutes)
-- [ ] Exclude past times for today
+- [x] Exclude past times for today (and past dates → `[]`) — #88
 - [ ] `GET /slots?service_id=&date=`
 
 ### Backend — Booking API
