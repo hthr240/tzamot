@@ -85,21 +85,25 @@ Sprint 4 is active. Full ranked queue:
 | Execution order | Task | Parent |
 |---|---|---|
 | 1 | #113 — Purple/pink theme | #112 polish |
-| 2 | #114 — Services list + plus + search | #112 |
-| 3 | #115 — Availability UX | #112 |
-| 4 | #116 — יומן free vs occupied | #112 |
-| 5 | #117 — Friendlier Settings | #112 |
-| 6 | #118 — Client week day list | #112 |
-| 7 | #119 — First + last name | #112 |
-| 8 | #120 — Consistent Back | #112 |
-| 9 | #132 — Web app manifest | #128 PWA |
-| 10 | #133 — Service worker (shell only) | #128 |
-| 11 | #135 — Decide cancel lookup | #129 cancel |
-| 12 | #136 — Cancel API + 24 h tests | #129 |
-| 13 | #137 — Cancel UI | #129 |
-| 14 | #134 — PWA install device QA | #128 |
-| 15–17 | #138–#140 — Launch QA | #130 |
-| 18–23 | #141–#146 — Production launch | #131 |
+| 2 | #149 — Token via קוד ניהול + blur | #112 |
+| 3 | #150 — Client home + Start | #112 |
+| 4 | #151 — Booking progress bar | #112 |
+| 5 | #114 — Services list + plus + search | #112 |
+| 6 | #115 — Availability UX | #112 |
+| 7 | #116 — יומן free vs occupied | #112 |
+| 8 | #118 — Client week day list | #112 |
+| 9 | #119 — First + last name | #112 |
+| 10 | #120 — Consistent Back | #112 |
+| 11 | #132 — Web app manifest | #128 PWA |
+| 12 | #133 — Service worker (shell only) | #128 |
+| 13 | #135 — Decide cancel lookup | #129 cancel |
+| 14 | #136 — Cancel API + 24 h tests | #129 |
+| 15 | #137 — Cancel UI | #129 |
+| 16 | #134 — PWA install device QA | #128 |
+| 17–19 | #138–#140 — Launch QA | #130 |
+| 20–25 | #141–#146 — Production launch | #131 |
+
+~~#117~~ closed (superseded by #149).
 
 Parent stories: **#112** polish · **#128** PWA · **#129** self-cancel ·
 **#130** launch QA · **#131** production.

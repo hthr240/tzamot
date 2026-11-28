@@ -20,7 +20,7 @@ at execution order **1** (#113).
 
 | In scope | Out of scope (Phase 2+) |
 |---|---|
-| Owner UX polish (theme, admin panels, client week/name/Back) | Payments, reminders, CRM, gallery |
+| Owner UX polish (theme, token chip + blur, home/Start, progress, admin panels, week/name/Back) | Payments, reminders, CRM, gallery |
 | Installable Hebrew RTL PWA (manifest + shell SW) | Native App Store apps |
 | Client self-cancellation with 24 h rule | SMS/WhatsApp automated sends |
 | Launch QA (loading, errors, empty states, device pass) | Staging environment (optional later) |
@@ -54,7 +54,7 @@ working local MVP; ideally cancel + PWA are in before the phone smoke.
 
 | Story | Outcome | Tasks |
 |---|---|---|
-| **#112** Admin & client UX polish | Brand + clearer admin/client flows from owner feedback | #113–#120 |
+| **#112** Admin & client UX polish | Brand + clearer admin/client flows from owner feedback | #113, #149–#151, #114–#116, #118–#120 (#117 superseded) |
 | **#128** Installable PWA | Home-screen app, shell cached, API never cached | #132–#134 |
 | **#129** Client self-cancellation | Lookup + `DELETE` + UI; 24 h rule | #135–#137 |
 | **#130** Launch UX QA | Loading, Hebrew errors/empty states, device RTL pass | #138–#140 |
@@ -67,10 +67,13 @@ working local MVP; ideally cancel + PWA are in before the phone smoke.
 Parent: **#112**.
 
 - [x] Elegant purple and pink theme (client + admin) — #113
+- [ ] Admin token via **קוד ניהול** chip; blur UI until authenticated — #149 *(replaces Settings panel #117)*
+- [ ] Client home screen with centered Start before booking — #150
+- [ ] Booking progress bar across appointment steps — #151
 - [ ] Services: list + expandable add + search — #114
 - [ ] Availability: clean dates + click start/end — #115
 - [ ] Schedule יומן: day slots with occupied vs free — #116
-- [ ] Friendlier Settings panel — #117
+- [ ] ~~Friendlier Settings panel~~ — #117 *(closed; superseded by #149)*
 - [ ] Client date step: current week as day list — #118
 - [ ] Split name into first + last (both required) — #119
 - [ ] Consistent Back across admin and client — #120
@@ -113,38 +116,41 @@ Parent: **#131**.
 ## Execution order {#polish-execution-order}
 
 Ranked for the [Work queue](https://github.com/users/hthr240/projects/3/views/5).
-Orders **1–8** are polish; **9+** continue through PWA, cancel, QA, and launch.
+Orders **1–11** are polish; **12+** continue through PWA, cancel, QA, and launch.
 Ask before reordering; update this table and the project `Execution order` field
 together.
 
 | Order | Issue | Story | Work |
 |---|---|---|---|
 | 1 | #113 | #112 | Purple/pink theme tokens |
-| 2 | #114 | #112 | Services list + plus + search |
-| 3 | #115 | #112 | Availability UX redesign |
-| 4 | #116 | #112 | יומן free vs occupied |
-| 5 | #117 | #112 | Friendlier Settings |
-| 6 | #118 | #112 | Client week day list |
-| 7 | #119 | #112 | First + last name |
-| 8 | #120 | #112 | Consistent Back navigation |
-| 9 | #132 | #128 | Web app manifest |
-| 10 | #133 | #128 | Service worker (shell only) |
-| 11 | #135 | #129 | Decide cancel lookup |
-| 12 | #136 | #129 | Cancel API + 24 h tests |
-| 13 | #137 | #129 | Cancel UI |
-| 14 | #134 | #128 | PWA install device QA |
-| 15 | #138 | #130 | Loading audit |
-| 16 | #139 | #130 | Errors + empty states |
-| 17 | #140 | #130 | RTL / mobile device QA |
-| 18 | #141 | #131 | Readiness + spend approval |
-| 19 | #142 | #131 | Prod Compose + Caddyfile |
-| 20 | #143 | #131 | deploy.yml + Environment |
-| 21 | #144 | #131 | Cloudflare Pages |
-| 22 | #145 | #131 | Hetzner bring-up |
-| 23 | #146 | #131 | DNS, smoke, ops, handoff |
+| 2 | #149 | #112 | Admin token via קוד ניהול + blur until auth |
+| 3 | #150 | #112 | Client home + centered Start |
+| 4 | #151 | #112 | Booking progress bar |
+| 5 | #114 | #112 | Services list + plus + search |
+| 6 | #115 | #112 | Availability UX redesign |
+| 7 | #116 | #112 | יומן free vs occupied |
+| 8 | #118 | #112 | Client week day list |
+| 9 | #119 | #112 | First + last name |
+| 10 | #120 | #112 | Consistent Back navigation |
+| 11 | #132 | #128 | Web app manifest |
+| 12 | #133 | #128 | Service worker (shell only) |
+| 13 | #135 | #129 | Decide cancel lookup |
+| 14 | #136 | #129 | Cancel API + 24 h tests |
+| 15 | #137 | #129 | Cancel UI |
+| 16 | #134 | #128 | PWA install device QA |
+| 17 | #138 | #130 | Loading audit |
+| 18 | #139 | #130 | Errors + empty states |
+| 19 | #140 | #130 | RTL / mobile device QA |
+| 20 | #141 | #131 | Readiness + spend approval |
+| 21 | #142 | #131 | Prod Compose + Caddyfile |
+| 22 | #143 | #131 | deploy.yml + Environment |
+| 23 | #144 | #131 | Cloudflare Pages |
+| 24 | #145 | #131 | Hetzner bring-up |
+| 25 | #146 | #131 | DNS, smoke, ops, handoff |
 
-Parallelism: after #113, #114–#118 and #132 / #135 can overlap across developers.
-Do not start #141 spend until the team agrees local MVP is good enough to host.
+~~#117~~ superseded by #149. Parallelism: after #113, later polish / PWA / cancel
+can overlap across developers. Do not start #141 spend until the team agrees
+local MVP is good enough to host.
 
 ## Definition of done — MVP launched
 
