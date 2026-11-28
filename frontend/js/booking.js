@@ -1,10 +1,13 @@
 /**
- * Client booking flow: services → date → slots → details → confirmation.
+ * Client booking flow: home → services → date → slots → details → confirmation.
  * Depends on config.js and api.js.
  */
 
 (function initBooking() {
   const errorEl = document.getElementById("booking-error");
+  const homePage = document.getElementById("step-home");
+  const bookingFlow = document.getElementById("booking-flow");
+  const startBtn = document.getElementById("booking-start");
   const steps = {
     services: document.getElementById("step-services"),
     date: document.getElementById("step-date"),
@@ -40,7 +43,7 @@
     errorEl.textContent = message || "";
   }
 
-  function showStep(name) {
+  function showPipelineStep(name) {
     for (const [key, el] of Object.entries(steps)) {
       if (!el) {
         continue;
@@ -49,18 +52,56 @@
     }
   }
 
+  /** Full first page — pipeline is not on screen. */
+  function showHome() {
+    showError("");
+    selectedService = null;
+    selectedDate = "";
+    selectedSlot = "";
+    document.body.classList.add("booking-on-home");
+    document.body.classList.remove("booking-in-flow");
+    if (homePage) {
+      homePage.hidden = false;
+    }
+    if (bookingFlow) {
+      bookingFlow.hidden = true;
+    }
+    for (const el of Object.values(steps)) {
+      if (el) {
+        el.hidden = true;
+      }
+    }
+  }
+
+  /** Enter the selection pipeline (services → … → confirm). */
+  function enterFlow(firstStep) {
+    document.body.classList.remove("booking-on-home");
+    document.body.classList.add("booking-in-flow");
+    if (homePage) {
+      homePage.hidden = true;
+    }
+    if (bookingFlow) {
+      bookingFlow.hidden = false;
+    }
+    showPipelineStep(firstStep);
+  }
+
   /**
    * Navigate back without wiping name/phone. Only clears step-specific selection.
-   * @param {"services" | "date" | "slots"} target
+   * @param {"home" | "services" | "date" | "slots"} target
    */
   function goBack(target) {
     showError("");
+    if (target === "home") {
+      showHome();
+      return;
+    }
     if (target === "services") {
       selectedService = null;
       selectedDate = "";
       selectedSlot = "";
       // Keep the already-loaded service list; do not reset the details form.
-      showStep("services");
+      enterFlow("services");
       return;
     }
     if (target === "date") {
@@ -69,7 +110,7 @@
       return;
     }
     if (target === "slots") {
-      showStep("slots");
+      showPipelineStep("slots");
       if (selectedSlot) {
         for (const el of slotsList.querySelectorAll(".slot-btn")) {
           el.setAttribute(
@@ -150,12 +191,12 @@
 
   async function loadServices() {
     showError("");
-    showStep("services");
     selectedService = null;
     selectedDate = "";
     selectedSlot = "";
     servicesList.replaceChildren();
     servicesEmpty.hidden = true;
+    enterFlow("services");
 
     try {
       const { data } = await apiRequest("/services");
@@ -196,7 +237,7 @@
       dateInput.value = dateInput.min;
     }
     loadSlotsBtn.disabled = !dateInput.value;
-    showStep("date");
+    showPipelineStep("date");
   }
 
   /**
@@ -218,7 +259,7 @@
     slotsList.replaceChildren();
     slotsEmpty.hidden = true;
     slotsSummary.textContent = `${serviceLabel(selectedService)} · ${selectedDate}`;
-    showStep("slots");
+    showPipelineStep("slots");
 
     const path = `/slots?service_id=${encodeURIComponent(selectedService.id)}&date=${encodeURIComponent(selectedDate)}`;
     try {
@@ -252,7 +293,7 @@
       }
     } catch (error) {
       showError((error && error.userMessage) || "טעינת השעות נכשלה.");
-      showStep("date");
+      showPipelineStep("date");
     }
   }
 
@@ -262,7 +303,7 @@
       return;
     }
     detailsSummary.textContent = `${serviceLabel(selectedService)} · ${selectedDate} · ${selectedSlot}`;
-    showStep("details");
+    showPipelineStep("details");
   }
 
   function isValidIsraeliMobile(phone) {
@@ -304,7 +345,7 @@
         .filter(Boolean)
         .join("\n");
       bookingForm.reset();
-      showStep("confirm");
+      showPipelineStep("confirm");
     } catch (error) {
       const message =
         (error && error.userMessage) || "קביעת התור נכשלה.";
@@ -325,17 +366,25 @@
   });
   bookingForm?.addEventListener("submit", submitBooking);
   bookAnotherBtn?.addEventListener("click", () => {
+    showHome();
+  });
+  startBtn?.addEventListener("click", () => {
     loadServices();
   });
 
   for (const button of document.querySelectorAll("[data-back]")) {
     button.addEventListener("click", () => {
       const target = button.getAttribute("data-back");
-      if (target === "services" || target === "date" || target === "slots") {
+      if (
+        target === "home" ||
+        target === "services" ||
+        target === "date" ||
+        target === "slots"
+      ) {
         goBack(target);
       }
     });
   }
 
-  loadServices();
+  showHome();
 })();

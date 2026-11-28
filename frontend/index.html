@@ -8,7 +8,7 @@
     <link rel="stylesheet" href="css/base.css" />
     <link rel="stylesheet" href="css/booking.css" />
   </head>
-  <body class="booking-app">
+  <body class="booking-app booking-on-home">
     <div
       id="api-loading"
       class="api-loading-bar"
@@ -19,111 +19,133 @@
       טוען…
     </div>
 
-    <header class="booking-header">
-      <h1>צמות</h1>
-      <p class="lede">קביעת תור בקלות — בלי הרשמה.</p>
-    </header>
+    <!-- First page: landing only. Pipeline is hidden until התחלה. -->
+    <section
+      id="step-home"
+      class="booking-home-page"
+      aria-labelledby="home-brand"
+    >
+      <h1 id="home-brand" class="home-brand">צמות</h1>
+      <p class="home-lede">קביעת תור בקלות — בלי הרשמה.</p>
+      <button type="button" id="booking-start" class="home-start">
+        התחלה
+      </button>
+    </section>
 
-    <main class="booking-main">
-      <p id="booking-error" class="form-error" hidden></p>
+    <div id="booking-flow" class="booking-flow" hidden>
+      <header class="booking-header" id="booking-header">
+        <h1>צמות</h1>
+        <p class="lede">קביעת תור בקלות — בלי הרשמה.</p>
+      </header>
 
-      <section
-        id="step-services"
-        class="booking-step"
-        aria-labelledby="services-title"
-      >
-        <h2 id="services-title">בחרי שירות</h2>
-        <div id="services-list" class="choice-list" aria-live="polite"></div>
-        <p id="services-empty" class="meta" hidden>אין שירותים פעילים כרגע.</p>
-      </section>
+      <main class="booking-main">
+        <p id="booking-error" class="form-error" hidden></p>
 
-      <section
-        id="step-date"
-        class="booking-step"
-        hidden
-        aria-labelledby="date-title"
-      >
-        <button type="button" class="text-back" data-back="services">
-          חזרה לשירותים
-        </button>
-        <h2 id="date-title">בחרי תאריך</h2>
-        <p id="selected-service-summary" class="meta summary-line"></p>
-        <div class="stack">
-          <label for="booking-date">תאריך</label>
-          <input id="booking-date" type="date" required />
-          <button type="button" id="load-slots" disabled>הצגת שעות פנויות</button>
-        </div>
-      </section>
+        <section
+          id="step-services"
+          class="booking-step"
+          aria-labelledby="services-title"
+        >
+          <button type="button" class="text-back" data-back="home">
+            חזרה לדף הבית
+          </button>
+          <h2 id="services-title">בחרי שירות</h2>
+          <div id="services-list" class="choice-list" aria-live="polite"></div>
+          <p id="services-empty" class="meta" hidden>
+            אין שירותים פעילים כרגע.
+          </p>
+        </section>
 
-      <section
-        id="step-slots"
-        class="booking-step"
-        hidden
-        aria-labelledby="slots-title"
-      >
-        <button type="button" class="text-back" data-back="date">
-          חזרה לתאריך
-        </button>
-        <h2 id="slots-title">בחרי שעה</h2>
-        <p id="slots-summary" class="meta summary-line"></p>
-        <div id="slots-list" class="slot-grid" aria-live="polite"></div>
-        <p id="slots-empty" class="meta" hidden>אין שעות פנויות ביום הזה.</p>
-      </section>
+        <section
+          id="step-date"
+          class="booking-step"
+          hidden
+          aria-labelledby="date-title"
+        >
+          <button type="button" class="text-back" data-back="services">
+            חזרה לשירותים
+          </button>
+          <h2 id="date-title">בחרי תאריך</h2>
+          <p id="selected-service-summary" class="meta summary-line"></p>
+          <div class="stack">
+            <label for="booking-date">תאריך</label>
+            <input id="booking-date" type="date" required />
+            <button type="button" id="load-slots" disabled>
+              הצגת שעות פנויות
+            </button>
+          </div>
+        </section>
 
-      <section
-        id="step-details"
-        class="booking-step"
-        hidden
-        aria-labelledby="details-title"
-      >
-        <button type="button" class="text-back" data-back="slots">
-          חזרה לשעות
-        </button>
-        <h2 id="details-title">פרטים לאישור</h2>
-        <p id="details-summary" class="meta summary-line"></p>
-        <form id="booking-form" class="stack" autocomplete="on">
-          <label for="client-name">שם מלא</label>
-          <input
-            id="client-name"
-            name="client_name"
-            type="text"
-            maxlength="255"
-            required
-            autocomplete="name"
-          />
-          <label for="client-phone">טלפון נייד</label>
-          <input
-            id="client-phone"
-            name="client_phone"
-            type="tel"
-            inputmode="numeric"
-            pattern="05[0-9]{8}"
-            maxlength="10"
-            minlength="10"
-            required
-            autocomplete="tel"
-            placeholder="05XXXXXXXX"
-            title="מספר נייד ישראלי: 05 ואז עוד 8 ספרות"
-          />
-          <button type="submit" id="booking-submit">אישור התור</button>
-        </form>
-      </section>
+        <section
+          id="step-slots"
+          class="booking-step"
+          hidden
+          aria-labelledby="slots-title"
+        >
+          <button type="button" class="text-back" data-back="date">
+            חזרה לתאריך
+          </button>
+          <h2 id="slots-title">בחרי שעה</h2>
+          <p id="slots-summary" class="meta summary-line"></p>
+          <div id="slots-list" class="slot-grid" aria-live="polite"></div>
+          <p id="slots-empty" class="meta" hidden>אין שעות פנויות ביום הזה.</p>
+        </section>
 
-      <section
-        id="step-confirm"
-        class="booking-step"
-        hidden
-        aria-labelledby="confirm-title"
-      >
-        <h2 id="confirm-title">התור נקבע</h2>
-        <div class="confirm-card" aria-live="polite">
-          <p id="confirm-body" class="confirm-body"></p>
-        </div>
-        <button type="button" id="book-another" class="secondary">
-          קביעת תור נוסף
-        </button>
-      </section>
-    </main>
+        <section
+          id="step-details"
+          class="booking-step"
+          hidden
+          aria-labelledby="details-title"
+        >
+          <button type="button" class="text-back" data-back="slots">
+            חזרה לשעות
+          </button>
+          <h2 id="details-title">פרטים לאישור</h2>
+          <p id="details-summary" class="meta summary-line"></p>
+          <form id="booking-form" class="stack" autocomplete="on">
+            <label for="client-name">שם מלא</label>
+            <input
+              id="client-name"
+              name="client_name"
+              type="text"
+              maxlength="255"
+              required
+              autocomplete="name"
+            />
+            <label for="client-phone">טלפון נייד</label>
+            <input
+              id="client-phone"
+              name="client_phone"
+              type="tel"
+              inputmode="numeric"
+              pattern="05[0-9]{8}"
+              maxlength="10"
+              minlength="10"
+              required
+              autocomplete="tel"
+              placeholder="05XXXXXXXX"
+              title="מספר נייד ישראלי: 05 ואז עוד 8 ספרות"
+            />
+            <button type="submit" id="booking-submit">אישור התור</button>
+          </form>
+        </section>
+
+        <section
+          id="step-confirm"
+          class="booking-step"
+          hidden
+          aria-labelledby="confirm-title"
+        >
+          <h2 id="confirm-title">התור נקבע</h2>
+          <div class="confirm-card" aria-live="polite">
+            <p id="confirm-body" class="confirm-body"></p>
+          </div>
+          <button type="button" id="book-another" class="secondary">
+            קביעת תור נוסף
+          </button>
+        </section>
+      </main>
+    </div>
 
     <script src="js/config.js"></script>
     <script src="js/api.js"></script>
