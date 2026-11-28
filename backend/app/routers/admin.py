@@ -3,6 +3,7 @@
 from fastapi import APIRouter, Depends
 
 from app.core.auth import require_admin
+from app.routers.admin_appointments import router as admin_appointments_router
 from app.routers.admin_availability import router as admin_availability_router
 from app.routers.admin_services import router as admin_services_router
 
@@ -14,6 +15,7 @@ router = APIRouter(
 )
 router.include_router(admin_services_router)
 router.include_router(admin_availability_router)
+router.include_router(admin_appointments_router)
 
 
 @router.get("/ping")

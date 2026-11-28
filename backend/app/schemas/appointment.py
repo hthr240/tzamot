@@ -26,3 +26,18 @@ class AppointmentRead(BaseModel):
     starts_at: datetime
     ends_at: datetime
     status: str
+
+
+class AdminAppointmentRead(BaseModel):
+    """Appointment row for the admin schedule (יומן)."""
+
+    model_config = ConfigDict(from_attributes=True)
+
+    id: int
+    service_id: int
+    service_name: str
+    client_name: str
+    client_phone: str
+    starts_at: datetime
+    ends_at: datetime
+    status: str
