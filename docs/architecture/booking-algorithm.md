@@ -52,16 +52,18 @@ def overlaps(a, b):
 
 ## Edge cases the tests must cover
 
-- [ ] Empty day (no availability) → `[]`
-- [ ] Service longer than the window → `[]`
-- [ ] Service exactly equal to the window → one slot at `window.start`
-- [ ] Back-to-back appointments: a slot ending exactly when another starts **is valid**
-- [ ] Split shift: candidates never span the gap between windows
-- [ ] Cancelled appointments do not block
-- [ ] Disabled service → `400`/`404`, no slots
-- [ ] Today's date: past times are excluded
-- [ ] Date in the past → `[]`
-- [ ] Appointment that starts before the window and ends inside it (admin manual booking at odd time) still blocks correctly
+Covered by `backend/tests/test_slots.py` (#88). Disabled-service HTTP mapping lands with `GET /slots` (#89); the pure function raises `InactiveServiceError`.
+
+- [x] Empty day (no availability) → `[]`
+- [x] Service longer than the window → `[]`
+- [x] Service exactly equal to the window → one slot at `window.start`
+- [x] Back-to-back appointments: a slot ending exactly when another starts **is valid**
+- [x] Split shift: candidates never span the gap between windows
+- [x] Cancelled appointments do not block
+- [x] Disabled service → `InactiveServiceError` (API maps to `400`/`404` in #89)
+- [x] Today's date: past times are excluded
+- [x] Date in the past → `[]`
+- [x] Appointment that starts before the window and ends inside it (admin manual booking at odd time) still blocks correctly
 
 Worked examples with tables are in [Business rules → Dynamic time blocking](../product/business-rules.md#dynamic-time-blocking).
 
