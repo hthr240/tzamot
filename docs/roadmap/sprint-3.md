@@ -5,11 +5,10 @@
 booking flow. This is the **core complexity** of the product.
 **Budget:** still local-only; no VPS or domain yet.
 
-**Status:** planning. Milestone
+**Status:** backlog ranked — coding starts at #87. Milestone
 [Sprint 3 — Booking Engine](https://github.com/hthr240/tzamot/milestone/3).
-Create ranked task issues from the queue below before coding starts at the first
-backend algorithm ticket.
 
+Parent stories: slots (#83), booking (#84), admin schedule (#85), client UI (#86).
 Track work in the milestone and
 [Project](https://github.com/users/hthr240/projects/3).
 
@@ -46,31 +45,30 @@ Track work in the milestone and
 - [ ] Concurrency test: two bookings for the same slot → exactly one succeeds
 - [ ] Freeze time in tests for deterministic "today"
 
-## Proposed execution order
+## Execution order
 
-Rank these as GitHub tasks under Sprint 3 (numbers assigned when issues are created).
 Respect prerequisites: algorithm before `/slots`, `/slots` before booking UI, booking
 API before concurrency tests and admin schedule wiring.
 
-| Order | Work | Depends on |
-|---|---|---|
-| 1 | Decide `SLOT_STEP_MINUTES` (ADR/settings; proposed 30) | — |
-| 2 | Pure slot algorithm + edge-case unit/integration tests | 1 |
-| 3 | `GET /slots?service_id=&date=` (+ past-time filter for today) | 2 |
-| 4 | `POST /appointments` with transactional re-validation + `409` | 3 |
-| 5 | Optional Postgres exclusion constraint | 4 |
-| 6 | `GET/DELETE /admin/appointments` + cancel-by-admin logging | 4 |
-| 7 | Client UI: services list → date → slots → form → confirmation | 3, 4 |
-| 8 | Client `409` handling (refresh slots + Hebrew message) | 7 |
-| 9 | Wire admin יומן to live appointments | 6 |
-| 10 | Concurrency test (two bookings, one wins) + frozen-time harness | 4 |
+| Order | Issue | Work | Depends on |
+|---|---|---|---|
+| 1 | #87 | Decide `SLOT_STEP_MINUTES` (proposed 30) | — |
+| 2 | #88 | Slot algorithm + edge-case tests | #87 |
+| 3 | #89 | `GET /slots?service_id=&date=` | #88 |
+| 4 | #90 | `POST /appointments` + transactional `409` | #89 |
+| 5 | #91 | Optional Postgres exclusion constraint | #90 |
+| 6 | #92 | `GET/DELETE /admin/appointments` | #90 |
+| 7 | #93 | Client booking UI | #89, #90 |
+| 8 | #94 | Client `409` handling | #93 |
+| 9 | #95 | Wire admin יומן to live appointments | #92 |
+| 10 | #96 | Concurrency test + frozen-time harness | #90 |
 
-Suggested parent stories:
+Parent stories:
 
-1. **Slots** — clients (and admin) can list valid start times for a service+date
-2. **Booking** — clients can create appointments without double-booking
-3. **Admin schedule** — owner sees and can cancel appointments from the phone UI
-4. **Client booking UI** — phone flow from service pick to confirmation
+1. **#83 Slots** — tasks #87–#89
+2. **#84 Booking** — tasks #90, #91, #96
+3. **#85 Admin schedule** — tasks #92, #95
+4. **#86 Client booking UI** — tasks #93, #94
 
 ## Definition of done
 
