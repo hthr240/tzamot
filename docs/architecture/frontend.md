@@ -13,19 +13,22 @@ The frontend is a **static, mobile-first Progressive Web App** written in plain 
 
 | Page | Audience | Purpose |
 |---|---|---|
-| `index.html` | Client | Booking flow (#93): services → date → slots → name/phone → confirmation (`js/booking.js`) |
+| `index.html` | Client | Booking flow (#93): services → date → slots → name/phone → confirmation (`js/booking.js`). Date / slots / details each have an obvious **Back** (#109) that keeps name/phone filled. |
 | `cancel.html` *(or a section of index)* | Client | Look up and cancel an appointment (24 h rule enforced by the API) |
-| `admin.html` | Admin | **Hidden / unlisted** (`noindex`, no link from `index.html`). Mobile shell with services / availability / **יומן** (live `GET/DELETE /admin/appointments`) / settings |
+| `admin.html` | Admin | **Hidden / unlisted** (`noindex`, no link from `index.html`). Mobile shell with services / availability / **יומן** (live `GET/DELETE /admin/appointments`) / settings. Fresh load (no hash) opens **Settings** for token entry; `#services` / `#availability` / `#schedule` / `#settings` deep-links still work (#110). |
 
 ```mermaid
 stateDiagram-v2
     [*] --> Services: open app
     Services --> PickDate: select service
+    PickDate --> Services: Back
     PickDate --> Slots: select date (fetch /slots)
+    Slots --> PickDate: Back
     Slots --> Details: select slot
+    Details --> Slots: Back
     Details --> Confirm: submit name + phone (POST)
     Details --> Slots: 409 slot taken
-    Confirm --> [*]
+    Confirm --> Services: book another
 ```
 
 ## PWA requirements (Sprint 4)

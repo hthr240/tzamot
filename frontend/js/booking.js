@@ -49,6 +49,38 @@
     }
   }
 
+  /**
+   * Navigate back without wiping name/phone. Only clears step-specific selection.
+   * @param {"services" | "date" | "slots"} target
+   */
+  function goBack(target) {
+    showError("");
+    if (target === "services") {
+      selectedService = null;
+      selectedDate = "";
+      selectedSlot = "";
+      // Keep the already-loaded service list; do not reset the details form.
+      showStep("services");
+      return;
+    }
+    if (target === "date") {
+      selectedSlot = "";
+      openDateStep();
+      return;
+    }
+    if (target === "slots") {
+      showStep("slots");
+      if (selectedSlot) {
+        for (const el of slotsList.querySelectorAll(".slot-btn")) {
+          el.setAttribute(
+            "aria-pressed",
+            el.textContent === selectedSlot ? "true" : "false",
+          );
+        }
+      }
+    }
+  }
+
   function pad2(n) {
     return String(n).padStart(2, "0");
   }
@@ -299,13 +331,8 @@
   for (const button of document.querySelectorAll("[data-back]")) {
     button.addEventListener("click", () => {
       const target = button.getAttribute("data-back");
-      showError("");
-      if (target === "services") {
-        loadServices();
-      } else if (target === "date") {
-        openDateStep();
-      } else if (target === "slots") {
-        showStep("slots");
+      if (target === "services" || target === "date" || target === "slots") {
+        goBack(target);
       }
     });
   }
