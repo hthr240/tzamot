@@ -32,6 +32,7 @@
   const bookingForm = document.getElementById("booking-form");
   const confirmBody = document.getElementById("confirm-body");
   const bookAnotherBtn = document.getElementById("book-another");
+  const confirmHomeBtn = document.getElementById("confirm-home");
 
   /** @type {{ id: number, name: string, duration_minutes: number, price: string } | null} */
   let selectedService = null;
@@ -397,6 +398,9 @@
   });
   bookingForm?.addEventListener("submit", submitBooking);
   bookAnotherBtn?.addEventListener("click", () => {
+    showHome();
+  });
+  confirmHomeBtn?.addEventListener("click", () => {
     showHome();
   });
   startBtn?.addEventListener("click", () => {

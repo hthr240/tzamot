@@ -38,25 +38,22 @@
         class="booking-progress"
         aria-label="התקדמות קביעת תור"
       >
-        <div class="booking-progress-track" aria-hidden="true">
-          <div
-            id="booking-progress-fill"
-            class="booking-progress-fill"
-          ></div>
+        <div class="booking-progress-inner">
+          <div class="booking-progress-track" aria-hidden="true">
+            <div
+              id="booking-progress-fill"
+              class="booking-progress-fill"
+            ></div>
+          </div>
+          <ol class="booking-progress-steps">
+            <li data-progress-step="services">שירות</li>
+            <li data-progress-step="date">תאריך</li>
+            <li data-progress-step="slots">שעה</li>
+            <li data-progress-step="details">פרטים</li>
+            <li data-progress-step="confirm">אישור</li>
+          </ol>
         </div>
-        <ol class="booking-progress-steps">
-          <li data-progress-step="services">שירות</li>
-          <li data-progress-step="date">תאריך</li>
-          <li data-progress-step="slots">שעה</li>
-          <li data-progress-step="details">פרטים</li>
-          <li data-progress-step="confirm">אישור</li>
-        </ol>
       </nav>
-
-      <header class="booking-header" id="booking-header">
-        <h1>צמות</h1>
-        <p class="lede">קביעת תור בקלות — בלי הרשמה.</p>
-      </header>
 
       <main class="booking-main">
         <p id="booking-error" class="form-error" hidden></p>
@@ -160,9 +157,14 @@
           <div class="confirm-card" aria-live="polite">
             <p id="confirm-body" class="confirm-body"></p>
           </div>
-          <button type="button" id="book-another" class="secondary">
-            קביעת תור נוסף
-          </button>
+          <div class="confirm-actions">
+            <button type="button" id="book-another">
+              קביעת תור נוסף
+            </button>
+            <button type="button" id="confirm-home" class="secondary">
+              חזרה לדף הבית
+            </button>
+          </div>
         </section>
       </main>
     </div>
