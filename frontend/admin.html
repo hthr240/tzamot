@@ -22,10 +22,50 @@
 
     <header class="admin-header">
       <h1>צמות · ניהול</h1>
-      <p id="auth-chip" class="auth-chip" data-state="loading">קוד ניהול</p>
+      <div class="auth-control">
+        <button
+          type="button"
+          id="auth-chip"
+          class="auth-chip"
+          data-state="loading"
+          aria-expanded="false"
+          aria-controls="token-popover"
+        >
+          קוד ניהול
+        </button>
+        <div
+          id="token-popover"
+          class="token-popover"
+          hidden
+          role="dialog"
+          aria-labelledby="token-popover-title"
+        >
+          <p id="token-popover-title" class="token-popover-title">
+            הזיני קוד ניהול
+          </p>
+          <p class="token-popover-hint meta">
+            אותו קוד כמו ב־API. נשמר רק בדפדפן הזה.
+          </p>
+          <form id="token-form" class="stack token-form" autocomplete="off">
+            <label for="admin-token">קוד ניהול</label>
+            <input
+              id="admin-token"
+              name="admin-token"
+              type="password"
+              inputmode="text"
+              autocomplete="current-password"
+              required
+            />
+            <button type="submit">שמירה ובדיקה</button>
+          </form>
+          <p id="auth-status" class="meta token-popover-status" aria-live="polite">
+            עדיין לא נבדק.
+          </p>
+        </div>
+      </div>
     </header>
 
-    <main class="admin-main">
+    <main class="admin-main" id="admin-main">
       <section
         id="panel-services"
         class="admin-panel"
@@ -153,48 +193,12 @@
         </p>
       </section>
 
-      <section
-        id="panel-settings"
-        class="admin-panel"
-        aria-labelledby="settings-title"
-      >
-        <h2 id="settings-title">הגדרות</h2>
-        <p class="lede">
-          הזיני את אותו <code>ADMIN_TOKEN</code> שב־<code>backend/.env</code>
-          (מקומית בדרך כלל <code>dev-token</code>). נשמר רק ב־sessionStorage.
-        </p>
-
-        <form id="token-form" class="stack" autocomplete="off">
-          <label for="admin-token">קוד ניהול</label>
-          <input
-            id="admin-token"
-            name="admin-token"
-            type="password"
-            inputmode="text"
-            autocomplete="current-password"
-            required
-          />
-          <button type="submit">שמירה ובדיקה</button>
-        </form>
-
-        <section
-          id="admin-status"
-          class="status"
-          data-state="loading"
-          aria-live="polite"
-        >
-          <strong>API</strong>
-          <p id="api-base" class="meta"></p>
-          <p id="auth-status" class="meta">עדיין לא נבדק.</p>
-        </section>
-      </section>
     </main>
 
     <nav class="admin-nav" aria-label="ניווט ניהול">
       <button type="button" data-admin-nav="services">שירותים</button>
       <button type="button" data-admin-nav="availability">זמינות</button>
       <button type="button" data-admin-nav="schedule">יומן</button>
-      <button type="button" data-admin-nav="settings">הגדרות</button>
     </nav>
 
     <script src="js/config.js"></script>

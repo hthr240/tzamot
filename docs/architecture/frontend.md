@@ -15,7 +15,7 @@ The frontend is a **static, mobile-first Progressive Web App** written in plain 
 |---|---|---|
 | `index.html` | Client | Booking flow (#93): services → date → slots → name/phone → confirmation (`js/booking.js`). Date / slots / details each have an obvious **Back** (#109) that keeps name/phone filled. |
 | `cancel.html` *(or a section of index)* | Client | Look up and cancel an appointment (24 h rule enforced by the API) |
-| `admin.html` | Admin | **Hidden / unlisted** (`noindex`, no link from `index.html`). Mobile shell with services / availability / **יומן** (live `GET/DELETE /admin/appointments`) / settings. Fresh load (no hash) opens **Settings** for token entry; `#services` / `#availability` / `#schedule` / `#settings` deep-links still work (#110). |
+| `admin.html` | Admin | **Hidden / unlisted** (`noindex`, no link from `index.html`). Mobile shell with services / availability / **יומן**. Auth is via the header **קוד ניהול** chip (#149): until a valid token pings `/admin/ping`, main + nav stay blurred. Default hash is `#services`; `#settings` opens the token popover. |
 
 ```mermaid
 stateDiagram-v2

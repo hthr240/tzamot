@@ -67,7 +67,7 @@ working local MVP; ideally cancel + PWA are in before the phone smoke.
 Parent: **#112**.
 
 - [x] Elegant purple and pink theme (client + admin) — #113
-- [ ] Admin token via **קוד ניהול** chip; blur UI until authenticated — #149 *(replaces Settings panel #117)*
+- [x] Admin token via **קוד ניהול** chip; blur UI until authenticated — #149 *(replaces Settings panel #117)*
 - [ ] Client home screen with centered Start before booking — #150
 - [ ] Booking progress bar across appointment steps — #151
 - [ ] Services: list + expandable add + search — #114
