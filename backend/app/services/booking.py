@@ -6,7 +6,7 @@ import logging
 from datetime import datetime, time, timedelta
 
 from sqlalchemy import select
-from sqlalchemy.exc import IntegrityError
+from sqlalchemy.exc import IntegrityError, OperationalError
 from sqlalchemy.orm import Session
 
 from app.models import Appointment, AppointmentStatus, Service
@@ -104,6 +104,19 @@ def create_appointment(
     except IntegrityError as exc:
         db.rollback()
         if "no_overlapping_appointments" not in str(exc.orig):
+            raise
+        logger.warning(
+            "booking.conflict service_id=%s starts_at=%s reason=%s",
+            service_id,
+            local_start.isoformat(timespec="minutes"),
+            "slot already taken",
+        )
+        raise SlotUnavailableError("slot already taken") from exc
+    except OperationalError as exc:
+        # Concurrent GiST exclusion checks can deadlock; the victim loses the race.
+        db.rollback()
+        orig = str(getattr(exc, "orig", exc)).lower()
+        if "deadlock" not in orig:
             raise
         logger.warning(
             "booking.conflict service_id=%s starts_at=%s reason=%s",

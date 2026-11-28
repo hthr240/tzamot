@@ -61,7 +61,7 @@ tzamot/
 │   ├── scripts/
 │   │   └── seed_test_db.py
 │   ├── tests/
-│   │   ├── conftest.py             DB session fixture, frozen clock
+│   │   ├── conftest.py             DB session fixture + `freeze_jerusalem`
 │   │   └── test_*.py
 │   ├── Dockerfile                  ✅ Python 3.13 non-root production image
 │   ├── .dockerignore               ✅ excludes local, test, and secret files
@@ -82,7 +82,7 @@ tzamot/
 │   │   ├── admin.js                ✅ panel nav + admin token ping
 │   │   ├── admin-services.js       ✅ list / add / edit / disable services
 │   │   ├── admin-availability.js   ✅ week view, windows, day off, confirm
-│   │   ├── admin-schedule.js       ✅ day/week schedule shell (empty until Sprint 3)
+│   │   ├── admin-schedule.js       ✅ day/week יומן + cancel
 │   │   ├── strings.js              Hebrew UI copy
 │   │   └── booking.js              client flow
 │   ├── icons/

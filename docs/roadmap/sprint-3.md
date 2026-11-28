@@ -41,9 +41,9 @@ Track work in the milestone and
 
 ### Automated testing
 
-- [ ] Integration tests for the time-blocking algorithm covering **every item** in the [edge-case list](../architecture/booking-algorithm.md#edge-cases-the-tests-must-cover)
-- [ ] Concurrency test: two bookings for the same slot → exactly one succeeds
-- [ ] Freeze time in tests for deterministic "today"
+- [x] Integration tests for the time-blocking algorithm covering **every item** in the [edge-case list](../architecture/booking-algorithm.md#edge-cases-the-tests-must-cover) — #88
+- [x] Concurrency test: two bookings for the same slot → exactly one succeeds — #96
+- [x] Freeze time in tests for deterministic "today" — #96 (`freeze_jerusalem` in `conftest.py`)
 
 ## Execution order
 
