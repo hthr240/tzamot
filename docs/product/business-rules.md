@@ -16,7 +16,7 @@ These rules are the heart of the product. They must hold **in the API**, not jus
 
 ### Worked example
 
-Availability on a given day: **09:00–13:00**. Slot granularity: 30 min (to be confirmed in Sprint 3).
+Availability on a given day: **09:00–13:00**. Slot granularity: **30 min** ([ADR-012](../decisions.md#adr-012-slot-step-of-30-minutes)).
 
 === "Empty day"
 

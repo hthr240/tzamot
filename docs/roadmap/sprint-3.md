@@ -17,7 +17,7 @@ Track work in the milestone and
 ### Backend — the algorithm
 
 - [ ] Core function: given a date and service id, load availability for the date, subtract all booked appointments, return only start times that fit `duration_minutes` — see [Booking algorithm](../architecture/booking-algorithm.md)
-- [ ] Decide `SLOT_STEP_MINUTES` (proposed 30) — record in decisions / settings
+- [x] Decide `SLOT_STEP_MINUTES` (**30**) — #87; [ADR-012](../decisions.md#adr-012-slot-step-of-30-minutes)
 - [ ] Exclude past times for today
 - [ ] `GET /slots?service_id=&date=`
 
@@ -52,7 +52,7 @@ API before concurrency tests and admin schedule wiring.
 
 | Order | Issue | Work | Depends on |
 |---|---|---|---|
-| 1 | #87 | Decide `SLOT_STEP_MINUTES` (proposed 30) | — |
+| 1 | #87 | Decide `SLOT_STEP_MINUTES` (**30**, ADR-012) | — |
 | 2 | #88 | Slot algorithm + edge-case tests | #87 |
 | 3 | #89 | `GET /slots?service_id=&date=` | #88 |
 | 4 | #90 | `POST /appointments` + transactional `409` | #89 |
@@ -86,6 +86,6 @@ Parent stories:
 
 | Question | Options | Target |
 |---|---|---|
-| Slot step | 15 vs **30** minutes (proposed) | First Sprint 3 task |
+| ~~Slot step~~ | **30** minutes | Done — [ADR-012](../decisions.md#adr-012-slot-step-of-30-minutes) |
 | Phone normalisation | E.164 vs local `05…` storage | Booking API task |
 | Admin manual book UI | Reuse client form vs separate admin form | After booking API |
