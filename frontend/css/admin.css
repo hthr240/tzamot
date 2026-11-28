@@ -350,12 +350,17 @@ body.admin-app {
   margin-bottom: 0.2rem;
 }
 
-.schedule-empty {
-  margin-bottom: 0.75rem;
+.schedule-card-actions {
+  margin-top: 0.65rem;
 }
 
-.schedule-note {
-  margin-top: 0.25rem;
+.schedule-card-actions .schedule-cancel {
+  min-height: 2.5rem;
+  width: 100%;
+}
+
+.schedule-empty {
+  margin-bottom: 0.75rem;
 }
 
 @media (min-width: 480px) {
