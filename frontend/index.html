@@ -46,11 +46,21 @@
             ></div>
           </div>
           <ol class="booking-progress-steps">
-            <li data-progress-step="services">שירות</li>
-            <li data-progress-step="date">תאריך</li>
-            <li data-progress-step="slots">שעה</li>
-            <li data-progress-step="details">פרטים</li>
-            <li data-progress-step="confirm">אישור</li>
+            <li data-progress-step="services">
+              <button type="button">שירות</button>
+            </li>
+            <li data-progress-step="date">
+              <button type="button">תאריך</button>
+            </li>
+            <li data-progress-step="slots">
+              <button type="button">שעה</button>
+            </li>
+            <li data-progress-step="details">
+              <button type="button">פרטים</button>
+            </li>
+            <li data-progress-step="confirm">
+              <button type="button">אישור</button>
+            </li>
           </ol>
         </div>
       </nav>
@@ -63,9 +73,6 @@
           class="booking-step"
           aria-labelledby="services-title"
         >
-          <button type="button" class="text-back" data-back="home">
-            חזרה לדף הבית
-          </button>
           <h2 id="services-title">בחרי שירות</h2>
           <div id="services-list" class="choice-list" aria-live="polite"></div>
           <p id="services-empty" class="meta" hidden>
@@ -79,9 +86,6 @@
           hidden
           aria-labelledby="date-title"
         >
-          <button type="button" class="text-back" data-back="services">
-            חזרה לשירותים
-          </button>
           <h2 id="date-title">בחרי תאריך</h2>
           <p id="selected-service-summary" class="meta summary-line"></p>
           <div class="stack">
@@ -99,9 +103,6 @@
           hidden
           aria-labelledby="slots-title"
         >
-          <button type="button" class="text-back" data-back="date">
-            חזרה לתאריך
-          </button>
           <h2 id="slots-title">בחרי שעה</h2>
           <p id="slots-summary" class="meta summary-line"></p>
           <div id="slots-list" class="slot-grid" aria-live="polite"></div>
@@ -114,9 +115,6 @@
           hidden
           aria-labelledby="details-title"
         >
-          <button type="button" class="text-back" data-back="slots">
-            חזרה לשעות
-          </button>
           <h2 id="details-title">פרטים לאישור</h2>
           <p id="details-summary" class="meta summary-line"></p>
           <form id="booking-form" class="stack" autocomplete="on">

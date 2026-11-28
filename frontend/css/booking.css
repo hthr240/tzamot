@@ -104,18 +104,47 @@
 .booking-progress-steps li {
   margin: 0;
   text-align: center;
-  font-size: 0.72rem;
-  font-weight: 600;
-  color: var(--muted);
   line-height: 1.2;
 }
 
-.booking-progress-steps li[data-progress-state="done"] {
+.booking-progress-steps button {
+  width: 100%;
+  margin: 0;
+  padding: 0.2rem 0.1rem;
+  border: 0;
+  background: none;
+  font: inherit;
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: var(--muted);
+  cursor: default;
+}
+
+.booking-progress-steps li[data-progress-state="done"] button,
+.booking-progress-steps li[data-progress-state="current"] button {
   color: var(--brand);
 }
 
-.booking-progress-steps li[data-progress-state="current"] {
+.booking-progress-steps li[data-progress-state="current"] button {
   color: var(--accent);
+}
+
+.booking-progress-steps li[data-progress-clickable] button {
+  cursor: pointer;
+  text-decoration: underline;
+  text-underline-offset: 0.15em;
+}
+
+.booking-progress-steps li[data-progress-clickable] button:hover,
+.booking-progress-steps li[data-progress-clickable] button:focus-visible {
+  color: var(--accent);
+  outline: none;
+}
+
+.booking-progress-locked .booking-progress-steps button {
+  cursor: default;
+  text-decoration: none;
+  pointer-events: none;
 }
 
 .booking-main {

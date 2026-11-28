@@ -16,6 +16,7 @@
     details: document.getElementById("step-details"),
     confirm: document.getElementById("step-confirm"),
   };
+  const progressNav = document.getElementById("booking-progress");
   const progressFill = document.getElementById("booking-progress-fill");
   const progressItems = Array.from(
     document.querySelectorAll("[data-progress-step]"),
@@ -54,13 +55,18 @@
     if (index < 0) {
       return;
     }
+    const locked = stepName === "confirm";
     const fraction = (index + 1) / FLOW_ORDER.length;
     if (progressFill) {
       progressFill.style.width = `${Math.round(fraction * 100)}%`;
     }
+    if (progressNav) {
+      progressNav.classList.toggle("booking-progress-locked", locked);
+    }
     for (const item of progressItems) {
       const key = item.getAttribute("data-progress-step");
       const itemIndex = FLOW_ORDER.indexOf(key);
+      const button = item.querySelector("button");
       if (itemIndex < 0) {
         continue;
       }
@@ -70,6 +76,20 @@
         item.setAttribute("data-progress-state", "current");
       } else {
         item.removeAttribute("data-progress-state");
+      }
+      // Clickable only for reached steps before confirmation (not confirm itself).
+      const clickable =
+        !locked && key !== "confirm" && itemIndex <= index && itemIndex >= 0;
+      if (clickable) {
+        item.setAttribute("data-progress-clickable", "");
+        if (button) {
+          button.disabled = false;
+        }
+      } else {
+        item.removeAttribute("data-progress-clickable");
+        if (button) {
+          button.disabled = locked || key === "confirm" || itemIndex > index;
+        }
       }
     }
   }
@@ -98,6 +118,9 @@
     if (bookingFlow) {
       bookingFlow.hidden = true;
     }
+    if (progressNav) {
+      progressNav.classList.remove("booking-progress-locked");
+    }
     for (const el of Object.values(steps)) {
       if (el) {
         el.hidden = true;
@@ -119,29 +142,33 @@
   }
 
   /**
-   * Navigate back without wiping name/phone. Only clears step-specific selection.
-   * @param {"home" | "services" | "date" | "slots"} target
+   * Jump via progress bar. Only reached steps; locked after confirmation.
+   * @param {string} target
    */
-  function goBack(target) {
-    showError("");
-    if (target === "home") {
-      showHome();
+  function goToProgressStep(target) {
+    if (progressNav && progressNav.classList.contains("booking-progress-locked")) {
       return;
     }
+    showError("");
     if (target === "services") {
       selectedService = null;
       selectedDate = "";
       selectedSlot = "";
-      // Keep the already-loaded service list; do not reset the details form.
       enterFlow("services");
       return;
     }
     if (target === "date") {
+      if (!selectedService) {
+        return;
+      }
       selectedSlot = "";
       openDateStep();
       return;
     }
     if (target === "slots") {
+      if (!selectedService || !selectedDate) {
+        return;
+      }
       showPipelineStep("slots");
       if (selectedSlot) {
         for (const el of slotsList.querySelectorAll(".slot-btn")) {
@@ -151,6 +178,13 @@
           );
         }
       }
+      return;
+    }
+    if (target === "details") {
+      if (!selectedService || !selectedDate || !selectedSlot) {
+        return;
+      }
+      openDetailsStep();
     }
   }
 
@@ -407,16 +441,15 @@
     loadServices();
   });
 
-  for (const button of document.querySelectorAll("[data-back]")) {
-    button.addEventListener("click", () => {
-      const target = button.getAttribute("data-back");
-      if (
-        target === "home" ||
-        target === "services" ||
-        target === "date" ||
-        target === "slots"
-      ) {
-        goBack(target);
+  for (const item of progressItems) {
+    const button = item.querySelector("button");
+    button?.addEventListener("click", () => {
+      if (!item.hasAttribute("data-progress-clickable")) {
+        return;
+      }
+      const target = item.getAttribute("data-progress-step");
+      if (target) {
+        goToProgressStep(target);
       }
     });
   }
