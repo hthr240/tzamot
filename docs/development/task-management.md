@@ -69,26 +69,30 @@ Auto-close is enabled too; only use Done for genuinely completed work.
 
 ### Execution order
 
-Start from the [Work queue](https://github.com/users/hthr240/projects/3/views/5)
-(or the [Sprint 2](https://github.com/users/hthr240/projects/3/views/7) board).
+Start from the [Work queue](https://github.com/users/hthr240/projects/3/views/5).
 Its `Execution order` number mirrors the manual row order. It is not the issue
 number, estimate, or an automatically calculated priority. Sort the Work queue
 table by **Execution order** ascending. Completed tasks disappear from this view
 but keep their number.
 
-Sprint 1 is complete (historical orders 1–21). Sprint 2 work queue:
+Sprint 1 is complete (historical orders 1–21). Sprint 2 is complete
+(historical orders 1–9 for #62–#70; milestone and stories #58–#61 closed).
+
+Sprint 3 planned work queue (issue numbers assigned when tickets are created —
+see [Sprint 3](../roadmap/sprint-3.md#proposed-execution-order)):
 
 | Execution order | Task |
 |---|---|
-| 1 | #62 — admin `ADMIN_TOKEN` bearer auth for `/admin/*` *(done)* |
-| 2 | #63 — services CRUD API, active-only list, logging, tests *(next)* |
-| 3 | #64 — availability windows API |
-| 4 | #65 — weekly confirmation and single-day materialised edits |
-| 5 | #66 — `api.js` loading indicator and Hebrew error mapping |
-| 6 | #67 — admin UI base layout (mobile-first RTL) |
-| 7 | #68 — admin services UI |
-| 8 | #69 — admin availability week UI |
-| 9 | #70 — admin daily/weekly schedule views (empty until Sprint 3) |
+| 1 | Decide `SLOT_STEP_MINUTES` (proposed 30) |
+| 2 | Slot algorithm + edge-case tests |
+| 3 | `GET /slots?service_id=&date=` |
+| 4 | `POST /appointments` with transactional re-validation + `409` |
+| 5 | Optional Postgres exclusion constraint |
+| 6 | `GET/DELETE /admin/appointments` |
+| 7 | Client booking UI (services → date → slots → form) |
+| 8 | Client `409` handling |
+| 9 | Wire admin schedule to live appointments |
+| 10 | Concurrency test + frozen-time harness |
 
 This sequence respects native prerequisite links. Do not invent dependencies
 just to force this order. Ask before changing the plan, then update both the
@@ -154,8 +158,8 @@ are verified; they do not need an empty branch or PR. See the
   explicitly move unfinished work to the next milestone or unscheduled backlog.
 
 Sprint milestones have no fixed deadline. Close a milestone only when its goal
-and required work are complete. Sprint 1 is closed. Backend, frontend, and
-local infrastructure come before any VPS or domain purchase.
+and required work are complete. Sprint 1 and Sprint 2 are closed. Backend,
+frontend, and local infrastructure come before any VPS or domain purchase.
 
 ### Mid-sprint discoveries
 
