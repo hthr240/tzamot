@@ -281,6 +281,7 @@ def test_confirm_does_not_affect_other_weeks(materialise_client: TestClient) -> 
     ).json()
     assert len(next_week) == 1
     assert next_week[0]["start_time"] == "09:00:00"
+    assert next_week[0]["end_time"] == "17:00:00"
 
 
 def test_replace_requires_admin_token(materialise_client: TestClient) -> None:

@@ -7,7 +7,7 @@ from dataclasses import dataclass
 from datetime import date, datetime, time, timedelta
 from zoneinfo import ZoneInfo
 
-from sqlalchemy import delete, select
+from sqlalchemy import select
 from sqlalchemy.orm import Session, selectinload
 
 from app.models import Availability, AvailabilityDay, WeeklyHours
@@ -46,6 +46,20 @@ def load_weekly_template(db: Session) -> dict[int, list[tuple[time, time]]]:
     return template
 
 
+def _get_day_with_windows(db: Session, day_date: date) -> AvailabilityDay | None:
+    """Load a day and its windows so collection clears stay in sync."""
+    return db.scalars(
+        select(AvailabilityDay)
+        .where(AvailabilityDay.date == day_date)
+        .options(selectinload(AvailabilityDay.windows))
+    ).one_or_none()
+
+
+def _clear_windows(day: AvailabilityDay) -> None:
+    """Remove every window via the relationship (delete-orphan)."""
+    day.windows.clear()
+
+
 def generate_from_template(
     db: Session,
     *,
@@ -68,7 +82,7 @@ def generate_from_template(
 
     for offset in range(span):
         day_date = from_date + timedelta(days=offset)
-        day = db.get(AvailabilityDay, day_date)
+        day = _get_day_with_windows(db, day_date)
         if day is not None and day.confirmed:
             skipped += 1
             continue
@@ -78,11 +92,11 @@ def generate_from_template(
             db.add(day)
             db.flush()
         else:
-            db.execute(delete(Availability).where(Availability.date == day_date))
+            _clear_windows(day)
             day.confirmed = False
 
         for start_time, end_time in template.get(sunday_weekday(day_date), []):
-            db.add(
+            day.windows.append(
                 Availability(
                     date=day_date,
                     start_time=start_time,
@@ -130,17 +144,17 @@ def replace_day_windows(
         if end_time <= start_time:
             raise ValueError("end_time must be after start_time")
 
-    day = db.get(AvailabilityDay, day_date)
+    day = _get_day_with_windows(db, day_date)
     if day is None:
         day = AvailabilityDay(date=day_date, confirmed=True)
         db.add(day)
         db.flush()
     else:
-        db.execute(delete(Availability).where(Availability.date == day_date))
+        _clear_windows(day)
         day.confirmed = True
 
     for start_time, end_time in windows:
-        db.add(
+        day.windows.append(
             Availability(
                 date=day_date,
                 start_time=start_time,
@@ -149,8 +163,4 @@ def replace_day_windows(
         )
 
     db.commit()
-    return db.scalars(
-        select(AvailabilityDay)
-        .where(AvailabilityDay.date == day_date)
-        .options(selectinload(AvailabilityDay.windows))
-    ).one()
+    return _get_day_with_windows(db, day_date) or day
