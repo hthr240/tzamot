@@ -74,7 +74,7 @@ def test_settings_load_from_dotenv(tmp_path: Path) -> None:
                 "CORS_ORIGINS=http://ci.example.test,http://ci-admin.example.test",
                 "TZ=Asia/Jerusalem",
                 "ADMIN_TOKEN=ci-token",
-                "SLOT_STEP_MINUTES=30",
+                "SLOT_STEP_MINUTES=15",
             ]
         ),
         encoding="utf-8",
@@ -91,12 +91,12 @@ def test_settings_load_from_dotenv(tmp_path: Path) -> None:
     ]
     assert settings.tz == "Asia/Jerusalem"
     assert settings.admin_token == "ci-token"
-    assert settings.slot_step_minutes == 30
+    assert settings.slot_step_minutes == 15
 
 
-def test_slot_step_minutes_defaults_to_thirty() -> None:
+def test_slot_step_minutes_defaults_to_fifteen() -> None:
     settings = Settings(_env_file=None)
-    assert settings.slot_step_minutes == 30
+    assert settings.slot_step_minutes == 15
 
 
 def test_slot_step_minutes_rejects_zero(

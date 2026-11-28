@@ -83,8 +83,8 @@ Sprint 3 **engine** (#87–#96) is complete. **Closeout** queue (see
 
 | Execution order | Task |
 |---|---|
-| 11 | #107 — `SLOT_STEP_MINUTES` → 15 *(next)* |
-| 12 | #108 — Phone `05` + 10 digits |
+| 11 | #107 — `SLOT_STEP_MINUTES` → 15 |
+| 12 | #108 — Phone `05` + 10 digits *(next after #107 merges)* |
 | 13 | #109 — Booking Back on every step |
 | 14 | #110 — Admin opens on Settings |
 | 15 | #111 — Sprint 3 close-out (demo, docs, close milestone) |

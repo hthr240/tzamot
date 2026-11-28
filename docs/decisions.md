@@ -244,31 +244,39 @@ threat model requires rotation/expiry beyond editing the VPS `.env`.
 
 ## ADR-012 · Slot step of 30 minutes
 
-**Date:** 2026-11-28 · **Status:** ✅ Decided
+**Date:** 2026-11-28 · **Status:** ♻️ Superseded by [ADR-013](#adr-013-slot-step-of-15-minutes)
 
 **Context.** The booking algorithm generates candidate start times inside each
-availability window. The step size changes how many slots clients see and how
-tightly services pack. Sprint 3 needs one value before `/slots` lands.
+availability window. Sprint 3 initially chose 30 minutes.
+
+**Decision (historical).** Use **30 minutes** via `SLOT_STEP_MINUTES`.
+
+**Superseded because:** the owner asked for a finer grid during Sprint 3
+closeout (#107).
+
+---
+
+## ADR-013 · Slot step of 15 minutes
+
+**Date:** 2026-11-28 · **Status:** ✅ Decided
+
+**Context.** ADR-012 locked 30-minute starts. After trying the client flow, the
+owner wants denser options so services can start on quarter hours.
 
 **Options.**
 
-1. **15 minutes** — denser grid; more taps for common 30/60/90-minute services;
-   more edge cases around odd offsets.
-2. **30 minutes** — matches the worked examples in the business rules and the
-   algorithm docs; enough choice for a solo stylist without a crowded list.
+1. Keep **30 minutes** (ADR-012) — fewer taps, coarser packing.
+2. **15 minutes** — more choice; lists are longer on long open windows.
 
-**Decision.** Use **30 minutes**. Configure it as `SLOT_STEP_MINUTES` (default
-`30`) on `Settings` so a future change does not require a code hunt. See
-[Booking algorithm](architecture/booking-algorithm.md) and
+**Decision.** Use **15 minutes**. `SLOT_STEP_MINUTES` defaults to `15` on
+`Settings`. See [Booking algorithm](architecture/booking-algorithm.md) and
 [Environments](architecture/environments.md#configuration-per-environment).
 
-**Consequences.** Candidate starts are `window.start`, `window.start + 30m`, …
-while `start + duration` still fits in the window. Changing the step later is a
-config/docs change plus a quick re-check of slot tests — supersede this ADR if
-the owner needs 15-minute granularity.
+**Consequences.** Candidate starts are `window.start`, `window.start + 15m`, …
+while `start + duration` still fits. Worked examples in the business rules may
+still illustrate a 30-minute step for readability; production/default is 15.
 
-**Revisit when:** the owner asks for finer booking, or services routinely need
-offsets that 30 minutes cannot express.
+**Revisit when:** the owner finds the list too long, or wants 5-/10-minute steps.
 
 ---
 
@@ -277,5 +285,5 @@ offsets that 30 minutes cannot express.
 | Topic | Options | Owner | Target |
 |---|---|---|---|
 | Domain name | `*.co.il` registrar | Team lead | Before Sprint 4 |
-| ~~Slot granularity~~ | 15 / **30** min | | **30** — [ADR-012](#adr-012-slot-step-of-30-minutes) |
+| ~~Slot granularity~~ | **15** / 30 min | | **15** — [ADR-013](#adr-013-slot-step-of-15-minutes) |
 | Client cancellation lookup | Token link vs phone lookup | Both | Sprint 4 |

@@ -9,7 +9,7 @@ The core of the product: given a **date** and a **service**, return every start 
 | **Input** | `date` (local, Asia/Jerusalem), `service_id` |
 | **Reads** | `availability` rows for `date`; `appointments` with `status = booked` overlapping `date`; `services.duration_minutes` |
 | **Output** | Sorted list of valid start times (e.g. `["09:00", "09:30", "11:00"]`) |
-| **Parameter** | `SLOT_STEP_MINUTES` — granularity of candidate starts (**30**; [ADR-012](../decisions.md#adr-012-slot-step-of-30-minutes)) |
+| **Parameter** | `SLOT_STEP_MINUTES` — granularity of candidate starts (**15**; [ADR-013](../decisions.md#adr-013-slot-step-of-15-minutes)) |
 
 ## Algorithm
 
@@ -28,7 +28,7 @@ flowchart TD
 ### Pseudocode
 
 ```python
-def available_slots(date, service, windows, appointments, step=30):
+def available_slots(date, service, windows, appointments, step=15):
     duration = timedelta(minutes=service.duration_minutes)
     busy = [(a.starts_at, a.ends_at) for a in appointments if a.status == "booked"]
     slots = []

@@ -85,7 +85,7 @@ flowchart LR
           ENV: ci
           TZ: Asia/Jerusalem
           ADMIN_TOKEN: ci-token
-          SLOT_STEP_MINUTES: "30"
+          SLOT_STEP_MINUTES: "15"
 
         steps:
           - uses: actions/checkout@v4

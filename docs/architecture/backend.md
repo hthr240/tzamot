@@ -142,7 +142,7 @@ All configuration comes from **environment variables** (12-factor). Never hard-c
 | `CORS_ORIGINS` | `https://tzamot.co.il` | Allowed frontend origins |
 | `TZ` | `Asia/Jerusalem` | Business timezone |
 | `ADMIN_TOKEN` | *secret* | Bearer token required on every `/admin/*` route |
-| `SLOT_STEP_MINUTES` | `30` | Candidate start-time step for `/slots` ([ADR-012](../decisions.md#adr-012-slot-step-of-30-minutes)) |
+| `SLOT_STEP_MINUTES` | `15` | Candidate start-time step for `/slots` ([ADR-013](../decisions.md#adr-013-slot-step-of-15-minutes)) |
 
 Locally these live in `backend/.env` (git-ignored, copied from `.env.example`). In production they live in `/opt/tzamot/.env` on the VPS. Full per-environment table on the [Environments](environments.md#configuration-per-environment) page.
 
