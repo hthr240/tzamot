@@ -25,10 +25,11 @@ auth (#58), services API (#59), availability API (#60), admin UI (#61).
 
 - [x] Endpoints to set working hours (start time, end time) for specific dates — #64
 - [x] Support multiple windows per day (split shifts) and removing windows (block time) — #64
-- [ ] Implement weekly confirmation and single-day edits on the materialised template — #65; [ADR-008](../decisions.md#adr-008-materialised-weekly-working-hours)
+- [x] Implement weekly confirmation and single-day edits on the materialised template — #65; [ADR-008](../decisions.md#adr-008-materialised-weekly-working-hours)
 - [x] **Logging:** `availability.created`, `availability.deleted` — #64
+- [x] **Logging:** `availability.generated`, `availability.week_confirmed`, `availability.day_replaced` — #65
 - [x] Tests for windows API — #64
-- [ ] Tests for weekly confirmation / day edits — #65
+- [x] Tests for weekly confirmation / day edits — #65
 
 ### Frontend — Admin UI
 
