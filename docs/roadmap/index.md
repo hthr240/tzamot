@@ -30,7 +30,7 @@ flowchart LR
 | Sprint | Status |
 |---|---|
 | Sprint 1 | :white_check_mark: Complete — local backend, DB, frontend shell, logging, schema/seed, and CI are on `main`; milestone closed |
-| Sprint 2 | :hourglass_flowing_sand: Backend services + availability done through #65; frontend admin UI #66–#70 next |
+| Sprint 2 | :hourglass_flowing_sand: Backend through #65 done; frontend from #66 (`api.js`) onward |
 | Sprint 3 | :white_circle: Not started |
 | Sprint 4 | :white_circle: Not started |
 

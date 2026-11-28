@@ -33,7 +33,7 @@ auth (#58), services API (#59), availability API (#60), admin UI (#61).
 
 ### Frontend — Admin UI
 
-- [ ] `api.js` wrapper with loading indicator and error mapping — #66
+- [x] `api.js` wrapper with loading indicator and error mapping — #66
 - [ ] Base HTML/CSS layout, **mobile-first, RTL Hebrew** — #67; see [Frontend](../architecture/frontend.md)
 - [ ] Hidden / unlisted `admin.html` — #67
 - [ ] Vanilla JS: fetch and display services; add / edit / disable forms — #68

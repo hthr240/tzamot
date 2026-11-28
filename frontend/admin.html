@@ -7,24 +7,92 @@
     <link rel="stylesheet" href="css/base.css" />
   </head>
   <body>
+    <div
+      id="api-loading"
+      class="api-loading-bar"
+      hidden
+      aria-live="polite"
+      aria-busy="false"
+    >
+      טוען…
+    </div>
     <main>
       <h1>ניהול</h1>
       <p>
-        מסך זמני. הגדרות השירותים והזמינות יגיעו בהמשך הספרינט. כתובת ה־API
-        נטענת מ־<code>js/config.js</code>. קריאות ל־<code>/admin/*</code>
-        דורשות את אותו <code>ADMIN_TOKEN</code> שב־<code>backend/.env</code>
-        כ־Bearer — בלי לשמור את הערך בקוד המאגר.
+        מסך זמני לפני ממשק הניהול המלא. הזיני את אותו
+        <code>ADMIN_TOKEN</code> שב־<code>backend/.env</code> (מקומית בדרך כלל
+        <code>dev-token</code>). הערך נשמר רק ב־sessionStorage בדפדפן — לא
+        בקוד המאגר.
       </p>
-      <section class="status" data-state="loading">
+
+      <form id="token-form" class="stack" autocomplete="off">
+        <label for="admin-token">קוד ניהול</label>
+        <input
+          id="admin-token"
+          name="admin-token"
+          type="password"
+          inputmode="text"
+          autocomplete="current-password"
+          required
+        />
+        <button type="submit">שמירה ובדיקה</button>
+      </form>
+
+      <section id="admin-status" class="status" data-state="loading" aria-live="polite">
         <strong>API</strong>
         <p id="api-base" class="meta"></p>
+        <p id="auth-status" class="meta">עדיין לא נבדק.</p>
       </section>
       <p class="meta"><a href="index.html">חזרה לעמוד הלקוח</a></p>
     </main>
 
     <script src="js/config.js"></script>
+    <script src="js/api.js"></script>
     <script>
-      document.getElementById("api-base").textContent = API_BASE;
+      const apiBaseEl = document.getElementById("api-base");
+      const authStatusEl = document.getElementById("auth-status");
+      const statusEl = document.getElementById("admin-status");
+      const tokenInput = document.getElementById("admin-token");
+      const form = document.getElementById("token-form");
+
+      apiBaseEl.textContent = API_BASE;
+      tokenInput.value = getAdminToken();
+
+      function showAuthState(state, message) {
+        statusEl.dataset.state = state;
+        authStatusEl.textContent = message;
+      }
+
+      async function pingAdmin() {
+        const { data } = await apiRequest("/admin/ping");
+        if (data && data.status === "ok") {
+          showAuthState("ok", "מחוברת ל־API עם קוד ניהול תקין.");
+          return;
+        }
+        showAuthState("error", "השרת השיב תשובה לא צפויה.");
+      }
+
+      form.addEventListener("submit", (event) => {
+        event.preventDefault();
+        setAdminToken(tokenInput.value);
+        pingAdmin().catch((error) => {
+          showAuthState(
+            "error",
+            (error && error.userMessage) || "הבדיקה נכשלה.",
+          );
+        });
+      });
+
+      if (getAdminToken()) {
+        pingAdmin().catch((error) => {
+          showAuthState(
+            "error",
+            (error && error.userMessage) || "הבדיקה נכשלה.",
+          );
+        });
+      } else {
+        showAuthState("loading", "הזיני קוד ניהול כדי לבדוק את החיבור.");
+      }
     </script>
   </body>
 </html>

@@ -1,23 +1,146 @@
 /**
+ * Shared fetch wrapper: base URL, JSON, loading hook, Hebrew errors, admin auth.
+ *
+ * Depends on ``API_BASE`` from ``config.js``.
+ */
+
+const ADMIN_TOKEN_STORAGE_KEY = "tzamot_admin_token";
+
+const HEBREW_HTTP_ERRORS = {
+  401: "אין הרשאה. בדקי את קוד הניהול ונסי שוב.",
+  403: "אין לך הרשאה לבצע את הפעולה הזו.",
+  404: "הפריט לא נמצא.",
+  409: "השעה הזו נתפסה הרגע, אנא בחרי שעה אחרת.",
+  422: "הנתונים שהוזנו לא תקינים. בדקי וניסי שוב.",
+  500: "אירעה שגיאה בשרת. נסי שוב בעוד רגע.",
+};
+
+/**
+ * @returns {string}
+ */
+function getAdminToken() {
+  try {
+    return sessionStorage.getItem(ADMIN_TOKEN_STORAGE_KEY) || "";
+  } catch {
+    return "";
+  }
+}
+
+/**
+ * @param {string} token
+ */
+function setAdminToken(token) {
+  const value = (token || "").trim();
+  try {
+    if (value) {
+      sessionStorage.setItem(ADMIN_TOKEN_STORAGE_KEY, value);
+    } else {
+      sessionStorage.removeItem(ADMIN_TOKEN_STORAGE_KEY);
+    }
+  } catch {
+    // Private mode / blocked storage — callers still send via explicit header.
+  }
+}
+
+/**
+ * @param {number | undefined} status
+ * @param {unknown} data
+ * @returns {string}
+ */
+function hebrewErrorMessage(status, data) {
+  if (status && HEBREW_HTTP_ERRORS[status]) {
+    return HEBREW_HTTP_ERRORS[status];
+  }
+  if (typeof data === "object" && data && typeof data.detail === "string") {
+    return data.detail;
+  }
+  if (status) {
+    return `שגיאת שרת (${status}).`;
+  }
+  return "לא ניתן להתחבר לשרת. בדקי את החיבור ונסי שוב.";
+}
+
+/**
+ * Default loading hook: toggles ``body.api-loading`` and ``#api-loading``.
+ * @param {boolean} loading
+ */
+function defaultOnLoading(loading) {
+  document.body.classList.toggle("api-loading", loading);
+  const el = document.getElementById("api-loading");
+  if (!el) {
+    return;
+  }
+  el.hidden = !loading;
+  el.setAttribute("aria-busy", loading ? "true" : "false");
+}
+
+/**
+ * @param {string} path
+ * @returns {boolean}
+ */
+function isAdminPath(path) {
+  return path === "/admin" || path.startsWith("/admin/");
+}
+
+/**
  * Call the API and parse JSON.
  *
  * @param {string} path Absolute API path, for example "/health".
  * @param {RequestInit} [options] Standard fetch options.
- * @param {{ onLoading?: (loading: boolean) => void }} [hooks]
+ * @param {{
+ *   onLoading?: (loading: boolean) => void,
+ *   admin?: boolean,
+ * }} [hooks]
  * @returns {Promise<{ ok: boolean, status: number, data: unknown }>}
  */
 async function apiRequest(path, options = {}, hooks = {}) {
-  const { onLoading } = hooks;
+  const onLoading =
+    hooks.onLoading === undefined ? defaultOnLoading : hooks.onLoading;
+  const needsAdmin = hooks.admin === true || isAdminPath(path);
+
   onLoading?.(true);
 
   try {
-    const response = await fetch(`${API_BASE}${path}`, {
-      ...options,
-      headers: {
-        Accept: "application/json",
-        ...(options.headers || {}),
-      },
-    });
+    const headers = {
+      Accept: "application/json",
+      ...(options.headers || {}),
+    };
+
+    if (
+      options.body &&
+      typeof options.body === "string" &&
+      !headers["Content-Type"] &&
+      !headers["content-type"]
+    ) {
+      headers["Content-Type"] = "application/json";
+    }
+
+    if (needsAdmin) {
+      const hasAuth = Object.keys(headers).some(
+        (key) => key.toLowerCase() === "authorization",
+      );
+      if (!hasAuth) {
+        const token = getAdminToken();
+        if (token) {
+          headers.Authorization = `Bearer ${token}`;
+        }
+      }
+    }
+
+    let response;
+    try {
+      response = await fetch(`${API_BASE}${path}`, {
+        ...options,
+        headers,
+      });
+    } catch (networkError) {
+      const error = new Error("Network error");
+      error.status = 0;
+      error.data = null;
+      error.userMessage = hebrewErrorMessage(0, null);
+      error.cause = networkError;
+      throw error;
+    }
 
     const contentType = response.headers.get("content-type") || "";
     let data = null;
@@ -25,13 +148,15 @@ async function apiRequest(path, options = {}, hooks = {}) {
     if (contentType.includes("application/json")) {
       data = await response.json();
     } else {
-      data = await response.text();
+      const text = await response.text();
+      data = text || null;
     }
 
     if (!response.ok) {
       const error = new Error(`API ${response.status} for ${path}`);
       error.status = response.status;
       error.data = data;
+      error.userMessage = hebrewErrorMessage(response.status, data);
       throw error;
     }
 

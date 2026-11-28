@@ -7,6 +7,15 @@
     <link rel="stylesheet" href="css/base.css" />
   </head>
   <body>
+    <div
+      id="api-loading"
+      class="api-loading-bar"
+      hidden
+      aria-live="polite"
+      aria-busy="false"
+    >
+      טוען…
+    </div>
     <main>
       <h1>צמות</h1>
       <p>עמוד הלקוח. בשלב זה בודקים רק שהשרת זמין.</p>
@@ -27,6 +36,7 @@
       const statusEl = document.getElementById("health-status");
 
       function setLoading(loading) {
+        defaultOnLoading(loading);
         if (!loading) {
           return;
         }
@@ -60,12 +70,9 @@
           showError("השרת השיב שיש בעיה.");
         })
         .catch((error) => {
-          if (error && error.status) {
-            showError(`שגיאת שרת ${error.status}.`);
-            return;
-          }
           showError(
-            "ייתכן שה־API לא רץ, או ש־CORS עדיין לא מוגדר (#29).",
+            (error && error.userMessage) ||
+              "ייתכן שה־API לא רץ. הריצי את המפעיל המקומי ונסי שוב.",
           );
         });
     </script>

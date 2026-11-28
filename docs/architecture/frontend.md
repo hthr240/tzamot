@@ -38,11 +38,11 @@ stateDiagram-v2
 
 ## Talking to the API
 
-- All data access goes through `fetch()` to the API base URL.
+- All data access goes through `js/api.js` (`apiRequest`), which wraps `fetch()` to the API base URL.
 - The base URL differs per environment (`http://localhost:8000` locally, `https://api.tzamot.co.il` in production). `js/config.js` picks it by hostname.
-- Always show a **loading spinner** while a request is in flight.
-- Map API errors to **friendly Hebrew messages** — e.g. `409 Conflict` → "השעה הזו נתפסה הרגע, אנא בחרי שעה אחרת".
-- Admin calls under `/admin/*` must send `Authorization: Bearer <ADMIN_TOKEN>`. The token matches `ADMIN_TOKEN` in `backend/.env` locally (`dev-token` in `.env.example`) and must **never** be committed. Store it only in the browser (for example `sessionStorage`) after the owner enters it on `admin.html`. See [ADR-011](../decisions.md#adr-011-static-admin_token-bearer-auth).
+- While a request is in flight, `apiRequest` toggles `body.api-loading` and shows `#api-loading` unless the caller passes a custom `onLoading` hook.
+- Failed responses set `error.userMessage` with a **friendly Hebrew** string — at least for 401, 409, 422, and 500 (plus a network-failure fallback). Example: `409` → "השעה הזו נתפסה הרגע, אנא בחרי שעה אחרת".
+- Admin calls under `/admin/*` automatically send `Authorization: Bearer <token>` from `sessionStorage` (`tzamot_admin_token`) via `getAdminToken` / `setAdminToken`. The token matches `ADMIN_TOKEN` in `backend/.env` locally (`dev-token` in `.env.example`) and must **never** be committed. The owner enters it on `admin.html`. See [ADR-011](../decisions.md#adr-011-static-admin_token-bearer-auth).
 
 ## UI conventions
 
