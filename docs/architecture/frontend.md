@@ -15,7 +15,7 @@ The frontend is a **static, mobile-first Progressive Web App** written in plain 
 |---|---|---|
 | `index.html` | Client | Booking flow (#93): services → date → slots → name/phone → confirmation (`js/booking.js`) |
 | `cancel.html` *(or a section of index)* | Client | Look up and cancel an appointment (24 h rule enforced by the API) |
-| `admin.html` | Admin | **Hidden / unlisted** (`noindex`, no link from `index.html`). Mobile shell with services / availability / schedule / settings panels; manage services, hours, and appointments |
+| `admin.html` | Admin | **Hidden / unlisted** (`noindex`, no link from `index.html`). Mobile shell with services / availability / **יומן** (live `GET/DELETE /admin/appointments`) / settings |
 
 ```mermaid
 stateDiagram-v2

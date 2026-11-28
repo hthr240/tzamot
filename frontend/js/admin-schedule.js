@@ -1,6 +1,5 @@
 /**
- * Admin schedule views (day / week). Appointments API arrives in Sprint 3;
- * until then we show an honest empty state (and soft-handle 404).
+ * Admin schedule views (day / week) backed by GET/DELETE /admin/appointments.
  * Depends on config.js and api.js.
  */
 
@@ -8,7 +7,6 @@
   const rangeLabelEl = document.getElementById("schedule-range-label");
   const listEl = document.getElementById("schedule-list");
   const emptyEl = document.getElementById("schedule-empty");
-  const noteEl = document.getElementById("schedule-note");
   const errorEl = document.getElementById("schedule-error");
   const prevBtn = document.getElementById("schedule-prev");
   const nextBtn = document.getElementById("schedule-next");
@@ -76,6 +74,31 @@
     errorEl.textContent = message || "";
   }
 
+  /**
+   * Format an API timestamptz for the יומן in Asia/Jerusalem.
+   * @param {string} iso
+   * @returns {string}
+   */
+  function formatWhen(iso) {
+    const date = new Date(iso);
+    if (Number.isNaN(date.getTime())) {
+      return String(iso || "");
+    }
+    const datePart = new Intl.DateTimeFormat("he-IL", {
+      timeZone: "Asia/Jerusalem",
+      weekday: "short",
+      day: "2-digit",
+      month: "2-digit",
+    }).format(date);
+    const timePart = new Intl.DateTimeFormat("he-IL", {
+      timeZone: "Asia/Jerusalem",
+      hour: "2-digit",
+      minute: "2-digit",
+      hourCycle: "h23",
+    }).format(date);
+    return `${datePart} · ${timePart}`;
+  }
+
   function currentRange() {
     if (mode === "week") {
       const from = startOfWeekSunday(anchor);
@@ -125,6 +148,9 @@
     }
   }
 
+  /**
+   * @param {unknown} rows
+   */
   function renderAppointments(rows) {
     listEl.replaceChildren();
     const items = Array.isArray(rows) ? rows : [];
@@ -138,17 +164,48 @@
     for (const row of items) {
       const card = document.createElement("article");
       card.className = "schedule-card";
-      const when = row.starts_at || row.start || "";
-      const service = row.service_name || row.service || "שירות";
+      const when = formatWhen(row.starts_at || "");
+      const service = row.service_name || "שירות";
       const client = row.client_name || "לקוחה";
       const phone = row.client_phone || "";
+      const id = row.id;
+
       card.innerHTML = `
-        <strong>${escapeHtml(String(when))}</strong>
+        <strong>${escapeHtml(when)}</strong>
         <p class="meta">${escapeHtml(String(service))} · ${escapeHtml(String(client))}${
           phone ? ` · ${escapeHtml(String(phone))}` : ""
         }</p>
+        <div class="schedule-card-actions">
+          <button type="button" class="secondary schedule-cancel" data-id="${escapeHtml(String(id))}">
+            ביטול תור
+          </button>
+        </div>
       `;
+      const cancelBtn = card.querySelector(".schedule-cancel");
+      cancelBtn?.addEventListener("click", () => {
+        cancelAppointment(id, client);
+      });
       listEl.appendChild(card);
+    }
+  }
+
+  /**
+   * @param {number|string} id
+   * @param {string} clientName
+   */
+  async function cancelAppointment(id, clientName) {
+    showError("");
+    const label = clientName ? ` של ${clientName}` : "";
+    if (!window.confirm(`לבטל את התור${label}?`)) {
+      return;
+    }
+    try {
+      await apiRequest(`/admin/appointments/${encodeURIComponent(String(id))}`, {
+        method: "DELETE",
+      });
+      await loadSchedule();
+    } catch (error) {
+      showError((error && error.userMessage) || "ביטול התור נכשל.");
     }
   }
 
@@ -158,9 +215,6 @@
 
     if (!getAdminToken()) {
       showEmpty("הזיני קוד ניהול ב״הגדרות״ כדי לטעון את היומן.");
-      if (noteEl) {
-        noteEl.hidden = false;
-      }
       return;
     }
 
@@ -170,20 +224,7 @@
     try {
       const { data } = await apiRequest(path);
       renderAppointments(data);
-      if (noteEl) {
-        noteEl.hidden = Array.isArray(data) && data.length > 0;
-      }
     } catch (error) {
-      // Endpoint lands in Sprint 3 — keep the layout ready with an empty state.
-      if (error && (error.status === 404 || error.status === 405)) {
-        showEmpty("אין תורים להצגה עדיין.");
-        if (noteEl) {
-          noteEl.hidden = false;
-          noteEl.textContent =
-            "ממשק היומן מוכן. GET /admin/appointments יתחבר בספרינט 3 (מנוע ההזמנות).";
-        }
-        return;
-      }
       showEmpty("");
       if (emptyEl) {
         emptyEl.hidden = true;

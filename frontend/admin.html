@@ -122,7 +122,7 @@
         hidden
       >
         <h2 id="schedule-title">יומן</h2>
-        <p class="lede">תצוגת יום ושבוע לתורים. כרגע הרשימה ריקה עד ספרינט 3.</p>
+        <p class="lede">תצוגת יום ושבוע — תורים חיים מהשרת, עם ביטול מנהלת.</p>
 
         <p id="schedule-error" class="form-error" hidden></p>
 
@@ -146,11 +146,8 @@
         </div>
 
         <div id="schedule-list" class="schedule-list" aria-live="polite"></div>
-        <p id="schedule-empty" class="meta schedule-empty">
-          אין תורים להצגה עדיין.
-        </p>
-        <p id="schedule-note" class="admin-stub schedule-note">
-          ממשק היומן מוכן. <code>GET /admin/appointments</code> יתחבר בספרינט 3.
+        <p id="schedule-empty" class="meta schedule-empty" hidden>
+          אין תורים בטווח שנבחר.
         </p>
       </section>
 
