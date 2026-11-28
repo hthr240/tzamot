@@ -80,6 +80,7 @@ tzamot/
 │   │   ├── config.js               ✅ API base URL by hostname
 │   │   ├── api.js                  ✅ fetch wrapper, errors, loading hook
 │   │   ├── admin.js                ✅ panel nav + admin token ping
+│   │   ├── admin-services.js       ✅ list / add / edit / disable services
 │   │   ├── strings.js              Hebrew UI copy
 │   │   └── booking.js              client flow
 │   ├── icons/
