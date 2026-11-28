@@ -81,6 +81,7 @@ tzamot/
 │   │   ├── api.js                  ✅ fetch wrapper, errors, loading hook
 │   │   ├── admin.js                ✅ panel nav + admin token ping
 │   │   ├── admin-services.js       ✅ list / add / edit / disable services
+│   │   ├── admin-availability.js   ✅ week view, windows, day off, confirm
 │   │   ├── strings.js              Hebrew UI copy
 │   │   └── booking.js              client flow
 │   ├── icons/
