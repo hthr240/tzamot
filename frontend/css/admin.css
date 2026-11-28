@@ -21,6 +21,7 @@ body.admin-app {
 .admin-header h1 {
   margin: 0;
   font-size: 1.15rem;
+  color: var(--brand);
 }
 
 .admin-header .auth-chip {
@@ -109,12 +110,12 @@ body.admin-app {
 }
 
 .admin-nav button[aria-current="page"] {
-  color: var(--text);
-  background: color-mix(in srgb, var(--text) 8%, transparent);
+  color: var(--brand);
+  background: color-mix(in srgb, var(--accent) 14%, transparent);
 }
 
 .admin-nav button:focus-visible {
-  outline: 2px solid var(--text);
+  outline: 2px solid var(--accent);
   outline-offset: 2px;
 }
 
@@ -141,7 +142,8 @@ body.admin-app {
 .form-actions .secondary,
 .stack button.secondary {
   background: var(--surface);
-  color: var(--text);
+  color: var(--brand);
+  border-color: color-mix(in srgb, var(--accent) 40%, var(--border));
 }
 
 .service-list {
@@ -200,12 +202,12 @@ body.admin-app {
 .day-add-form button {
   min-height: 2.5rem;
   padding: 0.45rem 0.75rem;
-  border: 1px solid var(--border);
+  border: 1px solid var(--accent);
   border-radius: 0.55rem;
   font: inherit;
   font-weight: 600;
-  background: var(--text);
-  color: var(--surface);
+  background: var(--accent);
+  color: var(--on-accent);
   cursor: pointer;
 }
 
@@ -213,7 +215,8 @@ body.admin-app {
 .week-actions button.secondary,
 .day-add-form button.secondary {
   background: var(--surface);
-  color: var(--text);
+  color: var(--brand);
+  border-color: color-mix(in srgb, var(--accent) 40%, var(--border));
 }
 
 .week-label {
@@ -327,9 +330,9 @@ body.admin-app {
 }
 
 .mode-toggle button[aria-pressed="true"] {
-  color: var(--text);
-  background: color-mix(in srgb, var(--text) 8%, var(--surface));
-  border-color: color-mix(in srgb, var(--text) 35%, var(--border));
+  color: var(--brand);
+  background: color-mix(in srgb, var(--accent) 14%, var(--surface));
+  border-color: color-mix(in srgb, var(--accent) 40%, var(--border));
 }
 
 .schedule-list {

@@ -19,7 +19,7 @@ Milestone [Sprint 4 — PWA & Launch](https://github.com/hthr240/tzamot/mileston
 
 Owner feedback after the booking engine. Parent story: **#112**.
 
-- [ ] Elegant purple and pink theme (client + admin) — #113
+- [x] Elegant purple and pink theme (client + admin) — #113
 - [ ] Services: list + expandable add + search — #114
 - [ ] Availability: clean dates + click start/end — #115
 - [ ] Schedule יומן: day slots with occupied vs free — #116
