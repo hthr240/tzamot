@@ -214,7 +214,7 @@
     updateRangeLabel();
 
     if (!getAdminToken()) {
-      showEmpty("הזיני קוד ניהול ב״הגדרות״ כדי לטעון את היומן.");
+      showEmpty("לחצי על קוד ניהול בראש המסך כדי להתחבר.");
       return;
     }
 

@@ -162,7 +162,7 @@
 
     if (!getAdminToken()) {
       renderDays([]);
-      showError("הזיני קוד ניהול ב״הגדרות״ כדי לטעון זמינות.");
+      showError("לחצי על קוד ניהול בראש המסך כדי להתחבר.");
       return;
     }
 

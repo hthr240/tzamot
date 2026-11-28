@@ -24,18 +24,36 @@ body.admin-app {
   color: var(--brand);
 }
 
+.admin-header .auth-control {
+  position: relative;
+  max-width: 55%;
+  flex-shrink: 0;
+}
+
 .admin-header .auth-chip {
-  max-width: 45%;
+  display: inline-flex;
+  align-items: center;
+  max-width: 100%;
   margin: 0;
-  padding: 0.35rem 0.55rem;
+  padding: 0.4rem 0.7rem;
   border: 1px solid var(--border);
   border-radius: 999px;
+  font: inherit;
   font-size: 0.8rem;
+  font-weight: 600;
   color: var(--muted);
   background: var(--surface);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
+  cursor: pointer;
+}
+
+.admin-header .auth-chip:hover,
+.admin-header .auth-chip:focus-visible {
+  border-color: var(--accent);
+  color: var(--brand);
+  outline: none;
 }
 
 .admin-header .auth-chip[data-state="ok"] {
@@ -48,10 +66,59 @@ body.admin-app {
   color: var(--error);
 }
 
+.token-popover {
+  position: absolute;
+  top: calc(100% + 0.45rem);
+  inset-inline-end: 0;
+  z-index: 30;
+  width: min(18.5rem, calc(100vw - 1.5rem));
+  padding: 0.9rem 1rem 1rem;
+  border: 1px solid var(--border);
+  border-radius: 0.75rem;
+  background: var(--surface);
+  box-shadow: 0 0.65rem 1.5rem color-mix(in srgb, var(--brand) 12%, transparent);
+}
+
+.token-popover[hidden] {
+  display: none !important;
+}
+
+.token-popover-title {
+  margin: 0 0 0.25rem;
+  font-weight: 700;
+  color: var(--brand);
+}
+
+.token-popover-hint {
+  margin: 0 0 0.85rem;
+}
+
+.token-form {
+  margin-bottom: 0.65rem;
+}
+
+.token-popover-status {
+  margin: 0;
+}
+
 .admin-main {
   width: min(100% - 2rem, 26rem);
   margin-inline: auto;
   padding-block: 1.25rem 1.5rem;
+  transition: filter 0.2s ease, opacity 0.2s ease;
+}
+
+body.admin-locked .admin-main {
+  filter: blur(5px);
+  opacity: 0.55;
+  pointer-events: none;
+  user-select: none;
+}
+
+body.admin-locked .admin-nav {
+  filter: blur(3px);
+  opacity: 0.5;
+  pointer-events: none;
 }
 
 .admin-panel[hidden] {
@@ -89,7 +156,7 @@ body.admin-app {
   bottom: 0;
   z-index: 15;
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
+  grid-template-columns: repeat(3, 1fr);
   gap: 0.25rem;
   padding: 0.45rem 0.5rem calc(0.45rem + env(safe-area-inset-bottom, 0px));
   border-top: 1px solid var(--border);

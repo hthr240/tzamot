@@ -72,7 +72,7 @@ tzamot/
 │
 ├── frontend/                       static shell ready; booking UI planned
 │   ├── index.html                  ✅ Client booking flow (services → date → slots → form)
-│   ├── admin.html                  ✅ unlisted mobile shell (services / hours / schedule / settings)
+│   ├── admin.html                  ✅ unlisted mobile shell (services / hours / schedule; token via chip)
 │   ├── css/
 │   │   ├── base.css                ✅ system font stack, mobile-first base
 │   │   └── admin.css               ✅ admin header, panels, bottom nav

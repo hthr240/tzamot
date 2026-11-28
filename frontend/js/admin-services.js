@@ -98,7 +98,7 @@
     showError("");
     if (!getAdminToken()) {
       renderServices([]);
-      showError("הזיני קוד ניהול ב״הגדרות״ כדי לטעון שירותים.");
+      showError("לחצי על קוד ניהול בראש המסך כדי להתחבר.");
       return;
     }
     try {
