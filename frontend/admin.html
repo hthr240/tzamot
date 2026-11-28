@@ -122,11 +122,36 @@
         hidden
       >
         <h2 id="schedule-title">יומן</h2>
-        <p class="lede">תורים להיום ולשבוע — ריק עד שמנוע ההזמנות יעלה.</p>
-        <div class="admin-stub">
-          <strong>בקרוב</strong>
-          <span>תצוגות יום ושבוע (#70). הרשימה תהיה ריקה עד ספרינט 3.</span>
+        <p class="lede">תצוגת יום ושבוע לתורים. כרגע הרשימה ריקה עד ספרינט 3.</p>
+
+        <p id="schedule-error" class="form-error" hidden></p>
+
+        <div class="mode-toggle" role="group" aria-label="מצב יומן">
+          <button type="button" data-schedule-mode="day" aria-pressed="true">
+            יום
+          </button>
+          <button type="button" data-schedule-mode="week" aria-pressed="false">
+            שבוע
+          </button>
         </div>
+
+        <div class="week-toolbar">
+          <button type="button" id="schedule-prev" class="secondary">
+            הקודם
+          </button>
+          <p id="schedule-range-label" class="week-label meta"></p>
+          <button type="button" id="schedule-next" class="secondary">
+            הבא
+          </button>
+        </div>
+
+        <div id="schedule-list" class="schedule-list" aria-live="polite"></div>
+        <p id="schedule-empty" class="meta schedule-empty">
+          אין תורים להצגה עדיין.
+        </p>
+        <p id="schedule-note" class="admin-stub schedule-note">
+          ממשק היומן מוכן. <code>GET /admin/appointments</code> יתחבר בספרינט 3.
+        </p>
       </section>
 
       <section
@@ -179,5 +204,6 @@
     <script src="js/admin.js"></script>
     <script src="js/admin-services.js"></script>
     <script src="js/admin-availability.js"></script>
+    <script src="js/admin-schedule.js"></script>
   </body>
 </html>

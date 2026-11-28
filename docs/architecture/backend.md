@@ -121,8 +121,8 @@ The exact paths are finalised during Sprints 2–3. The resources are fixed:
     |---|---|---|---|
     | `POST` | `/appointments` | client, admin | Book (re-validates slot in a transaction) |
     | `DELETE` | `/appointments/{id}` | client | Cancel — enforces 24 h rule |
-    | `GET` | `/admin/appointments?from=&to=` | admin | Daily / weekly schedule |
-    | `DELETE` | `/admin/appointments/{id}` | admin | Cancel — no time restriction |
+    | `GET` | `/admin/appointments?from=&to=` | admin | Daily / weekly schedule — **Sprint 3**; admin יומן UI is ready and shows empty until this exists |
+    | `DELETE` | `/admin/appointments/{id}` | admin | Cancel — no time restriction — **Sprint 3** |
 
 !!! note "Admin authentication"
     Every `/admin/*` route requires `Authorization: Bearer <ADMIN_TOKEN>`.

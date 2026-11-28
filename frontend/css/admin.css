@@ -308,6 +308,56 @@ body.admin-app {
   margin-bottom: 0;
 }
 
+.mode-toggle {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.4rem;
+  margin-bottom: 0.85rem;
+}
+
+.mode-toggle button {
+  min-height: 2.6rem;
+  border: 1px solid var(--border);
+  border-radius: 0.55rem;
+  font: inherit;
+  font-weight: 600;
+  background: var(--surface);
+  color: var(--muted);
+  cursor: pointer;
+}
+
+.mode-toggle button[aria-pressed="true"] {
+  color: var(--text);
+  background: color-mix(in srgb, var(--text) 8%, var(--surface));
+  border-color: color-mix(in srgb, var(--text) 35%, var(--border));
+}
+
+.schedule-list {
+  display: grid;
+  gap: 0.75rem;
+  margin-bottom: 0.75rem;
+}
+
+.schedule-card {
+  padding: 0.9rem 1rem;
+  border: 1px solid var(--border);
+  border-radius: 0.75rem;
+  background: var(--surface);
+}
+
+.schedule-card strong {
+  display: block;
+  margin-bottom: 0.2rem;
+}
+
+.schedule-empty {
+  margin-bottom: 0.75rem;
+}
+
+.schedule-note {
+  margin-top: 0.25rem;
+}
+
 @media (min-width: 480px) {
   .admin-header {
     padding-inline: 1.25rem;

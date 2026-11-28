@@ -82,6 +82,7 @@ tzamot/
 │   │   ├── admin.js                ✅ panel nav + admin token ping
 │   │   ├── admin-services.js       ✅ list / add / edit / disable services
 │   │   ├── admin-availability.js   ✅ week view, windows, day off, confirm
+│   │   ├── admin-schedule.js       ✅ day/week schedule shell (empty until Sprint 3)
 │   │   ├── strings.js              Hebrew UI copy
 │   │   └── booking.js              client flow
 │   ├── icons/
