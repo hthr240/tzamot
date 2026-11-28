@@ -1,11 +1,14 @@
 /**
- * Client booking flow: services → date → slots → details → confirmation.
+ * Client booking flow: home → services → date → slots → details → confirmation.
  * Depends on config.js and api.js.
  */
 
 (function initBooking() {
   const errorEl = document.getElementById("booking-error");
+  const bookingHeader = document.getElementById("booking-header");
+  const startBtn = document.getElementById("booking-start");
   const steps = {
+    home: document.getElementById("step-home"),
     services: document.getElementById("step-services"),
     date: document.getElementById("step-date"),
     slots: document.getElementById("step-slots"),
@@ -47,14 +50,29 @@
       }
       el.hidden = key !== name;
     }
+    if (bookingHeader) {
+      bookingHeader.hidden = name === "home";
+    }
+  }
+
+  function showHome() {
+    showError("");
+    selectedService = null;
+    selectedDate = "";
+    selectedSlot = "";
+    showStep("home");
   }
 
   /**
    * Navigate back without wiping name/phone. Only clears step-specific selection.
-   * @param {"services" | "date" | "slots"} target
+   * @param {"home" | "services" | "date" | "slots"} target
    */
   function goBack(target) {
     showError("");
+    if (target === "home") {
+      showHome();
+      return;
+    }
     if (target === "services") {
       selectedService = null;
       selectedDate = "";
@@ -325,17 +343,25 @@
   });
   bookingForm?.addEventListener("submit", submitBooking);
   bookAnotherBtn?.addEventListener("click", () => {
+    showHome();
+  });
+  startBtn?.addEventListener("click", () => {
     loadServices();
   });
 
   for (const button of document.querySelectorAll("[data-back]")) {
     button.addEventListener("click", () => {
       const target = button.getAttribute("data-back");
-      if (target === "services" || target === "date" || target === "slots") {
+      if (
+        target === "home" ||
+        target === "services" ||
+        target === "date" ||
+        target === "slots"
+      ) {
         goBack(target);
       }
     });
   }
 
-  loadServices();
+  showHome();
 })();

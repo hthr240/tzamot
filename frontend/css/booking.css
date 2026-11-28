@@ -3,12 +3,16 @@
 .booking-header {
   width: min(100% - 2rem, 36rem);
   margin-inline: auto;
-  padding: 1.75rem 0 0.5rem;
+  padding: 1.25rem 0 0.35rem;
+}
+
+.booking-header[hidden] {
+  display: none !important;
 }
 
 .booking-header h1 {
-  margin: 0 0 0.45rem;
-  font-size: clamp(2.35rem, 9vw, 3rem);
+  margin: 0 0 0.35rem;
+  font-size: clamp(1.65rem, 6vw, 2rem);
   font-weight: 700;
   letter-spacing: -0.02em;
   line-height: 1.15;
@@ -17,7 +21,7 @@
 
 .booking-header .lede {
   margin: 0;
-  font-size: 1.05rem;
+  font-size: 0.98rem;
   color: var(--muted);
 }
 
@@ -25,6 +29,53 @@
   width: min(100% - 2rem, 36rem);
   margin-inline: auto;
   padding-block: 1rem 2.5rem;
+}
+
+.booking-home {
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  min-height: min(70vh, 32rem);
+  text-align: center;
+  gap: 0.85rem;
+  padding-block: 2rem 3rem;
+}
+
+.home-brand {
+  margin: 0;
+  font-size: clamp(2.75rem, 12vw, 3.5rem);
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  line-height: 1.1;
+  color: var(--brand);
+}
+
+.home-lede {
+  margin: 0 0 1.25rem;
+  max-width: 18rem;
+  font-size: 1.1rem;
+  color: var(--muted);
+}
+
+.home-start {
+  min-width: min(100%, 14rem);
+  min-height: 3.25rem;
+  padding: 0.85rem 1.5rem;
+  border: 1px solid var(--accent);
+  border-radius: 0.75rem;
+  font: inherit;
+  font-size: 1.15rem;
+  font-weight: 700;
+  background: var(--accent);
+  color: var(--on-accent);
+  cursor: pointer;
+}
+
+.home-start:hover,
+.home-start:focus-visible {
+  background: var(--brand);
+  border-color: var(--brand);
+  outline: none;
 }
 
 .booking-step[hidden] {

@@ -19,7 +19,7 @@
       טוען…
     </div>
 
-    <header class="booking-header">
+    <header class="booking-header" id="booking-header" hidden>
       <h1>צמות</h1>
       <p class="lede">קביעת תור בקלות — בלי הרשמה.</p>
     </header>
@@ -28,10 +28,26 @@
       <p id="booking-error" class="form-error" hidden></p>
 
       <section
+        id="step-home"
+        class="booking-step booking-home"
+        aria-labelledby="home-brand"
+      >
+        <h1 id="home-brand" class="home-brand">צמות</h1>
+        <p class="home-lede">קביעת תור בקלות — בלי הרשמה.</p>
+        <button type="button" id="booking-start" class="home-start">
+          התחלה
+        </button>
+      </section>
+
+      <section
         id="step-services"
         class="booking-step"
+        hidden
         aria-labelledby="services-title"
       >
+        <button type="button" class="text-back" data-back="home">
+          חזרה לדף הבית
+        </button>
         <h2 id="services-title">בחרי שירות</h2>
         <div id="services-list" class="choice-list" aria-live="polite"></div>
         <p id="services-empty" class="meta" hidden>אין שירותים פעילים כרגע.</p>

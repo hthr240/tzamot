@@ -57,10 +57,11 @@ sequenceDiagram
 
 Step by step:
 
-1. **Select a service.** The service's `duration_minutes` is now the key input for everything that follows.
-2. **See available days and time slots.** The system presents only slots derived from the admin's **real-time availability**, minus existing bookings. See [Booking algorithm](../architecture/booking-algorithm.md).
-3. **Dynamic time blocking.** The system automatically blocks the exact duration required for the chosen service, so no double-booking or overlap is possible. See [Business rules](business-rules.md#dynamic-time-blocking).
-4. **Identify and confirm.** Enter full name + phone, submit, see a confirmation screen.
+1. **Home.** Brand **צמות** with a centered **התחלה** (Start) control (#150).
+2. **Select a service.** The service's `duration_minutes` is now the key input for everything that follows.
+3. **See available days and time slots.** The system presents only slots derived from the admin's **real-time availability**, minus existing bookings. See [Booking algorithm](../architecture/booking-algorithm.md).
+4. **Dynamic time blocking.** The system automatically blocks the exact duration required for the chosen service, so no double-booking or overlap is possible. See [Business rules](business-rules.md#dynamic-time-blocking).
+5. **Identify and confirm.** Enter full name + phone, submit, see a confirmation screen.
 
 ## Self-service cancellation
 
