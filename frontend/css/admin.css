@@ -1,0 +1,132 @@
+/* Admin shell — mobile-first (~360px), RTL, one-handed nav. */
+
+body.admin-app {
+  padding-bottom: 5.5rem;
+}
+
+.admin-header {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.85rem 1rem;
+  border-bottom: 1px solid var(--border);
+  background: color-mix(in srgb, var(--surface) 92%, transparent);
+  backdrop-filter: blur(8px);
+}
+
+.admin-header h1 {
+  margin: 0;
+  font-size: 1.15rem;
+}
+
+.admin-header .auth-chip {
+  max-width: 45%;
+  margin: 0;
+  padding: 0.35rem 0.55rem;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  font-size: 0.8rem;
+  color: var(--muted);
+  background: var(--surface);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.admin-header .auth-chip[data-state="ok"] {
+  border-color: color-mix(in srgb, var(--ok) 40%, var(--border));
+  color: var(--ok);
+}
+
+.admin-header .auth-chip[data-state="error"] {
+  border-color: color-mix(in srgb, var(--error) 40%, var(--border));
+  color: var(--error);
+}
+
+.admin-main {
+  width: min(100% - 2rem, 26rem);
+  margin-inline: auto;
+  padding-block: 1.25rem 1.5rem;
+}
+
+.admin-panel[hidden] {
+  display: none !important;
+}
+
+.admin-panel h2 {
+  margin: 0 0 0.5rem;
+  font-size: 1.35rem;
+  font-weight: 600;
+}
+
+.admin-panel .lede {
+  margin-bottom: 1.25rem;
+}
+
+.admin-stub {
+  display: grid;
+  gap: 0.35rem;
+  padding: 1rem 1.1rem;
+  border: 1px dashed var(--border);
+  border-radius: 0.75rem;
+  background: var(--surface);
+  color: var(--muted);
+}
+
+.admin-stub strong {
+  color: var(--text);
+  font-size: 1rem;
+}
+
+.admin-nav {
+  position: fixed;
+  inset-inline: 0;
+  bottom: 0;
+  z-index: 15;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 0.25rem;
+  padding: 0.45rem 0.5rem calc(0.45rem + env(safe-area-inset-bottom, 0px));
+  border-top: 1px solid var(--border);
+  background: var(--surface);
+}
+
+.admin-nav button {
+  min-height: 3.25rem;
+  padding: 0.35rem 0.25rem;
+  border: 0;
+  border-radius: 0.65rem;
+  font: inherit;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--muted);
+  background: transparent;
+  cursor: pointer;
+}
+
+.admin-nav button[aria-current="page"] {
+  color: var(--text);
+  background: color-mix(in srgb, var(--text) 8%, transparent);
+}
+
+.admin-nav button:focus-visible {
+  outline: 2px solid var(--text);
+  outline-offset: 2px;
+}
+
+@media (min-width: 480px) {
+  .admin-header {
+    padding-inline: 1.25rem;
+  }
+
+  .admin-nav {
+    inset-inline: max(0px, calc(50% - 13rem));
+    border-inline: 1px solid var(--border);
+    border-top-left-radius: 0.85rem;
+    border-top-right-radius: 0.85rem;
+  }
+}
