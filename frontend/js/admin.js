@@ -46,6 +46,9 @@
     if (location.hash.slice(1) !== panelName) {
       history.replaceState(null, "", `#${panelName}`);
     }
+    window.dispatchEvent(
+      new CustomEvent("admin:panel-shown", { detail: panelName }),
+    );
   }
 
   function showAuthState(state, message) {
@@ -71,6 +74,7 @@
     const { data } = await apiRequest("/admin/ping");
     if (data && data.status === "ok") {
       showAuthState("ok", "מחוברת ל־API עם קוד ניהול תקין.");
+      window.dispatchEvent(new CustomEvent("admin:auth-ok"));
       return;
     }
     showAuthState("error", "השרת השיב תשובה לא צפויה.");
