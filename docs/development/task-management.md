@@ -77,19 +77,9 @@ but keep their number.
 
 Sprint 1 is complete (historical orders 1–21). Sprint 2 is complete
 (historical orders 1–9 for #62–#70; milestone and stories #58–#61 closed).
+Sprint 3 is complete (engine #87–#96 and closeout #107–#111; milestone closed).
 
-Sprint 3 **engine** (#87–#96) is complete. **Closeout** queue (see
-[Sprint 3](../roadmap/sprint-3.md#execution-order)):
-
-| Execution order | Task |
-|---|---|
-| 11 | #107 — `SLOT_STEP_MINUTES` → 15 |
-| 12 | #108 — Phone `05` + 10 digits *(next after #107 merges)* |
-| 13 | #109 — Booking Back on every step |
-| 14 | #110 — Admin opens on Settings |
-| 15 | #111 — Sprint 3 close-out (demo, docs, close milestone) |
-
-Sprint 4 **polish** (after Sprint 3 closes; see
+Sprint 4 **polish** is next (see
 [Sprint 4](../roadmap/sprint-4.md#polish-execution-order)):
 
 | Execution order | Task |
@@ -170,8 +160,8 @@ are verified; they do not need an empty branch or PR. See the
   explicitly move unfinished work to the next milestone or unscheduled backlog.
 
 Sprint milestones have no fixed deadline. Close a milestone only when its goal
-and required work are complete. Sprint 1 and Sprint 2 are closed. Backend,
-frontend, and local infrastructure come before any VPS or domain purchase.
+and required work are complete. Sprint 1–3 are closed. Backend, frontend, and
+local booking come before any VPS or domain purchase (Sprint 4).
 
 ### Mid-sprint discoveries
 

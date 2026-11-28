@@ -31,8 +31,8 @@ flowchart LR
 |---|---|
 | Sprint 1 | :white_check_mark: Complete — local backend, DB, frontend shell, logging, schema/seed, and CI are on `main`; milestone closed |
 | Sprint 2 | :white_check_mark: Complete — services + availability APIs and phone admin UI on `main`; milestone closed (#58–#61) |
-| Sprint 3 | :hourglass_flowing_sand: Engine #87–#96 done; **closeout** #107–#111 then close milestone |
-| Sprint 4 | :white_circle: Polish backlog #112–#120 ranked; PWA / cancel / deploy after Sprint 3 close |
+| Sprint 3 | :white_check_mark: Complete — slots, booking, client flow, closeout #107–#111 on `main`; milestone closed |
+| Sprint 4 | :hourglass_flowing_sand: Polish backlog #112–#120 ranked next; PWA / cancel / deploy after polish (or in parallel by agreement) |
 
 ## Dependencies between sprints
 
