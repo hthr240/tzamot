@@ -27,8 +27,8 @@ Track work in the milestone and
 - [x] Return `409 Conflict` with stable code `slot_taken` when the slot is taken — #90
 - [x] Optional hardening: PostgreSQL exclusion constraint — #91; [Data model](../architecture/data-model.md#the-no-overlap-guarantee)
 - [ ] Admin manual booking uses the same endpoint/validation *(same `POST /appointments`)*
-- [ ] `GET /admin/appointments?from=&to=` for the schedule views; `DELETE /admin/appointments/{id}`
-- [x] **Logging:** `booking.started`, `appointment.created`, `booking.conflict` — #90; `appointment.cancelled_by_admin` still open
+- [x] `GET /admin/appointments?from=&to=` for the schedule views; `DELETE /admin/appointments/{id}` — #92
+- [x] **Logging:** `booking.started`, `appointment.created`, `booking.conflict`, `appointment.cancelled_by_admin`
 
 ### Frontend — client flow
 

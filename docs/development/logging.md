@@ -120,7 +120,7 @@ Conventions:
 - [x] Booking process **start** and **end** — #90 (`booking.started`, `appointment.created`)
 - [x] Booking **validation failures** — #90 (`booking.conflict` / `slot_taken`)
 - [ ] Cancellation **refused** by the 24 h rule — Sprint 4
-- [ ] Admin **cancelled** a client's appointment — Sprint 2–3
+- [x] Admin **cancelled** a client's appointment — #92 (`appointment.cancelled_by_admin`)
 - [x] **Unhandled HTTP exceptions** with full traceback and correlated JSON errors — #15
 
 ## Viewing logs
