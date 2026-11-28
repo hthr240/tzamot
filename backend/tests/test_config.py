@@ -3,6 +3,7 @@
 from pathlib import Path
 
 import pytest
+from pydantic import ValidationError
 
 from app.core.config import Settings
 
@@ -14,6 +15,7 @@ SETTING_NAMES = (
     "CORS_ORIGINS",
     "TZ",
     "ADMIN_TOKEN",
+    "SLOT_STEP_MINUTES",
 )
 
 
@@ -42,6 +44,7 @@ def test_settings_load_from_environment(
     )
     monkeypatch.setenv("TZ", "Asia/Jerusalem")
     monkeypatch.setenv("ADMIN_TOKEN", "production-token")
+    monkeypatch.setenv("SLOT_STEP_MINUTES", "15")
 
     settings = Settings(_env_file=None)  # Do not read a developer's local `.env`.
 
@@ -56,6 +59,7 @@ def test_settings_load_from_environment(
     ]
     assert settings.tz == "Asia/Jerusalem"
     assert settings.admin_token == "production-token"
+    assert settings.slot_step_minutes == 15
 
 
 def test_settings_load_from_dotenv(tmp_path: Path) -> None:
@@ -70,6 +74,7 @@ def test_settings_load_from_dotenv(tmp_path: Path) -> None:
                 "CORS_ORIGINS=http://ci.example.test,http://ci-admin.example.test",
                 "TZ=Asia/Jerusalem",
                 "ADMIN_TOKEN=ci-token",
+                "SLOT_STEP_MINUTES=30",
             ]
         ),
         encoding="utf-8",
@@ -86,3 +91,17 @@ def test_settings_load_from_dotenv(tmp_path: Path) -> None:
     ]
     assert settings.tz == "Asia/Jerusalem"
     assert settings.admin_token == "ci-token"
+    assert settings.slot_step_minutes == 30
+
+
+def test_slot_step_minutes_defaults_to_thirty() -> None:
+    settings = Settings(_env_file=None)
+    assert settings.slot_step_minutes == 30
+
+
+def test_slot_step_minutes_rejects_zero(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.setenv("SLOT_STEP_MINUTES", "0")
+    with pytest.raises(ValidationError):
+        Settings(_env_file=None)

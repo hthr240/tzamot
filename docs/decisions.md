@@ -242,10 +242,40 @@ threat model requires rotation/expiry beyond editing the VPS `.env`.
 
 ---
 
+## ADR-012 · Slot step of 30 minutes
+
+**Date:** 2026-11-28 · **Status:** ✅ Decided
+
+**Context.** The booking algorithm generates candidate start times inside each
+availability window. The step size changes how many slots clients see and how
+tightly services pack. Sprint 3 needs one value before `/slots` lands.
+
+**Options.**
+
+1. **15 minutes** — denser grid; more taps for common 30/60/90-minute services;
+   more edge cases around odd offsets.
+2. **30 minutes** — matches the worked examples in the business rules and the
+   algorithm docs; enough choice for a solo stylist without a crowded list.
+
+**Decision.** Use **30 minutes**. Configure it as `SLOT_STEP_MINUTES` (default
+`30`) on `Settings` so a future change does not require a code hunt. See
+[Booking algorithm](architecture/booking-algorithm.md) and
+[Environments](architecture/environments.md#configuration-per-environment).
+
+**Consequences.** Candidate starts are `window.start`, `window.start + 30m`, …
+while `start + duration` still fits in the window. Changing the step later is a
+config/docs change plus a quick re-check of slot tests — supersede this ADR if
+the owner needs 15-minute granularity.
+
+**Revisit when:** the owner asks for finer booking, or services routinely need
+offsets that 30 minutes cannot express.
+
+---
+
 ## Pending decisions
 
 | Topic | Options | Owner | Target |
 |---|---|---|---|
 | Domain name | `*.co.il` registrar | Team lead | Before Sprint 4 |
-| Slot granularity | 15 / 30 min | Both + owner | Sprint 3 |
+| ~~Slot granularity~~ | 15 / **30** min | | **30** — [ADR-012](#adr-012-slot-step-of-30-minutes) |
 | Client cancellation lookup | Token link vs phone lookup | Both | Sprint 4 |

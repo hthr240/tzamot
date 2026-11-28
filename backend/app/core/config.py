@@ -38,6 +38,8 @@ class Settings(BaseSettings):
     tz: str = "Asia/Jerusalem"
     # This is only a local placeholder. Production must provide a secret value.
     admin_token: str = Field(default="dev-token", min_length=1)
+    # Candidate start-time step for GET /slots (ADR-012). Default 30 minutes.
+    slot_step_minutes: int = Field(default=30, ge=1, le=60)
 
     @field_validator("cors_origins", mode="before")
     @classmethod

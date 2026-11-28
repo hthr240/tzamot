@@ -9,7 +9,7 @@ The core of the product: given a **date** and a **service**, return every start 
 | **Input** | `date` (local, Asia/Jerusalem), `service_id` |
 | **Reads** | `availability` rows for `date`; `appointments` with `status = booked` overlapping `date`; `services.duration_minutes` |
 | **Output** | Sorted list of valid start times (e.g. `["09:00", "09:30", "11:00"]`) |
-| **Parameter** | `SLOT_STEP_MINUTES` — granularity of candidate starts (proposed: 30; confirm in Sprint 3) |
+| **Parameter** | `SLOT_STEP_MINUTES` — granularity of candidate starts (**30**; [ADR-012](../decisions.md#adr-012-slot-step-of-30-minutes)) |
 
 ## Algorithm
 
