@@ -122,7 +122,7 @@ The windows clients can book. The slot algorithm reads this table and does not c
 | `id` | serial | PK | |
 | `service_id` | int | FK → `services.id`, not null | Keeps history even if the service is disabled |
 | `client_name` | varchar | not null | |
-| `client_phone` | varchar | not null, indexed | Normalised (e.g. `05XXXXXXXX`) to enable a future CRM |
+| `client_phone` | varchar | not null, indexed | Israeli mobile `05XXXXXXXX` (exactly 10 digits); API rejects other shapes with 422 |
 | `starts_at` | timestamptz | not null, indexed | |
 | `ends_at` | timestamptz | not null | `= starts_at + service.duration_minutes` at booking time |
 | `status` | enum | `booked` · `cancelled` | Soft-cancel; never delete |

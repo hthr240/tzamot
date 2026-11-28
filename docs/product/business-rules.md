@@ -86,7 +86,7 @@ flowchart LR
 
 ## Identity
 
-- A client is identified by **full name + phone number**. There is no account, password, or email.
+- A client is identified by **full name + phone number**. There is no account, password, or email. Phone must be a local Israeli mobile: `05` followed by eight digits (10 total).
 - The same phone number may appear on many appointments. There is no uniqueness constraint in the MVP (CRM/history is out of scope).
 
 ## Timezone

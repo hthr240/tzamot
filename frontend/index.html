@@ -90,17 +90,19 @@
             required
             autocomplete="name"
           />
-          <label for="client-phone">טלפון</label>
+          <label for="client-phone">טלפון נייד</label>
           <input
             id="client-phone"
             name="client_phone"
             type="tel"
-            inputmode="tel"
-            maxlength="32"
-            minlength="9"
+            inputmode="numeric"
+            pattern="05[0-9]{8}"
+            maxlength="10"
+            minlength="10"
             required
             autocomplete="tel"
             placeholder="05XXXXXXXX"
+            title="מספר נייד ישראלי: 05 ואז עוד 8 ספרות"
           />
           <button type="submit" id="booking-submit">אישור התור</button>
         </form>

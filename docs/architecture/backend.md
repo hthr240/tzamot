@@ -119,7 +119,7 @@ The exact paths are finalised during Sprints 2–3. The resources are fixed:
 
     | Method | Path | Who | Purpose |
     |---|---|---|---|
-    | `POST` | `/appointments` | client, admin | Book (re-validates slot in a transaction). Body: `service_id`, `starts_at` (tz-aware), `client_name`, `client_phone`. Conflict → **409** `{"detail":"…","code":"slot_taken"}`. |
+    | `POST` | `/appointments` | client, admin | Book (re-validates slot in a transaction). Body: `service_id`, `starts_at` (tz-aware), `client_name`, `client_phone` (Israeli mobile `05XXXXXXXX`). Invalid phone → **422**. Conflict → **409** `{"detail":"…","code":"slot_taken"}`. |
     | `DELETE` | `/appointments/{id}` | client | Cancel — enforces 24 h rule |
     | `GET` | `/admin/appointments?from=&to=` | admin | Booked appointments whose start falls on local days in range (includes `service_name`) |
     | `DELETE` | `/admin/appointments/{id}` | admin | Soft-cancel — no 24h restriction; logs `appointment.cancelled_by_admin` |

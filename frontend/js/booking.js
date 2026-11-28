@@ -233,6 +233,10 @@
     showStep("details");
   }
 
+  function isValidIsraeliMobile(phone) {
+    return /^05\d{8}$/.test(phone);
+  }
+
   async function submitBooking(event) {
     event.preventDefault();
     showError("");
@@ -242,6 +246,10 @@
 
     const clientName = document.getElementById("client-name").value.trim();
     const clientPhone = document.getElementById("client-phone").value.trim();
+    if (!isValidIsraeliMobile(clientPhone)) {
+      showError("מספר הטלפון חייב להתחיל ב־05 ולהכיל 10 ספרות בדיוק.");
+      return;
+    }
     const startsAt = toJerusalemIso(selectedDate, selectedSlot);
 
     try {

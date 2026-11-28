@@ -190,3 +190,32 @@ def test_post_appointment_rejects_naive_starts_at(booking_api: BookingApi) -> No
         },
     )
     assert response.status_code == 422
+
+
+@freeze_time("2026-12-01 08:00:00+02:00")
+@pytest.mark.parametrize(
+    "phone",
+    [
+        "051234567",  # too short
+        "05123456789",  # too long
+        "0412345678",  # not 05
+        "05abcdef12",  # non-digits
+        "05-1234567",  # punctuation
+        "",
+    ],
+)
+def test_post_appointment_rejects_invalid_phone(
+    booking_api: BookingApi,
+    phone: str,
+) -> None:
+    service = _setup_service_and_window(booking_api.session)
+    response = booking_api.client.post(
+        "/appointments",
+        json={
+            "service_id": service.id,
+            "starts_at": _starts(9, 0),
+            "client_name": "Dana",
+            "client_phone": phone,
+        },
+    )
+    assert response.status_code == 422
