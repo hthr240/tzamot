@@ -88,12 +88,31 @@
       >
         <h2 id="availability-title">זמינות</h2>
         <p class="lede">
-          שעות עבודה לשבוע הקרוב, משמרות מפוצלות וימי חופש.
+          שעות לפי שבוע (ראשון–שבת). אפשר משמרת מפוצלת או יום חופש.
         </p>
-        <div class="admin-stub">
-          <strong>בקרוב</strong>
-          <span>תצוגת שבוע והוספת / הסרת חלונות (#69).</span>
+
+        <p id="availability-error" class="form-error" hidden></p>
+
+        <div class="week-toolbar">
+          <button type="button" id="availability-prev" class="secondary">
+            שבוע קודם
+          </button>
+          <p id="availability-week-label" class="week-label meta"></p>
+          <button type="button" id="availability-next" class="secondary">
+            שבוע הבא
+          </button>
         </div>
+
+        <div class="form-actions week-actions">
+          <button type="button" id="availability-generate">
+            יצירה מהתבנית
+          </button>
+          <button type="button" id="availability-confirm" class="secondary">
+            אישור שבוע
+          </button>
+        </div>
+
+        <div id="availability-days" class="day-list" aria-live="polite"></div>
       </section>
 
       <section
@@ -159,5 +178,6 @@
     <script src="js/api.js"></script>
     <script src="js/admin.js"></script>
     <script src="js/admin-services.js"></script>
+    <script src="js/admin-availability.js"></script>
   </body>
 </html>

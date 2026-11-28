@@ -187,6 +187,127 @@ body.admin-app {
   color: var(--error);
 }
 
+.week-toolbar {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  gap: 0.5rem;
+  align-items: center;
+  margin-bottom: 0.75rem;
+}
+
+.week-toolbar button,
+.week-actions button,
+.day-add-form button {
+  min-height: 2.5rem;
+  padding: 0.45rem 0.75rem;
+  border: 1px solid var(--border);
+  border-radius: 0.55rem;
+  font: inherit;
+  font-weight: 600;
+  background: var(--text);
+  color: var(--surface);
+  cursor: pointer;
+}
+
+.week-toolbar button.secondary,
+.week-actions button.secondary,
+.day-add-form button.secondary {
+  background: var(--surface);
+  color: var(--text);
+}
+
+.week-label {
+  margin: 0;
+  text-align: center;
+  font-weight: 600;
+  color: var(--text);
+}
+
+.week-actions {
+  margin-bottom: 1rem;
+}
+
+.day-list {
+  display: grid;
+  gap: 0.85rem;
+}
+
+.day-card {
+  padding: 0.9rem 1rem;
+  border: 1px solid var(--border);
+  border-radius: 0.75rem;
+  background: var(--surface);
+}
+
+.day-card-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 0.5rem;
+  margin-bottom: 0.55rem;
+}
+
+.window-list {
+  list-style: none;
+  margin: 0 0 0.75rem;
+  padding: 0;
+  display: grid;
+  gap: 0.4rem;
+}
+
+.window-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.35rem 0;
+  border-bottom: 1px solid color-mix(in srgb, var(--border) 70%, transparent);
+}
+
+.window-row button {
+  min-height: 2.25rem;
+  padding: 0.3rem 0.7rem;
+  border: 1px solid color-mix(in srgb, var(--error) 40%, var(--border));
+  border-radius: 0.5rem;
+  font: inherit;
+  font-weight: 600;
+  color: var(--error);
+  background: var(--bg);
+  cursor: pointer;
+}
+
+.day-off {
+  margin-bottom: 0.75rem;
+}
+
+.time-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.5rem;
+}
+
+.time-row label {
+  display: grid;
+  gap: 0.25rem;
+  font-weight: 600;
+  font-size: 0.9rem;
+}
+
+.time-row input {
+  width: 100%;
+  min-height: 2.5rem;
+  padding: 0.4rem 0.5rem;
+  border: 1px solid var(--border);
+  border-radius: 0.5rem;
+  font: inherit;
+  background: var(--bg);
+  color: var(--text);
+}
+
+.day-add-form {
+  margin-bottom: 0;
+}
+
 @media (min-width: 480px) {
   .admin-header {
     padding-inline: 1.25rem;
