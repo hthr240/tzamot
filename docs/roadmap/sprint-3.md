@@ -27,7 +27,7 @@ Track work in the milestone and
 - [x] `POST /appointments`: **re-validate the slot inside a transaction**; save client name, phone, service, start, computed end — #90
 - [x] Return `409 Conflict` with stable code `slot_taken` when the slot is taken — #90
 - [x] Optional hardening: PostgreSQL exclusion constraint — #91; [Data model](../architecture/data-model.md#the-no-overlap-guarantee)
-- [ ] Enforce Israeli mobile phone (`05` + 10 digits) on API + client — #108
+- [x] Enforce Israeli mobile phone (`05` + 10 digits) on API + client — #108
 - [ ] Admin manual booking UI *(deferred — same `POST /appointments`; polish if needed in Sprint 4)*
 - [x] `GET /admin/appointments?from=&to=` for the schedule views; `DELETE /admin/appointments/{id}` — #92
 - [x] **Logging:** `booking.started`, `appointment.created`, `booking.conflict`, `appointment.cancelled_by_admin`
@@ -93,7 +93,7 @@ Parent stories (engine):
 | Question | Options | Target |
 |---|---|---|
 | ~~Slot step~~ | **15** minutes | Done — #107; [ADR-013](../decisions.md#adr-013-slot-step-of-15-minutes) |
-| ~~Phone normalisation~~ | local `05` + 10 digits | Closeout #108 |
+| ~~Phone normalisation~~ | local `05` + 10 digits | Done — #108 |
 | Admin manual book UI | Reuse client form vs separate admin form | Sprint 4 if needed |
 | Split first/last name | Two fields | Sprint 4 #119 |
 
