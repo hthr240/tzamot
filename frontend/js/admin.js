@@ -22,13 +22,15 @@
 
   const VALID_PANELS = new Set(Object.keys(panels));
 
+  const DEFAULT_PANEL = "settings";
+
   function currentPanelFromHash() {
-    const raw = (location.hash || "#services").slice(1);
-    return VALID_PANELS.has(raw) ? raw : "services";
+    const raw = (location.hash || `#${DEFAULT_PANEL}`).slice(1);
+    return VALID_PANELS.has(raw) ? raw : DEFAULT_PANEL;
   }
 
   function showPanel(name) {
-    const panelName = VALID_PANELS.has(name) ? name : "services";
+    const panelName = VALID_PANELS.has(name) ? name : DEFAULT_PANEL;
     for (const [key, el] of Object.entries(panels)) {
       if (!el) {
         continue;
