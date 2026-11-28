@@ -38,7 +38,7 @@ auth (#58), services API (#59), availability API (#60), admin UI (#61).
 - [x] Hidden / unlisted `admin.html` — #67
 - [x] Vanilla JS: fetch and display services; add / edit / disable forms — #68
 - [x] Vanilla JS: fetch and display availability per week; add / remove windows — #69
-- [ ] Daily and weekly schedule views (appointments list — will be empty until Sprint 3) — #70
+- [x] Daily and weekly schedule views (appointments list — will be empty until Sprint 3) — #70
 
 ## Definition of done
 
