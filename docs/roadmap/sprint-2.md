@@ -11,7 +11,7 @@ auth (#58), services API (#59), availability API (#60), admin UI (#61).
 
 ### Backend — Admin protection
 
-- [ ] Decide the minimum viable admin auth (e.g. `ADMIN_TOKEN` bearer header) and apply to `/admin/*` — #62
+- [x] Decide the minimum viable admin auth (e.g. `ADMIN_TOKEN` bearer header) and apply to `/admin/*` — #62
 
 ### Backend — Services API
 
@@ -23,11 +23,12 @@ auth (#58), services API (#59), availability API (#60), admin UI (#61).
 
 ### Backend — Availability API
 
-- [ ] Endpoints to set working hours (start time, end time) for specific dates — #64
-- [ ] Support multiple windows per day (split shifts) and removing windows (block time) — #64
+- [x] Endpoints to set working hours (start time, end time) for specific dates — #64
+- [x] Support multiple windows per day (split shifts) and removing windows (block time) — #64
 - [ ] Implement weekly confirmation and single-day edits on the materialised template — #65; [ADR-008](../decisions.md#adr-008-materialised-weekly-working-hours)
-- [ ] **Logging:** `availability.created`, `availability.deleted` — #64
-- [ ] Tests — #64 · #65
+- [x] **Logging:** `availability.created`, `availability.deleted` — #64
+- [x] Tests for windows API — #64
+- [ ] Tests for weekly confirmation / day edits — #65
 
 ### Frontend — Admin UI
 
