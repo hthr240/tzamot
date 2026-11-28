@@ -7,10 +7,11 @@
     Finish and test the local MVP before provisioning a VPS or buying a domain.
     Production automation and secrets are deferred here from Sprint 1; the
     production architecture is a design, not an already running environment.
-    Complete [Sprint 3 closeout](sprint-3.md#closeout) first.
+    [Sprint 3](sprint-3.md) (booking engine) is complete — start polish from #113.
 
-**Status:** backlog ranked for polish (#112–#120); PWA / cancel / deploy still unranked until after polish or in parallel by agreement. Milestone
-[Sprint 4 — PWA & Launch](https://github.com/hthr240/tzamot/milestone/4).
+**Status:** active — polish backlog #112–#120 is the Work queue entry point; PWA /
+cancel / deploy still unranked until after polish or in parallel by agreement.
+Milestone [Sprint 4 — PWA & Launch](https://github.com/hthr240/tzamot/milestone/4).
 
 ## Checklist
 

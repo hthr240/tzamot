@@ -5,11 +5,13 @@
 booking flow. This is the **core complexity** of the product.
 **Budget:** still local-only; no VPS or domain yet.
 
-**Status:** engine tasks #87–#96 done — **closeout** in progress (#107–#111). Milestone
-[Sprint 3 — Booking Engine](https://github.com/hthr240/tzamot/milestone/3).
+**Status:** complete. Milestone
+[Sprint 3 — Booking Engine](https://github.com/hthr240/tzamot/milestone/3)
+is closed. Engine stories #83–#86 and tasks #87–#96, plus closeout #107–#111,
+are done on `main`.
 
 Parent stories: slots (#83), booking (#84), admin schedule (#85), client UI (#86).
-Track work in the milestone and
+Track historical work in the milestone and
 [Project](https://github.com/users/hthr240/projects/3).
 
 ## Checklist
@@ -51,11 +53,11 @@ Track work in the milestone and
 
 ### Closeout
 
-- [ ] Smoke demo + roadmap sync + close milestone — #111
+- [x] Smoke demo + roadmap sync + close milestone — #111
 
 ## Execution order
 
-Engine sequence (#87–#96) is complete. **Closeout order:**
+Engine sequence (#87–#96) and closeout (#107–#111) are complete.
 
 | Order | Issue | Work | Depends on |
 |---|---|---|---|
@@ -83,10 +85,14 @@ Parent stories (engine):
 
 ## Demo script
 
+Verified locally against a running API (#111):
+
 1. Seed a day with 09:00–13:00 availability and a 10:00–11:00 booking
-2. Pick a 90-minute service → only valid starts for the **current** slot step are offered
-3. Book the first free start on two phones simultaneously → one succeeds, the other sees "slot just taken"
-4. Owner opens יומן and sees/cancels the booking
+2. Pick a 90-minute service → only valid starts for the **current** slot step (15) are offered (starts that would overlap 10:00–11:00 are excluded)
+3. Book the first free start twice concurrently → one **201**, the other **409** `slot_taken`
+4. Owner lists יומן for that day and soft-cancels a booking
+
+Automated coverage: `tests/test_booking_api.py`, `tests/test_booking_concurrency.py`, `tests/test_admin_appointments.py`.
 
 ## Open decisions
 
@@ -100,4 +106,6 @@ Parent stories (engine):
 ## After Sprint 3
 
 UX polish requested by the owner (theme, admin redesigns, week day list, etc.) lives in
-[Sprint 4](sprint-4.md#admin-client-ux-polish) under story #112.
+[Sprint 4](sprint-4.md#admin-client-ux-polish) under story #112. Start at the
+[polish execution order](sprint-4.md#polish-execution-order) (#113 onward) and the
+[Work queue](https://github.com/users/hthr240/projects/3/views/5).
