@@ -167,8 +167,17 @@
     showStep("date");
   }
 
-  async function loadSlots() {
-    showError("");
+  /**
+   * @param {{ preserveError?: boolean }} [options]
+   */
+  async function loadSlots(options = {}) {
+    const preserved =
+      options.preserveError && errorEl && !errorEl.hidden
+        ? errorEl.textContent
+        : "";
+    if (!options.preserveError) {
+      showError("");
+    }
     if (!selectedService || !dateInput.value) {
       return;
     }
@@ -185,6 +194,9 @@
       const slots = Array.isArray(data) ? data : [];
       if (slots.length === 0) {
         slotsEmpty.hidden = false;
+        if (preserved) {
+          showError(preserved);
+        }
         return;
       }
       for (const slot of slots) {
@@ -202,6 +214,9 @@
           openDetailsStep();
         });
         slotsList.appendChild(button);
+      }
+      if (preserved) {
+        showError(preserved);
       }
     } catch (error) {
       showError((error && error.userMessage) || "טעינת השעות נכשלה.");
@@ -251,10 +266,13 @@
       bookingForm.reset();
       showStep("confirm");
     } catch (error) {
-      showError((error && error.userMessage) || "קביעת התור נכשלה.");
+      const message =
+        (error && error.userMessage) || "קביעת התור נכשלה.";
+      showError(message);
       if (error && error.status === 409) {
-        // Full refresh UX lands in #94; still surface the Hebrew 409 message.
-        showStep("slots");
+        // Refresh slots so the taken time disappears; keep name/phone filled.
+        selectedSlot = "";
+        await loadSlots({ preserveError: true });
       }
     }
   }
