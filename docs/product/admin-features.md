@@ -33,7 +33,7 @@ Every change to availability is immediately reflected in the slots clients see â
 
 ## Service configuration
 
-Admin can **add**, **edit**, or **disable** services.
+Admin can **add**, **edit**, or **disable** services. The services panel (#114) shows the list by default; a **+** control expands the create/edit form, and search filters by name.
 
 | Field | Type | Role |
 |---|---|---|

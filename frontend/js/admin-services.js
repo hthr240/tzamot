@@ -1,11 +1,12 @@
 /**
- * Admin services panel: list, add, edit, disable via the services API.
+ * Admin services panel: list, expandable add/edit, search filter.
  * Depends on config.js and api.js.
  */
 
 (function initAdminServices() {
   const listEl = document.getElementById("services-list");
   const emptyEl = document.getElementById("services-empty");
+  const noMatchEl = document.getElementById("services-no-match");
   const errorEl = document.getElementById("services-error");
   const form = document.getElementById("service-form");
   const formTitle = document.getElementById("service-form-title");
@@ -15,10 +16,15 @@
   const priceInput = document.getElementById("service-price");
   const submitBtn = document.getElementById("service-submit");
   const cancelBtn = document.getElementById("service-cancel");
+  const addToggle = document.getElementById("services-add-toggle");
+  const searchInput = document.getElementById("services-search");
 
   if (!listEl || !form) {
     return;
   }
+
+  /** @type {Array<{ id: number, name: string, duration_minutes: number, price: string }>} */
+  let allServices = [];
 
   function escapeHtml(value) {
     return String(value)
@@ -45,6 +51,14 @@
     errorEl.textContent = message || "";
   }
 
+  function setFormOpen(open) {
+    form.hidden = !open;
+    if (addToggle) {
+      addToggle.setAttribute("aria-expanded", open ? "true" : "false");
+      addToggle.classList.toggle("is-open", open);
+    }
+  }
+
   function resetForm() {
     idInput.value = "";
     nameInput.value = "";
@@ -52,7 +66,17 @@
     priceInput.value = "";
     formTitle.textContent = "שירות חדש";
     submitBtn.textContent = "הוספה";
-    cancelBtn.hidden = true;
+  }
+
+  function closeForm() {
+    resetForm();
+    setFormOpen(false);
+  }
+
+  function openCreateForm() {
+    resetForm();
+    setFormOpen(true);
+    nameInput.focus();
   }
 
   function fillForm(service) {
@@ -62,15 +86,31 @@
     priceInput.value = String(service.price);
     formTitle.textContent = "עריכת שירות";
     submitBtn.textContent = "שמירה";
-    cancelBtn.hidden = false;
+    setFormOpen(true);
     nameInput.focus();
   }
 
-  function renderServices(services) {
+  function filteredServices() {
+    const query = (searchInput?.value || "").trim().toLowerCase();
+    if (!query) {
+      return allServices;
+    }
+    return allServices.filter((service) =>
+      String(service.name).toLowerCase().includes(query),
+    );
+  }
+
+  function renderServices() {
     listEl.replaceChildren();
-    const rows = Array.isArray(services) ? services : [];
+    const rows = filteredServices();
+    const hasAny = allServices.length > 0;
+    const hasMatches = rows.length > 0;
+
     if (emptyEl) {
-      emptyEl.hidden = rows.length > 0;
+      emptyEl.hidden = hasAny;
+    }
+    if (noMatchEl) {
+      noMatchEl.hidden = !hasAny || hasMatches;
     }
 
     for (const service of rows) {
@@ -97,16 +137,19 @@
   async function loadServices() {
     showError("");
     if (!getAdminToken()) {
-      renderServices([]);
+      allServices = [];
+      renderServices();
       showError("לחצי על קוד ניהול בראש המסך כדי להתחבר.");
       return;
     }
     try {
       // Public active list — disabled services disappear after refresh (AC).
       const { data } = await apiRequest("/services");
-      renderServices(data);
+      allServices = Array.isArray(data) ? data : [];
+      renderServices();
     } catch (error) {
-      renderServices([]);
+      allServices = [];
+      renderServices();
       showError((error && error.userMessage) || "טעינת השירותים נכשלה.");
     }
   }
@@ -139,7 +182,7 @@
 
     request
       .then(() => {
-        resetForm();
+        closeForm();
         return loadServices();
       })
       .catch((error) => {
@@ -147,9 +190,21 @@
       });
   });
 
-  cancelBtn.addEventListener("click", () => {
-    resetForm();
+  cancelBtn?.addEventListener("click", () => {
+    closeForm();
     showError("");
+  });
+
+  addToggle?.addEventListener("click", () => {
+    if (!form.hidden && !idInput.value) {
+      closeForm();
+      return;
+    }
+    openCreateForm();
+  });
+
+  searchInput?.addEventListener("input", () => {
+    renderServices();
   });
 
   listEl.addEventListener("click", (event) => {
@@ -183,7 +238,10 @@
         method: "PATCH",
         body: JSON.stringify({ is_active: false }),
       })
-        .then(() => loadServices())
+        .then(() => {
+          closeForm();
+          return loadServices();
+        })
         .catch((error) => {
           showError((error && error.userMessage) || "ההשבתה נכשלה.");
         });

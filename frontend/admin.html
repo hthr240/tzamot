@@ -79,7 +79,34 @@
 
         <p id="services-error" class="form-error" hidden></p>
 
-        <form id="service-form" class="stack service-form" autocomplete="off">
+        <div class="services-toolbar">
+          <label class="services-search" for="services-search">
+            <span class="visually-hidden">חיפוש שירותים</span>
+            <input
+              id="services-search"
+              type="search"
+              placeholder="חיפוש לפי שם…"
+              autocomplete="off"
+            />
+          </label>
+          <button
+            type="button"
+            id="services-add-toggle"
+            class="services-add-toggle"
+            aria-expanded="false"
+            aria-controls="service-form"
+            title="שירות חדש"
+          >
+            +
+          </button>
+        </div>
+
+        <form
+          id="service-form"
+          class="stack service-form"
+          autocomplete="off"
+          hidden
+        >
           <h3 id="service-form-title">שירות חדש</h3>
           <input id="service-id" type="hidden" value="" />
           <label for="service-name">שם</label>
@@ -112,7 +139,7 @@
           />
           <div class="form-actions">
             <button id="service-submit" type="submit">הוספה</button>
-            <button id="service-cancel" type="button" class="secondary" hidden>
+            <button id="service-cancel" type="button" class="secondary">
               ביטול
             </button>
           </div>
@@ -120,6 +147,9 @@
 
         <div id="services-list" class="service-list" aria-live="polite"></div>
         <p id="services-empty" class="meta" hidden>אין שירותים פעילים עדיין.</p>
+        <p id="services-no-match" class="meta" hidden>
+          אין שירותים התואמים לחיפוש.
+        </p>
       </section>
 
       <section
