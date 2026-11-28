@@ -47,10 +47,10 @@ acceptance criteria and required sub-issues are done.
 | View | Purpose |
 |---|---|
 | **Board** | Issues across milestones, in Status columns |
-| **Sprint 2** | Active sprint board — Status columns, grouped by parent story |
+| **Sprint 2** | Historical Sprint 2 board |
 | **Sprint 1 (done)** | Historical Sprint 1 board |
 | **Backlog** | Open issues with no milestone; currently it may be empty |
-| **Work queue** | Open Sprint 2 `task` issues in `Execution order`, without parent-story grouping |
+| **Work queue** | Open `task` issues in `Execution order` (Sprint 4 while active) |
 
 **Milestone membership and Status are independent.** For example, an issue can
 belong to Sprint 2 while its Status is Backlog. The Backlog *view* instead filters
@@ -79,22 +79,34 @@ Sprint 1 is complete (historical orders 1–21). Sprint 2 is complete
 (historical orders 1–9 for #62–#70; milestone and stories #58–#61 closed).
 Sprint 3 is complete (engine #87–#96 and closeout #107–#111; milestone closed).
 
-Sprint 4 **polish** is next (see
-[Sprint 4](../roadmap/sprint-4.md#polish-execution-order)):
+Sprint 4 is active. Full ranked queue:
+[Sprint 4 → Execution order](../roadmap/sprint-4.md#polish-execution-order).
 
-| Execution order | Task |
-|---|---|
-| 1 | #113 — Purple/pink theme |
-| 2 | #114 — Services list + plus + search |
-| 3 | #115 — Availability UX |
-| 4 | #116 — יומן free vs occupied |
-| 5 | #117 — Friendlier Settings |
-| 6 | #118 — Client week day list |
-| 7 | #119 — First + last name |
-| 8 | #120 — Consistent Back navigation |
+| Execution order | Task | Parent |
+|---|---|---|
+| 1 | #113 — Purple/pink theme | #112 polish |
+| 2 | #149 — Token via קוד ניהול + blur | #112 |
+| 3 | #150 — Client home + Start | #112 |
+| 4 | #151 — Booking progress bar | #112 |
+| 5 | #114 — Services list + plus + search | #112 |
+| 6 | #115 — Availability UX | #112 |
+| 7 | #116 — יומן free vs occupied | #112 |
+| 8 | #118 — Client week day list | #112 |
+| 9 | #119 — First + last name | #112 |
+| 10 | #120 — Consistent Back | #112 |
+| 11 | #132 — Web app manifest | #128 PWA |
+| 12 | #133 — Service worker (shell only) | #128 |
+| 13 | #135 — Decide cancel lookup | #129 cancel |
+| 14 | #136 — Cancel API + 24 h tests | #129 |
+| 15 | #137 — Cancel UI | #129 |
+| 16 | #134 — PWA install device QA | #128 |
+| 17–19 | #138–#140 — Launch QA | #130 |
+| 20–25 | #141–#146 — Production launch | #131 |
 
-Parent story: #112. PWA / cancellation / deploy remain on the Sprint 4 checklist
-and are ranked after polish (or in parallel by agreement).
+~~#117~~ closed (superseded by #149).
+
+Parent stories: **#112** polish · **#128** PWA · **#129** self-cancel ·
+**#130** launch QA · **#131** production.
 
 This sequence respects native prerequisite links. Do not invent dependencies
 just to force this order. Ask before changing the plan, then update both the

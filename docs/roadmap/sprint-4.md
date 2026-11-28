@@ -1,96 +1,167 @@
 # Sprint 4 — PWA, Polish & Production Launch
 
 **Team:** both developers.
-**Goal:** upgrade the website to a native-feeling mobile app, finalise edge-case features, and deploy to the live servers.
+**Goal:** make the local booking engine **launch-ready** — owner-approved UX,
+installable PWA, client self-cancel (≥ 24 h), then put it on real hosting with
+HTTPS so clients book from WhatsApp and the owner runs the day from her phone.
 
-!!! warning "Spending starts only after MVP readiness"
+!!! warning "Spending starts only after explicit approval"
     Finish and test the local MVP before provisioning a VPS or buying a domain.
-    Production automation and secrets are deferred here from Sprint 1; the
-    production architecture is a design, not an already running environment.
-    [Sprint 3](sprint-3.md) (booking engine) is complete — start polish from #113.
+    Production automation and secrets were designed in Sprint 1; they are not
+    live yet. Story **#131** / task **#141** is the go/no-go spend gate.
+    [Sprint 3](sprint-3.md) (booking engine) is complete.
 
-**Status:** active — polish backlog #112–#120 is the Work queue entry point; PWA /
-cancel / deploy still unranked until after polish or in parallel by agreement.
-Milestone [Sprint 4 — PWA & Launch](https://github.com/hthr240/tzamot/milestone/4).
+**Status:** active — five parent stories under milestone
+[Sprint 4 — PWA & Launch](https://github.com/hthr240/tzamot/milestone/4).
+Start on the [Work queue](https://github.com/users/hthr240/projects/3/views/5)
+at execution order **1** (#113).
+
+## Scope and goal
+
+| In scope | Out of scope (Phase 2+) |
+|---|---|
+| Owner UX polish (theme, token chip + blur, home/Start, progress, admin panels, week/name/Back) | Payments, reminders, CRM, gallery |
+| Installable Hebrew RTL PWA (manifest + shell SW) | Native App Store apps |
+| Client self-cancellation with 24 h rule | SMS/WhatsApp automated sends |
+| Launch QA (loading, errors, empty states, device pass) | Staging environment (optional later) |
+| Production: Pages + Hetzner + Caddy + DNS + minimal ops | Multi-tenant / second business |
+
+**Done means:** [MVP success criteria](../product/index.md#success-criteria-for-the-mvp)
+are met in production — including installability, client cancel ≥ 24 h, and a
+real booking.
+
+## Parent stories
+
+```mermaid
+flowchart TB
+    S112["#112 UX polish<br/>owner feedback"]
+    S128["#128 PWA<br/>installable shell"]
+    S129["#129 Self-cancel<br/>≥ 24h"]
+    S130["#130 Launch QA<br/>loading · errors · RTL"]
+    S131["#131 Production<br/>Pages · Hetzner · Caddy"]
+    S112 --> S130
+    S128 --> S130
+    S129 --> S130
+    S112 --> S131
+    S128 --> S131
+    S129 --> S131
+    S130 --> S131
+```
+
+Polish, PWA, and cancel can proceed **in parallel** after #113 (theme) when
+staffing allows. Production (#131) waits on the spend gate and should follow a
+working local MVP; ideally cancel + PWA are in before the phone smoke.
+
+| Story | Outcome | Tasks |
+|---|---|---|
+| **#112** Admin & client UX polish | Brand + clearer admin/client flows from owner feedback | #113, #149–#151, #114–#116, #118–#120 (#117 superseded) |
+| **#128** Installable PWA | Home-screen app, shell cached, API never cached | #132–#134 |
+| **#129** Client self-cancellation | Lookup + `DELETE` + UI; 24 h rule | #135–#137 |
+| **#130** Launch UX QA | Loading, Hebrew errors/empty states, device RTL pass | #138–#140 |
+| **#131** Production launch | Spend OK → compose/CD/Pages/VPS/DNS/ops/smoke/handoff | #141–#146 |
 
 ## Checklist
 
 ### Admin & client UX polish {#admin-client-ux-polish}
 
-Owner feedback after the booking engine. Parent story: **#112**.
+Parent: **#112**.
 
 - [x] Elegant purple and pink theme (client + admin) — #113
+- [ ] Admin token via **קוד ניהול** chip; blur UI until authenticated — #149 *(replaces Settings panel #117)*
+- [ ] Client home screen with centered Start before booking — #150
+- [ ] Booking progress bar across appointment steps — #151
 - [ ] Services: list + expandable add + search — #114
 - [ ] Availability: clean dates + click start/end — #115
 - [ ] Schedule יומן: day slots with occupied vs free — #116
-- [ ] Friendlier Settings panel — #117
+- [ ] ~~Friendlier Settings panel~~ — #117 *(closed; superseded by #149)*
 - [ ] Client date step: current week as day list — #118
 - [ ] Split name into first + last (both required) — #119
 - [ ] Consistent Back across admin and client — #120
 
-### PWA transformation
+### PWA transformation {#pwa}
 
-- [ ] `manifest.json` — app name, `lang: he`, `dir: rtl`, theme colours, home-screen icons, `display: standalone`
-- [ ] Basic service worker so browsers prompt **"Add to Home Screen"**; cache the app shell only, never API responses — see [Frontend → PWA](../architecture/frontend.md#pwa-requirements-sprint-4)
-- [ ] Test install on iOS Safari and Android Chrome
+Parent: **#128**.
 
-### Client self-cancellation
+- [ ] `manifest.json` — Hebrew `lang`/`dir`, icons, `display: standalone` — #132
+- [ ] Service worker caches **app shell only**, never API responses — #133
+- [ ] Verify Add to Home Screen on iOS Safari and Android Chrome — #134
 
-- [ ] Choose lookup mechanism: link in confirmation (token) vs. "find my appointment" by phone
-- [ ] `DELETE /appointments/{id}` — **blocked if less than 24 hours** before start — see [Business rules](../product/business-rules.md#24-hour-cancellation-rule)
-- [ ] Cancellation frees the slot immediately
-- [ ] **Logging:** `appointment.cancelled`, `cancellation.refused`
-- [ ] Tests: exactly 24 h, 23 h 59 m, 25 h; timezone edge around DST
+### Client self-cancellation {#self-cancellation}
 
-### UI/UX polish (launch QA)
+Parent: **#129**. See [24-hour rule](../product/business-rules.md#24-hour-cancellation-rule).
 
-- [ ] Loading spinners during every API call *(mostly landed; re-check after theme)*
-- [ ] User-friendly Hebrew error messages — e.g. *"This time slot was just taken, please choose another"*
-- [ ] Empty states (no services, no slots on this day)
-- [ ] Final RTL / mobile QA pass on real devices
+- [ ] Decide lookup: token link vs find-by-phone — #135
+- [ ] `DELETE /appointments/{id}` + logging + tests — #136
+- [ ] Client cancel UI — #137
 
-## Polish execution order
+### Launch UX QA {#launch-qa}
 
-| Order | Issue | Work | Depends on |
+Parent: **#130**.
+
+- [ ] Loading indicators after theme — #138
+- [ ] Hebrew errors + empty states — #139
+- [ ] Final RTL / mobile QA on real devices — #140
+
+### Deployment — the launch {#deployment}
+
+Parent: **#131**.
+
+- [ ] Confirm local MVP readiness and approve hosting spend — #141
+- [ ] Production Compose + Caddyfile (+ log rotation) — #142
+- [ ] `deploy.yml` + GHCR + `production` Environment — #143
+- [ ] Cloudflare Pages + production frontend API host — #144
+- [ ] Provision Hetzner VPS and first bring-up — #145
+- [ ] DNS, TLS, CORS, backup, uptime, smoke, owner handoff — #146
+
+## Execution order {#polish-execution-order}
+
+Ranked for the [Work queue](https://github.com/users/hthr240/projects/3/views/5).
+Orders **1–11** are polish; **12+** continue through PWA, cancel, QA, and launch.
+Ask before reordering; update this table and the project `Execution order` field
+together.
+
+| Order | Issue | Story | Work |
 |---|---|---|---|
-| 1 | #113 | Purple/pink theme tokens | Sprint 3 closed |
-| 2 | #114 | Services list + plus + search | #113 helpful |
-| 3 | #115 | Availability UX redesign | #113 helpful |
-| 4 | #116 | יומן free vs occupied slots | #113 helpful |
-| 5 | #117 | Friendlier Settings | #113 |
-| 6 | #118 | Client week day list | — |
-| 7 | #119 | First + last name fields | — |
-| 8 | #120 | Consistent Back navigation | #114, #115 helpful |
+| 1 | #113 | #112 | Purple/pink theme tokens |
+| 2 | #149 | #112 | Admin token via קוד ניהול + blur until auth |
+| 3 | #150 | #112 | Client home + centered Start |
+| 4 | #151 | #112 | Booking progress bar |
+| 5 | #114 | #112 | Services list + plus + search |
+| 6 | #115 | #112 | Availability UX redesign |
+| 7 | #116 | #112 | יומן free vs occupied |
+| 8 | #118 | #112 | Client week day list |
+| 9 | #119 | #112 | First + last name |
+| 10 | #120 | #112 | Consistent Back navigation |
+| 11 | #132 | #128 | Web app manifest |
+| 12 | #133 | #128 | Service worker (shell only) |
+| 13 | #135 | #129 | Decide cancel lookup |
+| 14 | #136 | #129 | Cancel API + 24 h tests |
+| 15 | #137 | #129 | Cancel UI |
+| 16 | #134 | #128 | PWA install device QA |
+| 17 | #138 | #130 | Loading audit |
+| 18 | #139 | #130 | Errors + empty states |
+| 19 | #140 | #130 | RTL / mobile device QA |
+| 20 | #141 | #131 | Readiness + spend approval |
+| 21 | #142 | #131 | Prod Compose + Caddyfile |
+| 22 | #143 | #131 | deploy.yml + Environment |
+| 23 | #144 | #131 | Cloudflare Pages |
+| 24 | #145 | #131 | Hetzner bring-up |
+| 25 | #146 | #131 | DNS, smoke, ops, handoff |
 
-Then continue with self-cancellation, PWA, and deployment checklists below.
-
-### Deployment — the launch
-
-- [ ] Confirm local MVP readiness and explicitly approve hosting/domain expenditure
-- [ ] `.github/workflows/deploy.yml`: build image → push to GHCR → approval → SSH deploy — see [CI/CD](../architecture/cicd.md)
-- [ ] GitHub Environment `production`, with reviewer approval where supported by the repository plan, and deployment secrets
-- [ ] Connect the repository to **Cloudflare Pages** for automatic frontend deployments
-- [ ] Provision the **Hetzner VPS** (CX22), harden SSH, install Docker
-- [ ] `docker-compose.prod.yml` with **Caddy** (reverse proxy) + **FastAPI** + **PostgreSQL** (persistent volume) — see [Deployment](../architecture/deployment.md)
-- [ ] `Caddyfile` for `api.<domain>`
-- [ ] Production `.env` on the VPS; `CORS_ORIGINS` set to the production frontend
-- [ ] Run migrations on deploy
-- [ ] Point DNS: root → Cloudflare Pages, `api` → VPS; verify SSL on both
-- [ ] Smoke-test a full booking + cancellation from a phone in production
-- [ ] Hand the owner her admin URL and walk her through it
-
-### Operations minimum (added)
-
-- [ ] Docker log rotation in `docker-compose.prod.yml`
-- [ ] Nightly `pg_dump` backup — see [Deployment → Operations](../architecture/deployment.md#operations)
-- [ ] Uptime monitor on `/health`
+~~#117~~ superseded by #149. Parallelism: after #113, later polish / PWA / cancel
+can overlap across developers. Do not start #141 spend until the team agrees
+local MVP is good enough to host.
 
 ## Definition of done — MVP launched
 
 - [ ] The owner has configured real services and hours in production
 - [ ] At least one real client has booked through the app
+- [ ] A client can cancel ≥ 24 h ahead (or the refusal path is proven)
+- [ ] The app is installable on iOS and Android home screens
 - [ ] All [success criteria](../product/index.md#success-criteria-for-the-mvp) are met
 
 ## After launch
 
-Collect feedback for two weeks, then plan Phase 2 from [Out of scope](../product/out-of-scope.md): reminders first (biggest no-show impact), then payments.
+Collect feedback for two weeks, then plan Phase 2 from
+[Out of scope](../product/out-of-scope.md): reminders first (biggest no-show
+impact), then payments.

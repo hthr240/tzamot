@@ -64,7 +64,7 @@ in later sprints. They did not block the Sprint 1 goal.
 
 Production deployment, the `production` GitHub Environment, production Compose,
 Caddy, VPS provisioning, and domain/DNS work belong to
-[Sprint 4](sprint-4.md#deployment-the-launch). They are not prerequisites for
+[Sprint 4](sprint-4.md#deployment). They are not prerequisites for
 writing or testing the app locally. Do not buy hosting or a domain before MVP readiness.
 
 ### Infra design
