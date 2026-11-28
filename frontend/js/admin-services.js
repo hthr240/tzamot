@@ -197,13 +197,13 @@
   });
 
   window.addEventListener("admin:auth-ok", () => {
-    if ((location.hash || "#services").slice(1) === "services") {
+    if (location.hash.slice(1) === "services") {
       loadServices();
     }
   });
 
-  // Initial load when shell opens on services.
-  if ((location.hash || "#services").slice(1) === "services") {
+  // Initial load only when the hash already points at services.
+  if (location.hash.slice(1) === "services") {
     loadServices();
   }
 
