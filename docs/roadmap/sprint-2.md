@@ -3,9 +3,13 @@
 **Team:** both developers — the second developer joins here.
 **Goal:** build the backend entities and the hidden admin interface so the business owner can start configuring her services and working hours.
 
-Track work in the [Sprint 2 milestone](https://github.com/hthr240/tzamot/milestone/2)
-and [Project](https://github.com/users/hthr240/projects/3). Parent stories: admin
-auth (#58), services API (#59), availability API (#60), admin UI (#61).
+**Status:** complete. Milestone
+[Sprint 2 — Admin Core](https://github.com/hthr240/tzamot/milestone/2)
+is closed. Parent stories #58, #59, #60, and #61 are closed. Ranked tasks #62–#70
+are done on `main`.
+
+Track historical work in the milestone and
+[Project](https://github.com/users/hthr240/projects/3).
 
 ## Checklist
 
