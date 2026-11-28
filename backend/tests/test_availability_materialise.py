@@ -8,6 +8,7 @@ from datetime import date, time
 
 import pytest
 from fastapi.testclient import TestClient
+from sqlalchemy import delete
 from sqlalchemy.engine import Engine
 from sqlalchemy.orm import Session
 
@@ -60,7 +61,9 @@ def materialise_client(
         join_transaction_mode="create_savepoint",
     )
 
-    # Default week: Sun–Thu 09–17, Fri 08–13, Sat closed (no rows).
+    # CI seeds weekly_hours; replace them for this savepoint so the template
+    # is exactly one window per open weekday (Sat closed).
+    session.execute(delete(WeeklyHours))
     for weekday, start, end in (
         (0, time(9, 0), time(17, 0)),
         (1, time(9, 0), time(17, 0)),
@@ -114,12 +117,14 @@ def test_generate_materialises_template_including_closed_saturday(
         by_date.setdefault(row["date"], []).append(row)
 
     assert WEEK_SUN.isoformat() in by_date
+    assert len(by_date[WEEK_SUN.isoformat()]) == 1
     assert by_date[WEEK_SUN.isoformat()][0]["start_time"] == "09:00:00"
     # Saturday is closed in the template → day exists with no windows.
     assert WEEK_SAT.isoformat() not in by_date
-    friday = by_date[date(2026, 12, 11).isoformat()][0]
-    assert friday["start_time"] == "08:00:00"
-    assert friday["end_time"] == "13:00:00"
+    friday_windows = by_date[date(2026, 12, 11).isoformat()]
+    assert len(friday_windows) == 1
+    assert friday_windows[0]["start_time"] == "08:00:00"
+    assert friday_windows[0]["end_time"] == "13:00:00"
 
 
 def test_generate_skips_confirmed_days(materialise_client: TestClient) -> None:
