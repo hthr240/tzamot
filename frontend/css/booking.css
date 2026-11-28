@@ -61,31 +61,96 @@
   display: none !important;
 }
 
-.booking-header {
-  width: min(100% - 2rem, 36rem);
-  margin-inline: auto;
-  padding: 1.25rem 0 0.35rem;
+.booking-progress {
+  position: sticky;
+  top: 0;
+  z-index: 12;
+  border-bottom: 1px solid color-mix(in srgb, var(--accent) 22%, var(--border));
+  background: color-mix(in srgb, var(--surface) 86%, var(--accent-soft));
+  backdrop-filter: blur(10px);
 }
 
-.booking-header h1 {
-  margin: 0 0 0.35rem;
-  font-size: clamp(1.65rem, 6vw, 2rem);
-  font-weight: 700;
-  letter-spacing: -0.02em;
-  line-height: 1.15;
+.booking-progress-inner {
+  width: min(100% - 2rem, 36rem);
+  margin-inline: auto;
+  padding: 0.85rem 0 0.7rem;
+}
+
+.booking-progress-track {
+  height: 0.4rem;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--accent) 14%, var(--border));
+  overflow: hidden;
+  margin-bottom: 0.65rem;
+}
+
+.booking-progress-fill {
+  height: 100%;
+  width: 0%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, var(--brand), var(--accent), var(--accent-pink));
+  transition: width 0.25s ease;
+}
+
+.booking-progress-steps {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 0.25rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.booking-progress-steps li {
+  margin: 0;
+  text-align: center;
+  line-height: 1.2;
+}
+
+.booking-progress-steps button {
+  width: 100%;
+  margin: 0;
+  padding: 0.2rem 0.1rem;
+  border: 0;
+  background: none;
+  font: inherit;
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: var(--muted);
+  cursor: default;
+}
+
+.booking-progress-steps li[data-progress-state="done"] button,
+.booking-progress-steps li[data-progress-state="current"] button {
   color: var(--brand);
 }
 
-.booking-header .lede {
-  margin: 0;
-  font-size: 0.98rem;
-  color: var(--muted);
+.booking-progress-steps li[data-progress-state="current"] button {
+  color: var(--accent);
+}
+
+.booking-progress-steps li[data-progress-clickable] button {
+  cursor: pointer;
+  text-decoration: underline;
+  text-underline-offset: 0.15em;
+}
+
+.booking-progress-steps li[data-progress-clickable] button:hover,
+.booking-progress-steps li[data-progress-clickable] button:focus-visible {
+  color: var(--accent);
+  outline: none;
+}
+
+.booking-progress-locked .booking-progress-steps button {
+  cursor: default;
+  text-decoration: none;
+  pointer-events: none;
 }
 
 .booking-main {
   width: min(100% - 2rem, 36rem);
   margin-inline: auto;
-  padding-block: 1rem 2.5rem;
+  padding-block: 1.15rem 2.75rem;
 }
 
 .booking-step[hidden] {
@@ -93,9 +158,10 @@
 }
 
 .booking-step h2 {
-  margin: 0 0 0.75rem;
-  font-size: 1.35rem;
-  font-weight: 600;
+  margin: 0 0 0.85rem;
+  font-size: 1.45rem;
+  font-weight: 700;
+  color: var(--brand);
 }
 
 .summary-line {
@@ -106,13 +172,13 @@
   display: inline-flex;
   align-items: center;
   gap: 0.35rem;
-  margin-bottom: 0.85rem;
+  margin-bottom: 1rem;
   padding: 0.35rem 0;
   border: 0;
   background: none;
   font: inherit;
   font-weight: 600;
-  color: var(--text);
+  color: var(--accent);
   text-decoration: underline;
   text-underline-offset: 0.2em;
   cursor: pointer;
@@ -121,7 +187,7 @@
 
 .text-back:hover,
 .text-back:focus-visible {
-  color: var(--muted);
+  color: var(--brand);
   outline: none;
 }
 
@@ -143,10 +209,10 @@
   display: grid;
   gap: 0.25rem;
   width: 100%;
-  padding: 1rem 1.1rem;
-  border: 1px solid var(--border);
-  border-radius: 0.75rem;
-  background: var(--surface);
+  padding: 1.05rem 1.15rem;
+  border: 1px solid color-mix(in srgb, var(--accent) 18%, var(--border));
+  border-radius: 0.85rem;
+  background: color-mix(in srgb, var(--surface) 92%, var(--accent-soft));
   text-align: start;
   font: inherit;
   color: inherit;
@@ -157,7 +223,8 @@
 .choice-card:hover,
 .choice-card:focus-visible {
   border-color: var(--accent);
-  box-shadow: 0 0 0 1px color-mix(in srgb, var(--accent) 35%, transparent);
+  background: var(--surface);
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--accent) 40%, transparent);
   outline: none;
 }
 
@@ -192,10 +259,10 @@
 }
 
 .confirm-card {
-  padding: 1.15rem 1.2rem;
-  margin-bottom: 1.25rem;
+  padding: 1.2rem 1.25rem;
+  margin-bottom: 1.15rem;
   border: 1px solid color-mix(in srgb, var(--ok) 35%, var(--border));
-  border-radius: 0.75rem;
+  border-radius: 0.85rem;
   background: color-mix(in srgb, var(--ok) 8%, var(--surface));
 }
 
@@ -205,12 +272,38 @@
   white-space: pre-line;
 }
 
+.confirm-actions {
+  display: grid;
+  gap: 0.65rem;
+}
+
+.confirm-actions button {
+  width: 100%;
+  min-height: 2.85rem;
+  padding: 0.7rem 1rem;
+  border: 1px solid var(--accent);
+  border-radius: 0.65rem;
+  font: inherit;
+  font-weight: 600;
+  background: var(--accent);
+  color: var(--on-accent);
+  cursor: pointer;
+}
+
+.confirm-actions button:hover,
+.confirm-actions button:focus-visible {
+  background: var(--brand);
+  border-color: var(--brand);
+  outline: none;
+}
+
+.confirm-actions button.secondary,
 button.secondary {
   width: 100%;
   min-height: 2.75rem;
   padding: 0.65rem 1rem;
   border: 1px solid color-mix(in srgb, var(--accent) 40%, var(--border));
-  border-radius: 0.6rem;
+  border-radius: 0.65rem;
   font: inherit;
   font-weight: 600;
   background: var(--surface);
@@ -218,6 +311,8 @@ button.secondary {
   cursor: pointer;
 }
 
+.confirm-actions button.secondary:hover,
+.confirm-actions button.secondary:focus-visible,
 button.secondary:hover,
 button.secondary:focus-visible {
   border-color: var(--accent);

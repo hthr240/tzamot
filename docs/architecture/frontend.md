@@ -13,7 +13,7 @@ The frontend is a **static, mobile-first Progressive Web App** written in plain 
 
 | Page | Audience | Purpose |
 |---|---|---|
-| `index.html` | Client | Booking flow: **home + התחלה** (#150) → services → date → slots → name/phone → confirmation (`js/booking.js`). Date / slots / details (and services → home) have **Back** (#109) that keeps name/phone filled. |
+| `index.html` | Client | Booking flow: **home + התחלה** (#150) → services → date → slots → name/phone → confirmation (`js/booking.js`). Sticky **progress bar** (#151): step labels jump to reached steps; locked (not clickable) after confirmation. |
 | `cancel.html` *(or a section of index)* | Client | Look up and cancel an appointment (24 h rule enforced by the API) |
 | `admin.html` | Admin | **Hidden / unlisted** (`noindex`, no link from `index.html`). Mobile shell with services / availability / **יומן**. Auth is via the header **קוד ניהול** chip (#149): until a valid token pings `/admin/ping`, main + nav stay blurred. Default hash is `#services`; `#settings` opens the token popover. |
 

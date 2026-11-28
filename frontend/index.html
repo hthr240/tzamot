@@ -33,10 +33,37 @@
     </section>
 
     <div id="booking-flow" class="booking-flow" hidden>
-      <header class="booking-header" id="booking-header">
-        <h1>צמות</h1>
-        <p class="lede">קביעת תור בקלות — בלי הרשמה.</p>
-      </header>
+      <nav
+        id="booking-progress"
+        class="booking-progress"
+        aria-label="התקדמות קביעת תור"
+      >
+        <div class="booking-progress-inner">
+          <div class="booking-progress-track" aria-hidden="true">
+            <div
+              id="booking-progress-fill"
+              class="booking-progress-fill"
+            ></div>
+          </div>
+          <ol class="booking-progress-steps">
+            <li data-progress-step="services">
+              <button type="button">שירות</button>
+            </li>
+            <li data-progress-step="date">
+              <button type="button">תאריך</button>
+            </li>
+            <li data-progress-step="slots">
+              <button type="button">שעה</button>
+            </li>
+            <li data-progress-step="details">
+              <button type="button">פרטים</button>
+            </li>
+            <li data-progress-step="confirm">
+              <button type="button">אישור</button>
+            </li>
+          </ol>
+        </div>
+      </nav>
 
       <main class="booking-main">
         <p id="booking-error" class="form-error" hidden></p>
@@ -46,9 +73,6 @@
           class="booking-step"
           aria-labelledby="services-title"
         >
-          <button type="button" class="text-back" data-back="home">
-            חזרה לדף הבית
-          </button>
           <h2 id="services-title">בחרי שירות</h2>
           <div id="services-list" class="choice-list" aria-live="polite"></div>
           <p id="services-empty" class="meta" hidden>
@@ -62,9 +86,6 @@
           hidden
           aria-labelledby="date-title"
         >
-          <button type="button" class="text-back" data-back="services">
-            חזרה לשירותים
-          </button>
           <h2 id="date-title">בחרי תאריך</h2>
           <p id="selected-service-summary" class="meta summary-line"></p>
           <div class="stack">
@@ -82,9 +103,6 @@
           hidden
           aria-labelledby="slots-title"
         >
-          <button type="button" class="text-back" data-back="date">
-            חזרה לתאריך
-          </button>
           <h2 id="slots-title">בחרי שעה</h2>
           <p id="slots-summary" class="meta summary-line"></p>
           <div id="slots-list" class="slot-grid" aria-live="polite"></div>
@@ -97,9 +115,6 @@
           hidden
           aria-labelledby="details-title"
         >
-          <button type="button" class="text-back" data-back="slots">
-            חזרה לשעות
-          </button>
           <h2 id="details-title">פרטים לאישור</h2>
           <p id="details-summary" class="meta summary-line"></p>
           <form id="booking-form" class="stack" autocomplete="on">
@@ -140,9 +155,14 @@
           <div class="confirm-card" aria-live="polite">
             <p id="confirm-body" class="confirm-body"></p>
           </div>
-          <button type="button" id="book-another" class="secondary">
-            קביעת תור נוסף
-          </button>
+          <div class="confirm-actions">
+            <button type="button" id="book-another">
+              קביעת תור נוסף
+            </button>
+            <button type="button" id="confirm-home" class="secondary">
+              חזרה לדף הבית
+            </button>
+          </div>
         </section>
       </main>
     </div>

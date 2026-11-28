@@ -8,6 +8,7 @@
   const homePage = document.getElementById("step-home");
   const bookingFlow = document.getElementById("booking-flow");
   const startBtn = document.getElementById("booking-start");
+  const FLOW_ORDER = ["services", "date", "slots", "details", "confirm"];
   const steps = {
     services: document.getElementById("step-services"),
     date: document.getElementById("step-date"),
@@ -15,6 +16,11 @@
     details: document.getElementById("step-details"),
     confirm: document.getElementById("step-confirm"),
   };
+  const progressNav = document.getElementById("booking-progress");
+  const progressFill = document.getElementById("booking-progress-fill");
+  const progressItems = Array.from(
+    document.querySelectorAll("[data-progress-step]"),
+  );
   const servicesList = document.getElementById("services-list");
   const servicesEmpty = document.getElementById("services-empty");
   const serviceSummary = document.getElementById("selected-service-summary");
@@ -27,6 +33,7 @@
   const bookingForm = document.getElementById("booking-form");
   const confirmBody = document.getElementById("confirm-body");
   const bookAnotherBtn = document.getElementById("book-another");
+  const confirmHomeBtn = document.getElementById("confirm-home");
 
   /** @type {{ id: number, name: string, duration_minutes: number, price: string } | null} */
   let selectedService = null;
@@ -43,6 +50,50 @@
     errorEl.textContent = message || "";
   }
 
+  function updateProgress(stepName) {
+    const index = FLOW_ORDER.indexOf(stepName);
+    if (index < 0) {
+      return;
+    }
+    const locked = stepName === "confirm";
+    const fraction = (index + 1) / FLOW_ORDER.length;
+    if (progressFill) {
+      progressFill.style.width = `${Math.round(fraction * 100)}%`;
+    }
+    if (progressNav) {
+      progressNav.classList.toggle("booking-progress-locked", locked);
+    }
+    for (const item of progressItems) {
+      const key = item.getAttribute("data-progress-step");
+      const itemIndex = FLOW_ORDER.indexOf(key);
+      const button = item.querySelector("button");
+      if (itemIndex < 0) {
+        continue;
+      }
+      if (itemIndex < index) {
+        item.setAttribute("data-progress-state", "done");
+      } else if (itemIndex === index) {
+        item.setAttribute("data-progress-state", "current");
+      } else {
+        item.removeAttribute("data-progress-state");
+      }
+      // Clickable only for reached steps before confirmation (not confirm itself).
+      const clickable =
+        !locked && key !== "confirm" && itemIndex <= index && itemIndex >= 0;
+      if (clickable) {
+        item.setAttribute("data-progress-clickable", "");
+        if (button) {
+          button.disabled = false;
+        }
+      } else {
+        item.removeAttribute("data-progress-clickable");
+        if (button) {
+          button.disabled = locked || key === "confirm" || itemIndex > index;
+        }
+      }
+    }
+  }
+
   function showPipelineStep(name) {
     for (const [key, el] of Object.entries(steps)) {
       if (!el) {
@@ -50,6 +101,7 @@
       }
       el.hidden = key !== name;
     }
+    updateProgress(name);
   }
 
   /** Full first page — pipeline is not on screen. */
@@ -65,6 +117,9 @@
     }
     if (bookingFlow) {
       bookingFlow.hidden = true;
+    }
+    if (progressNav) {
+      progressNav.classList.remove("booking-progress-locked");
     }
     for (const el of Object.values(steps)) {
       if (el) {
@@ -87,29 +142,33 @@
   }
 
   /**
-   * Navigate back without wiping name/phone. Only clears step-specific selection.
-   * @param {"home" | "services" | "date" | "slots"} target
+   * Jump via progress bar. Only reached steps; locked after confirmation.
+   * @param {string} target
    */
-  function goBack(target) {
-    showError("");
-    if (target === "home") {
-      showHome();
+  function goToProgressStep(target) {
+    if (progressNav && progressNav.classList.contains("booking-progress-locked")) {
       return;
     }
+    showError("");
     if (target === "services") {
       selectedService = null;
       selectedDate = "";
       selectedSlot = "";
-      // Keep the already-loaded service list; do not reset the details form.
       enterFlow("services");
       return;
     }
     if (target === "date") {
+      if (!selectedService) {
+        return;
+      }
       selectedSlot = "";
       openDateStep();
       return;
     }
     if (target === "slots") {
+      if (!selectedService || !selectedDate) {
+        return;
+      }
       showPipelineStep("slots");
       if (selectedSlot) {
         for (const el of slotsList.querySelectorAll(".slot-btn")) {
@@ -119,6 +178,13 @@
           );
         }
       }
+      return;
+    }
+    if (target === "details") {
+      if (!selectedService || !selectedDate || !selectedSlot) {
+        return;
+      }
+      openDetailsStep();
     }
   }
 
@@ -368,20 +434,22 @@
   bookAnotherBtn?.addEventListener("click", () => {
     showHome();
   });
+  confirmHomeBtn?.addEventListener("click", () => {
+    showHome();
+  });
   startBtn?.addEventListener("click", () => {
     loadServices();
   });
 
-  for (const button of document.querySelectorAll("[data-back]")) {
-    button.addEventListener("click", () => {
-      const target = button.getAttribute("data-back");
-      if (
-        target === "home" ||
-        target === "services" ||
-        target === "date" ||
-        target === "slots"
-      ) {
-        goBack(target);
+  for (const item of progressItems) {
+    const button = item.querySelector("button");
+    button?.addEventListener("click", () => {
+      if (!item.hasAttribute("data-progress-clickable")) {
+        return;
+      }
+      const target = item.getAttribute("data-progress-step");
+      if (target) {
+        goToProgressStep(target);
       }
     });
   }
