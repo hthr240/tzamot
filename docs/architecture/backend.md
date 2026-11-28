@@ -113,7 +113,7 @@ The exact paths are finalised during Sprints 2–3. The resources are fixed:
 
     | Method | Path | Who | Purpose |
     |---|---|---|---|
-    | `GET` | `/slots?service_id=&date=` | client, admin | Valid start times — see [Booking algorithm](booking-algorithm.md) |
+    | `GET` | `/slots?service_id=&date=` | client, admin | Sorted `["HH:MM", …]` start times — [Booking algorithm](booking-algorithm.md). Missing/disabled service → **404**. Past dates → `[]`. |
 
 === "Appointments"
 
