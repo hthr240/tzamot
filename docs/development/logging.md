@@ -109,7 +109,7 @@ Traceback (most recent call last):
 
 Conventions:
 
-- **Event names** are dotted `noun.verb`: `appointment.created`, `appointment.cancelled`, `service.created`, `service.disabled`, `availability.created`, `availability.deleted`, `availability.updated`, `booking.conflict`, `cancellation.refused`.
+- **Event names** are dotted `noun.verb`: `appointment.created`, `appointment.cancelled`, `service.created`, `service.disabled`, `availability.created`, `availability.deleted`, `availability.generated`, `availability.week_confirmed`, `availability.day_replaced`, `booking.conflict`, `cancellation.refused`.
 - **Always include ids** (`id=`, `service_id=`, `appointment_id=`) so you can join log lines to DB rows.
 - **Mask personal data**: never log full phone numbers or names at INFO level in production. `05******12` is enough to correlate.
 

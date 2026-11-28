@@ -1,4 +1,4 @@
-"""Admin list/add/delete for dated availability windows."""
+"""Admin list/add/delete and materialised week/day edits for availability."""
 
 from __future__ import annotations
 
@@ -12,7 +12,22 @@ from sqlalchemy.orm import Session
 
 from app.core.db import get_db
 from app.models import Availability, AvailabilityDay
-from app.schemas.availability import AvailabilityCreate, AvailabilityRead
+from app.schemas.availability import (
+    AvailabilityCreate,
+    AvailabilityDayRead,
+    AvailabilityDayReplace,
+    AvailabilityGenerate,
+    AvailabilityGenerateRead,
+    AvailabilityRead,
+    WeekConfirm,
+    WeekConfirmRead,
+)
+from app.services.availability import (
+    business_today,
+    confirm_week,
+    generate_from_template,
+    replace_day_windows,
+)
 
 logger = logging.getLogger(__name__)
 
@@ -69,6 +84,77 @@ def create_availability(body: AvailabilityCreate, db: DbSession) -> Availability
         window.end_time.isoformat(timespec="minutes"),
     )
     return window
+
+
+@router.post("/generate", response_model=AvailabilityGenerateRead)
+def generate_availability(
+    body: AvailabilityGenerate,
+    db: DbSession,
+) -> AvailabilityGenerateRead:
+    """Materialise the weekly template onto upcoming dates (skips confirmed days)."""
+    start = body.from_date or business_today()
+    result = generate_from_template(db, from_date=start, weeks=body.weeks)
+    logger.info(
+        "availability.generated from=%s to=%s days_written=%s days_skipped=%s",
+        result.from_date.isoformat(),
+        result.to_date.isoformat(),
+        result.days_written,
+        result.days_skipped,
+    )
+    return AvailabilityGenerateRead(
+        from_date=result.from_date,
+        to_date=result.to_date,
+        days_written=result.days_written,
+        days_skipped=result.days_skipped,
+    )
+
+
+@router.post("/weeks/confirm", response_model=WeekConfirmRead)
+def confirm_availability_week(body: WeekConfirm, db: DbSession) -> WeekConfirmRead:
+    """Mark a Sunday–Saturday week confirmed without changing windows."""
+    try:
+        dates = confirm_week(db, body.week_start)
+    except ValueError as exc:
+        raise HTTPException(
+            status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
+            detail=str(exc),
+        ) from exc
+
+    logger.info(
+        "availability.week_confirmed week_start=%s dates=%s",
+        body.week_start.isoformat(),
+        ",".join(d.isoformat() for d in dates),
+    )
+    return WeekConfirmRead(week_start=body.week_start, dates_confirmed=dates)
+
+
+@router.put("/days/{day}", response_model=AvailabilityDayRead)
+def replace_availability_day(
+    day: date,
+    body: AvailabilityDayReplace,
+    db: DbSession,
+) -> AvailabilityDayRead:
+    """Replace one date's windows (empty list = closed) and mark it confirmed."""
+    windows = [(w.start_time, w.end_time) for w in body.windows]
+    try:
+        updated = replace_day_windows(db, day, windows)
+    except ValueError as exc:
+        raise HTTPException(
+            status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
+            detail=str(exc),
+        ) from exc
+
+    ordered = sorted(updated.windows, key=lambda row: (row.start_time, row.id))
+    logger.info(
+        "availability.day_replaced date=%s windows=%s confirmed=true",
+        day.isoformat(),
+        len(windows),
+    )
+    return AvailabilityDayRead(
+        date=updated.date,
+        confirmed=updated.confirmed,
+        windows=ordered,
+    )
 
 
 @router.delete("/{window_id}", status_code=status.HTTP_204_NO_CONTENT)

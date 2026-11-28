@@ -105,6 +105,9 @@ The exact paths are finalised during Sprints 2–3. The resources are fixed:
     | `GET` | `/admin/availability?from=&to=` | admin | Windows in a date range |
     | `POST` | `/admin/availability` | admin | Add a window (date, start, end) |
     | `DELETE` | `/admin/availability/{id}` | admin | Remove a window (block time) |
+    | `POST` | `/admin/availability/generate` | admin | Copy `weekly_hours` onto upcoming dates (skips confirmed days; default 2 weeks) |
+    | `POST` | `/admin/availability/weeks/confirm` | admin | Mark a Sunday–Saturday week confirmed; windows unchanged |
+    | `PUT` | `/admin/availability/days/{date}` | admin | Replace that day's windows (empty = day off) and set confirmed |
 
 === "Slots"
 
