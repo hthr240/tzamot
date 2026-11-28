@@ -72,15 +72,16 @@ tzamot/
 │
 ├── frontend/                       static shell ready; booking UI planned
 │   ├── index.html                  ✅ Hebrew RTL shell; calls `/health` on load
-│   ├── admin.html                  ✅ placeholder using the same API config
+│   ├── admin.html                  ✅ unlisted mobile shell (services / hours / schedule / settings)
 │   ├── css/
-│   │   └── base.css                ✅ system font stack, mobile-first base
+│   │   ├── base.css                ✅ system font stack, mobile-first base
+│   │   └── admin.css               ✅ admin header, panels, bottom nav
 │   ├── js/
 │   │   ├── config.js               ✅ API base URL by hostname
 │   │   ├── api.js                  ✅ fetch wrapper, errors, loading hook
+│   │   ├── admin.js                ✅ panel nav + admin token ping
 │   │   ├── strings.js              Hebrew UI copy
-│   │   ├── booking.js              client flow
-│   │   └── admin.js                admin flow
+│   │   └── booking.js              client flow
 │   ├── icons/
 │   ├── manifest.json
 │   └── sw.js                       service worker
