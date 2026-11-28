@@ -195,9 +195,87 @@ body.admin-locked .admin-nav {
   background: color-mix(in srgb, var(--error) 8%, var(--surface));
 }
 
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.services-toolbar {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 0.55rem;
+  align-items: center;
+  margin-bottom: 0.85rem;
+}
+
+.services-search {
+  display: block;
+  min-width: 0;
+}
+
+.services-search input {
+  width: 100%;
+  min-height: 2.75rem;
+  padding: 0.55rem 0.75rem;
+  border: 1px solid var(--border);
+  border-radius: 0.65rem;
+  font: inherit;
+  background: var(--surface);
+  color: var(--text);
+}
+
+.services-search input:focus-visible {
+  outline: 2px solid color-mix(in srgb, var(--accent) 55%, var(--border));
+  outline-offset: 1px;
+  border-color: var(--accent);
+}
+
+.services-add-toggle {
+  width: 2.75rem;
+  min-height: 2.75rem;
+  padding: 0;
+  border: 1px solid var(--accent);
+  border-radius: 0.65rem;
+  font: inherit;
+  font-size: 1.45rem;
+  font-weight: 700;
+  line-height: 1;
+  background: var(--accent);
+  color: var(--on-accent);
+  cursor: pointer;
+}
+
+.services-add-toggle:hover,
+.services-add-toggle:focus-visible,
+.services-add-toggle.is-open {
+  background: var(--brand);
+  border-color: var(--brand);
+  outline: none;
+}
+
+.service-form {
+  margin-bottom: 1rem;
+  padding: 0.95rem 1rem;
+  border: 1px solid color-mix(in srgb, var(--accent) 22%, var(--border));
+  border-radius: 0.75rem;
+  background: color-mix(in srgb, var(--surface) 88%, var(--accent-soft));
+}
+
+.service-form[hidden] {
+  display: none !important;
+}
+
 .service-form h3 {
   margin: 0;
   font-size: 1.05rem;
+  color: var(--brand);
 }
 
 .form-actions {
@@ -216,7 +294,7 @@ body.admin-locked .admin-nav {
 .service-list {
   display: grid;
   gap: 0.75rem;
-  margin-top: 0.5rem;
+  margin-top: 0.25rem;
 }
 
 .service-card {
