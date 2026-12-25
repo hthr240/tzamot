@@ -80,5 +80,12 @@ class Appointment(Base):
         DateTime(timezone=True),
         nullable=True,
     )
+    # SHA-256 hex of the client cancel token (ADR-014). NULL on legacy rows.
+    cancel_token_hash: Mapped[str | None] = mapped_column(
+        String(64),
+        nullable=True,
+        unique=True,
+        index=True,
+    )
 
     service: Mapped[Service] = relationship()

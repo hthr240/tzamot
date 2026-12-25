@@ -10,6 +10,11 @@ from sqlalchemy.exc import IntegrityError, OperationalError
 from sqlalchemy.orm import Session
 
 from app.models import Appointment, AppointmentStatus, Service, combine_client_name
+from app.services.cancellation import (
+    generate_cancel_token,
+    hash_cancel_token,
+    mask_phone,
+)
 from app.services.slots import (
     JERUSALEM,
     InactiveServiceError,
@@ -22,14 +27,6 @@ logger = logging.getLogger(__name__)
 
 class SlotUnavailableError(Exception):
     """The requested start is not a valid free slot right now."""
-
-
-def mask_phone(phone: str) -> str:
-    """Mask a phone for INFO logs (keep first two and last two digits)."""
-    digits = "".join(ch for ch in phone if ch.isdigit())
-    if len(digits) < 4:
-        return "****"
-    return f"{digits[:2]}******{digits[-2:]}"
 
 
 def _local_start_minute(starts_at: datetime) -> tuple[datetime, time]:
@@ -50,9 +47,10 @@ def create_appointment(
     client_phone: str,
     step_minutes: int,
     now: datetime | None = None,
-) -> Appointment:
+) -> tuple[Appointment, str]:
     """Insert a booked appointment after re-checking the slot in this session.
 
+    Returns the row and the raw cancel token (shown once to the client).
     Raises :class:`ServiceNotFoundError`, :class:`InactiveServiceError`,
     :class:`ValueError` (naive ``starts_at``), or :class:`SlotUnavailableError`.
     """
@@ -93,6 +91,7 @@ def create_appointment(
     ends_at = local_start + timedelta(minutes=service.duration_minutes)
     first_name = client_first_name.strip()
     last_name = client_last_name.strip()
+    raw_token = generate_cancel_token()
     appointment = Appointment(
         service_id=service.id,
         client_first_name=first_name,
@@ -102,6 +101,7 @@ def create_appointment(
         starts_at=local_start,
         ends_at=ends_at,
         status=AppointmentStatus.BOOKED,
+        cancel_token_hash=hash_cancel_token(raw_token),
     )
     db.add(appointment)
     try:
@@ -139,4 +139,4 @@ def create_appointment(
         local_start.isoformat(timespec="minutes"),
         mask_phone(appointment.client_phone),
     )
-    return appointment
+    return appointment, raw_token

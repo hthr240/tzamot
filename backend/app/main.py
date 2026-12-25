@@ -51,6 +51,8 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.add_exception_handler(Exception, handle_unhandled_exception)
     app.add_middleware(RequestLoggingMiddleware)
     # Added last so it wraps the stack and answers browser preflight requests.
+    # "*" includes DELETE and X-Cancel-Token so the cancel UI can call the API
+    # cross-origin from localhost:5500 / tzamot.co.il (#137).
     app.add_middleware(
         CORSMiddleware,
         allow_origins=app_settings.cors_origins,

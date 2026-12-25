@@ -91,7 +91,7 @@ Parent: **#128**.
 Parent: **#129**. See [24-hour rule](../product/business-rules.md#24-hour-cancellation-rule).
 
 - [x] Decide lookup: **hybrid** token link + phone/last-name fallback — #135; [ADR-014](../decisions.md#adr-014-hybrid-client-cancellation-lookup)
-- [ ] `DELETE /appointments/{id}` + token/phone lookup + logging + tests — #136 *(unblocked by #135)*
+- [x] `DELETE /appointments/{id}` + token/phone lookup + logging + tests — #136 *(unblocked by #135)*
 - [ ] Client cancel UI (`cancel.html`, confirmation link, phone fallback) — #137 *(unblocked by #135; waits on #136 API)*
 
 ### Launch UX QA {#launch-qa}
