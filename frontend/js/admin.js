@@ -15,6 +15,7 @@
   const authStatusEl = document.getElementById("auth-status");
   const authChipEl = document.getElementById("auth-chip");
   const tokenPopover = document.getElementById("token-popover");
+  const tokenPopoverClose = document.getElementById("token-popover-close");
   const tokenInput = document.getElementById("admin-token");
   const form = document.getElementById("token-form");
   const adminMain = document.getElementById("admin-main");
@@ -132,6 +133,11 @@
     });
   }
 
+  tokenPopoverClose?.addEventListener("click", () => {
+    setPopoverOpen(false);
+    authChipEl?.focus();
+  });
+
   document.addEventListener("click", (event) => {
     if (!tokenPopover || tokenPopover.hidden) {
       return;
@@ -143,9 +149,15 @@
   });
 
   document.addEventListener("keydown", (event) => {
-    if (event.key === "Escape") {
-      setPopoverOpen(false);
+    if (event.key !== "Escape") {
+      return;
     }
+    if (tokenPopover && !tokenPopover.hidden) {
+      setPopoverOpen(false);
+      authChipEl?.focus();
+      return;
+    }
+    window.dispatchEvent(new CustomEvent("admin:escape"));
   });
 
   if (form) {

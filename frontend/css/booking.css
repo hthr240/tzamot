@@ -109,8 +109,9 @@
 
 .booking-progress-steps button {
   width: 100%;
+  min-height: 2.75rem;
   margin: 0;
-  padding: 0.2rem 0.1rem;
+  padding: 0.35rem 0.1rem;
   border: 0;
   background: none;
   font: inherit;

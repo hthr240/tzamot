@@ -197,6 +197,54 @@
   }
 
   /**
+   * Navigate back without wiping name/phone. Only clears step-specific selection.
+   * Matches Sprint 3 closeout (#109 / #125) plus home from #150.
+   * @param {"home" | "services" | "date" | "slots"} target
+   */
+  function goBack(target) {
+    if (progressNav && progressNav.classList.contains("booking-progress-locked")) {
+      return;
+    }
+    showError("");
+    if (target === "home") {
+      showHome();
+      return;
+    }
+    if (target === "services") {
+      selectedService = null;
+      selectedDate = "";
+      selectedSlot = "";
+      // Keep the already-loaded service list; do not reset the details form.
+      enterFlow("services");
+      return;
+    }
+    if (target === "date") {
+      if (!selectedService) {
+        enterFlow("services");
+        return;
+      }
+      selectedSlot = "";
+      openDateStep();
+      return;
+    }
+    if (target === "slots") {
+      if (!selectedService || !selectedDate) {
+        goBack("date");
+        return;
+      }
+      showPipelineStep("slots");
+      if (selectedSlot) {
+        for (const el of slotsList.querySelectorAll(".slot-btn")) {
+          el.setAttribute(
+            "aria-pressed",
+            el.textContent === selectedSlot ? "true" : "false",
+          );
+        }
+      }
+    }
+  }
+
+  /**
    * Jump via progress bar. Only reached steps; locked after confirmation.
    * @param {string} target
    */
@@ -678,6 +726,20 @@
   startBtn?.addEventListener("click", () => {
     loadServices();
   });
+
+  for (const button of document.querySelectorAll("[data-back]")) {
+    button.addEventListener("click", () => {
+      const target = button.getAttribute("data-back");
+      if (
+        target === "home" ||
+        target === "services" ||
+        target === "date" ||
+        target === "slots"
+      ) {
+        goBack(target);
+      }
+    });
+  }
 
   for (const item of progressItems) {
     const button = item.querySelector("button");

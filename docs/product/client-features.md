@@ -63,6 +63,8 @@ Step by step:
 4. **Dynamic time blocking.** The system automatically blocks the exact duration required for the chosen service, so no double-booking or overlap is possible. See [Business rules](business-rules.md#dynamic-time-blocking).
 5. **Identify and confirm.** Enter first name, last name, and phone, submit, see a confirmation screen with the combined full name.
 
+Each booking step after **התחלה** has a clear **חזרה** control to the previous step (services → home, date → services, slots → date, details → slots). Back keeps the name and phone already typed. The progress bar can still jump to a reached step; confirmation stays locked.
+
 ## Self-service cancellation
 
 Clients can cancel their own appointments **independently**, without contacting the owner.
