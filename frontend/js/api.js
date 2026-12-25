@@ -145,8 +145,11 @@ async function apiRequest(path, options = {}, hooks = {}) {
     const contentType = response.headers.get("content-type") || "";
     let data = null;
 
-    if (contentType.includes("application/json")) {
-      data = await response.json();
+    if (response.status === 204 || response.status === 205) {
+      data = null;
+    } else if (contentType.includes("application/json")) {
+      const text = await response.text();
+      data = text ? JSON.parse(text) : null;
     } else {
       const text = await response.text();
       data = text || null;

@@ -344,8 +344,8 @@ body.admin-locked .admin-nav {
 
 .week-toolbar button,
 .week-actions button,
-.day-add-form button {
-  min-height: 2.5rem;
+.day-editor-actions button {
+  min-height: 2.75rem;
   padding: 0.45rem 0.75rem;
   border: 1px solid var(--accent);
   border-radius: 0.55rem;
@@ -358,7 +358,7 @@ body.admin-locked .admin-nav {
 
 .week-toolbar button.secondary,
 .week-actions button.secondary,
-.day-add-form button.secondary {
+.day-editor-actions button.secondary {
   background: var(--surface);
   color: var(--brand);
   border-color: color-mix(in srgb, var(--accent) 40%, var(--border));
@@ -369,6 +369,7 @@ body.admin-locked .admin-nav {
   text-align: center;
   font-weight: 600;
   color: var(--text);
+  overflow-wrap: anywhere;
 }
 
 .week-actions {
@@ -377,44 +378,152 @@ body.admin-locked .admin-nav {
 
 .day-list {
   display: grid;
-  gap: 0.85rem;
+  gap: 0.7rem;
+  overflow-x: hidden;
 }
 
 .day-card {
-  padding: 0.9rem 1rem;
+  padding: 0;
   border: 1px solid var(--border);
   border-radius: 0.75rem;
   background: var(--surface);
+  overflow: hidden;
 }
 
-.day-card-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: baseline;
-  gap: 0.5rem;
-  margin-bottom: 0.55rem;
+.day-card.is-open {
+  border-color: color-mix(in srgb, var(--accent) 40%, var(--border));
+  background: color-mix(in srgb, var(--surface) 90%, var(--accent-soft));
+}
+
+.day-card.is-closed:not(.is-open) {
+  background: color-mix(in srgb, var(--surface) 88%, var(--bg));
+}
+
+.day-card-toggle {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 0.65rem;
+  align-items: center;
+  width: 100%;
+  min-height: 4.25rem;
+  padding: 0.85rem 1rem;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+
+.day-card-toggle:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
+
+.day-card-copy {
+  display: grid;
+  gap: 0.1rem;
+  min-width: 0;
+}
+
+.day-card-copy strong {
+  font-size: 1.05rem;
+  color: var(--brand);
+}
+
+.day-card-date,
+.day-card-hours {
+  color: var(--muted);
+  font-size: 0.92rem;
+}
+
+.day-card-hours {
+  overflow-wrap: anywhere;
+}
+
+.time-range {
+  unicode-bidi: isolate;
+  font-variant-numeric: tabular-nums;
+}
+
+.hours-sep {
+  color: var(--muted);
+}
+
+.day-status {
+  flex-shrink: 0;
+  padding: 0.28rem 0.6rem;
+  border-radius: 999px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.day-status.is-open {
+  color: var(--ok);
+  background: color-mix(in srgb, var(--ok) 12%, var(--surface));
+}
+
+.day-status.is-closed {
+  color: var(--muted);
+  background: color-mix(in srgb, var(--muted) 10%, var(--surface));
+}
+
+.day-editor {
+  display: grid;
+  gap: 0.75rem;
+  padding: 0 1rem 1rem;
+}
+
+.day-off-banner {
+  margin: 0;
+  padding: 0.7rem 0.8rem;
+  border-radius: 0.6rem;
+  background: color-mix(in srgb, var(--muted) 8%, var(--surface));
+  color: var(--muted);
+}
+
+.editor-hint {
+  margin: 0;
 }
 
 .window-list {
   list-style: none;
-  margin: 0 0 0.75rem;
+  margin: 0;
   padding: 0;
   display: grid;
-  gap: 0.4rem;
+  gap: 0.45rem;
 }
 
 .window-row {
-  display: flex;
-  justify-content: space-between;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
   align-items: center;
   gap: 0.5rem;
-  padding: 0.35rem 0;
-  border-bottom: 1px solid color-mix(in srgb, var(--border) 70%, transparent);
 }
 
-.window-row button {
-  min-height: 2.25rem;
-  padding: 0.3rem 0.7rem;
+.window-row.is-selected .window-pick {
+  border-color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 14%, var(--surface));
+  color: var(--brand);
+}
+
+.window-pick {
+  min-height: 2.75rem;
+  padding: 0.45rem 0.75rem;
+  border: 1px solid var(--border);
+  border-radius: 0.55rem;
+  font: inherit;
+  font-weight: 700;
+  background: var(--surface);
+  color: var(--text);
+  text-align: start;
+  cursor: pointer;
+}
+
+.window-remove {
+  min-height: 2.75rem;
+  padding: 0.35rem 0.75rem;
   border: 1px solid color-mix(in srgb, var(--error) 40%, var(--border));
   border-radius: 0.5rem;
   font: inherit;
@@ -424,36 +533,48 @@ body.admin-locked .admin-nav {
   cursor: pointer;
 }
 
-.day-off {
-  margin-bottom: 0.75rem;
-}
-
-.time-row {
+.time-pick-block {
   display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 0.5rem;
+  gap: 0.4rem;
 }
 
-.time-row label {
+.time-pick-label {
+  margin: 0;
+  font-weight: 700;
+  font-size: 0.92rem;
+  color: var(--brand);
+}
+
+.time-chip-grid {
   display: grid;
-  gap: 0.25rem;
-  font-weight: 600;
-  font-size: 0.9rem;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.4rem;
 }
 
-.time-row input {
-  width: 100%;
-  min-height: 2.5rem;
-  padding: 0.4rem 0.5rem;
+.time-chip {
+  min-height: 2.75rem;
+  padding: 0.35rem 0.2rem;
   border: 1px solid var(--border);
-  border-radius: 0.5rem;
+  border-radius: 0.55rem;
   font: inherit;
-  background: var(--bg);
+  font-size: 0.88rem;
+  font-weight: 600;
+  background: var(--surface);
   color: var(--text);
+  cursor: pointer;
 }
 
-.day-add-form {
-  margin-bottom: 0;
+.time-chip:hover,
+.time-chip:focus-visible,
+.time-chip[aria-pressed="true"] {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: var(--on-accent);
+  outline: none;
+}
+
+.day-editor-actions {
+  margin: 0;
 }
 
 .mode-toggle {
