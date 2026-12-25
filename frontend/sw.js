@@ -8,20 +8,23 @@
  * file is added. See docs/architecture/frontend.md.
  */
 
-const CACHE_VERSION = "tzamot-shell-v1";
+const CACHE_VERSION = "tzamot-shell-v2";
 
 /** Same-origin app-shell files, relative to this worker's scope (`./`). */
 const SHELL_FILES = [
   "./index.html",
   "./admin.html",
+  "./cancel.html",
   "./manifest.json",
   "./favicon.ico",
   "./css/base.css",
   "./css/booking.css",
+  "./css/cancel.css",
   "./css/admin.css",
   "./js/config.js",
   "./js/api.js",
   "./js/booking.js",
+  "./js/cancel.js",
   "./js/admin.js",
   "./js/admin-services.js",
   "./js/admin-availability.js",
@@ -34,7 +37,7 @@ const SHELL_FILES = [
   "./icons/icon-512-maskable.png",
 ];
 
-const HTML_FILES = new Set(["./index.html", "./admin.html"]);
+const HTML_FILES = new Set(["./index.html", "./admin.html", "./cancel.html"]);
 
 /**
  * @param {string} relativePath
@@ -95,6 +98,14 @@ function mustBypassCache(request, url) {
     ? `/${url.pathname.slice(scopePath.length)}`
     : url.pathname;
   if (relativePath === "/api" || relativePath.startsWith("/api/")) {
+    return true;
+  }
+  // Lookup and client cancel must stay live even if a reverse proxy ever
+  // mounts the API on this origin. DELETE already bypasses as a non-GET.
+  if (
+    relativePath === "/appointments" ||
+    relativePath.startsWith("/appointments/")
+  ) {
     return true;
   }
   return false;
