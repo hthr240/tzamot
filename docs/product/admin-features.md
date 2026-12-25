@@ -12,8 +12,8 @@ The admin is in full control of *when* clients can book.
 | **Per-day customisation** | Override the hours for a specific date. |
 | **Split shifts** | Multiple availability windows on the same day, e.g. 09:00–13:00 **and** 16:00–20:00. |
 | **Block time** | Mark whole days or specific hours as unavailable (personal time, holidays). |
-| **Daily view** | What's happening today — appointments in order, client name + phone, service. |
-| **Weekly view** | The week at a glance for planning. |
+| **Daily view** | The day's slot grid in Hebrew: free windows vs occupied bookings (client name + phone, service), with admin cancel. |
+| **Weekly view** | The week at a glance — each day shows hours, booking count, and whether it is free, mixed, busy, or closed. Tap a day to open its grid. |
 
 ```mermaid
 gantt
