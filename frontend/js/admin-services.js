@@ -195,6 +195,17 @@
     showError("");
   });
 
+  window.addEventListener("admin:escape", () => {
+    if ((location.hash || "#services").slice(1) !== "services") {
+      return;
+    }
+    if (form.hidden) {
+      return;
+    }
+    closeForm();
+    showError("");
+  });
+
   addToggle?.addEventListener("click", () => {
     if (!form.hidden && !idInput.value) {
       closeForm();

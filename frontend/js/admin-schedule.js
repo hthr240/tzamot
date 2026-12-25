@@ -254,8 +254,16 @@
     }
   }
 
+  function dayBackWeekHtml() {
+    if (mode !== "day") {
+      return "";
+    }
+    return `<button type="button" class="secondary schedule-back-week" data-back-week>חזרה לשבוע</button>`;
+  }
+
   function showEmpty(message) {
-    listEl.replaceChildren();
+    listEl.innerHTML = dayBackWeekHtml();
+    bindDayBackButton();
     setLegendVisible(false);
     if (emptyEl) {
       emptyEl.hidden = !message;
@@ -454,7 +462,11 @@
       })
       .join("");
 
-    listEl.innerHTML = `<div class="slot-grid" role="list">${html}</div>`;
+    listEl.innerHTML = `
+      ${dayBackWeekHtml()}
+      <div class="slot-grid" role="list">${html}</div>
+    `;
+    bindDayBackButton();
     bindCancelButtons();
   }
 
@@ -515,6 +527,13 @@
         setMode("day");
       });
     }
+  }
+
+  function bindDayBackButton() {
+    const button = listEl.querySelector("[data-back-week]");
+    button?.addEventListener("click", () => {
+      setMode("week");
+    });
   }
 
   function bindCancelButtons() {

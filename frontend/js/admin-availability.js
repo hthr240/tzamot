@@ -244,6 +244,9 @@
 
     return `
       <div class="day-editor" data-date="${iso}">
+        <div class="day-editor-head">
+          <button type="button" class="secondary" data-action="close-day" data-date="${iso}">סגירה</button>
+        </div>
         ${windowsHtml}
         <p class="editor-hint meta">${pickerHint}</p>
         <div class="time-pick-block">
@@ -263,7 +266,9 @@
           ${
             picker.editingId
               ? `<button type="button" class="secondary" data-action="cancel-edit">ביטול עריכה</button>`
-              : ""
+              : picker.start || picker.end
+                ? `<button type="button" class="secondary" data-action="cancel-pick">ביטול בחירה</button>`
+                : ""
           }
           ${
             dayWindows.length
@@ -490,7 +495,14 @@
       return;
     }
 
-    if (action === "cancel-edit") {
+    if (action === "cancel-edit" || action === "cancel-pick") {
+      resetPicker();
+      renderDays();
+      return;
+    }
+
+    if (action === "close-day") {
+      expandedDate = null;
       resetPicker();
       renderDays();
       return;
@@ -540,6 +552,18 @@
           showError((error && error.userMessage) || "סימון יום חופש נכשל.");
         });
     }
+  });
+
+  window.addEventListener("admin:escape", () => {
+    if ((location.hash || "#services").slice(1) !== "availability") {
+      return;
+    }
+    if (!expandedDate) {
+      return;
+    }
+    expandedDate = null;
+    resetPicker();
+    renderDays();
   });
 
   window.addEventListener("admin:panel-shown", (event) => {

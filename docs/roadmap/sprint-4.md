@@ -76,7 +76,7 @@ Parent: **#112**.
 - [ ] ~~Friendlier Settings panel~~ — #117 *(closed; superseded by #149)*
 - [x] Client date step: current week as day list — #118
 - [x] Split name into first + last (both required) — #119
-- [ ] Consistent Back across admin and client — #120
+- [x] Consistent Back across admin and client — #120
 
 ### PWA transformation {#pwa}
 

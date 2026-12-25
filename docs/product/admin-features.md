@@ -12,7 +12,7 @@ The admin is in full control of *when* clients can book.
 | **Per-day customisation** | Override the hours for a specific date. |
 | **Split shifts** | Multiple availability windows on the same day, e.g. 09:00–13:00 **and** 16:00–20:00. |
 | **Block time** | Mark whole days or specific hours as unavailable (personal time, holidays). |
-| **Daily view** | The day's slot grid in Hebrew: free windows vs occupied bookings (client name + phone, service), with admin cancel. |
+| **Daily view** | The day's slot grid in Hebrew: free windows vs occupied bookings (client name + phone, service), with admin cancel. **חזרה לשבוע** returns to the week overview. |
 | **Weekly view** | The week at a glance — each day shows hours, booking count, and whether it is free, mixed, busy, or closed. Tap a day to open its grid. |
 
 ```mermaid
@@ -31,11 +31,11 @@ gantt
 
 Every change to availability is immediately reflected in the slots clients see — there is no publish step.
 
-The availability panel (#115) shows each day of the Sunday–Saturday week in a friendly Hebrew date (`יום ראשון · 20 בדצמבר`). Tapping a day opens a compact editor: start and end times are chosen from tap targets. A day can keep more than one window (split shift) or be marked closed / day off. Saves still go through the existing availability APIs.
+The availability panel (#115) shows each day of the Sunday–Saturday week in a friendly Hebrew date (`יום ראשון · 20 בדצמבר`). Tapping a day opens a compact editor: start and end times are chosen from tap targets. A day can keep more than one window (split shift) or be marked closed / day off. **סגירה** (or Escape) closes the editor and drops an unfinished time pick. Saves still go through the existing availability APIs.
 
 ## Service configuration
 
-Admin can **add**, **edit**, or **disable** services. The services panel (#114) shows the list by default; a **+** control expands the create/edit form, and search filters by name.
+Admin can **add**, **edit**, or **disable** services. The services panel (#114) shows the list by default; a **+** control expands the create/edit form, **ביטול** (or Escape) closes it without saving, and search filters by name.
 
 | Field | Type | Role |
 |---|---|---|
