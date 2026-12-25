@@ -25,6 +25,7 @@
 
   /** @type {Array<{ id: number, name: string, duration_minutes: number, price: string }>} */
   let allServices = [];
+  let mutationBusy = false;
 
   function escapeHtml(value) {
     return String(value)
@@ -156,6 +157,9 @@
 
   form.addEventListener("submit", (event) => {
     event.preventDefault();
+    if (mutationBusy) {
+      return;
+    }
     showError("");
 
     const payload = {
@@ -170,6 +174,8 @@
     }
 
     const editingId = idInput.value.trim();
+    mutationBusy = true;
+    setControlBusy(submitBtn, true);
     const request = editingId
       ? apiRequest(`/admin/services/${editingId}`, {
           method: "PATCH",
@@ -187,6 +193,10 @@
       })
       .catch((error) => {
         showError((error && error.userMessage) || "שמירת השירות נכשלה.");
+      })
+      .finally(() => {
+        mutationBusy = false;
+        setControlBusy(submitBtn, false);
       });
   });
 
@@ -241,10 +251,15 @@
     }
 
     if (action === "disable") {
+      if (mutationBusy || button.disabled) {
+        return;
+      }
       if (!window.confirm("להשבית את השירות? הוא יוסתר מלקוחות.")) {
         return;
       }
       showError("");
+      mutationBusy = true;
+      setControlBusy(button, true);
       apiRequest(`/admin/services/${serviceId}`, {
         method: "PATCH",
         body: JSON.stringify({ is_active: false }),
@@ -255,6 +270,10 @@
         })
         .catch((error) => {
           showError((error && error.userMessage) || "ההשבתה נכשלה.");
+        })
+        .finally(() => {
+          mutationBusy = false;
+          setControlBusy(button, false);
         });
     }
   });

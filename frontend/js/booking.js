@@ -34,6 +34,7 @@
   const slotsSummary = document.getElementById("slots-summary");
   const detailsSummary = document.getElementById("details-summary");
   const bookingForm = document.getElementById("booking-form");
+  const bookingSubmit = document.getElementById("booking-submit");
   const confirmBody = document.getElementById("confirm-body");
   const confirmCancel = document.getElementById("confirm-cancel");
   const cancelLinkInput = document.getElementById("cancel-link");
@@ -566,6 +567,9 @@
   }
 
   async function loadServices() {
+    if (startBtn?.disabled) {
+      return;
+    }
     showError("");
     selectedService = null;
     selectedDate = "";
@@ -574,6 +578,7 @@
     servicesList.replaceChildren();
     servicesEmpty.hidden = true;
     enterFlow("services");
+    setControlBusy(startBtn, true);
 
     try {
       const { data } = await apiRequest("/services");
@@ -600,6 +605,8 @@
       showError(
         (error && error.userMessage) || "טעינת השירותים נכשלה. נסי שוב.",
       );
+    } finally {
+      setControlBusy(startBtn, false);
     }
   }
 
@@ -696,6 +703,9 @@
 
   async function submitBooking(event) {
     event.preventDefault();
+    if (bookingSubmit?.disabled) {
+      return;
+    }
     showError("");
     if (!selectedService || !selectedDate || !selectedSlot) {
       return;
@@ -736,6 +746,7 @@
       return;
     }
     const startsAt = toJerusalemIso(selectedDate, selectedSlot);
+    setControlBusy(bookingSubmit, true);
 
     try {
       const { data } = await apiRequest("/appointments", {
@@ -775,6 +786,8 @@
         selectedSlot = "";
         await loadSlots({ preserveError: true });
       }
+    } finally {
+      setControlBusy(bookingSubmit, false);
     }
   }
 

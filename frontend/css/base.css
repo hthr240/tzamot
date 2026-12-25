@@ -14,6 +14,7 @@
   --border: #e7d4df;
   --ok: #1f6b3a;
   --error: #a61e4d;
+  --api-loading-height: 2.35rem;
 }
 
 *,
@@ -115,13 +116,36 @@ a {
 .api-loading-bar {
   position: sticky;
   top: 0;
-  z-index: 20;
-  padding: 0.4rem 1rem;
+  z-index: 40;
+  min-height: var(--api-loading-height);
+  padding: 0.45rem 1rem;
   text-align: center;
-  font-size: 0.9rem;
-  background: color-mix(in srgb, var(--accent) 12%, var(--surface));
-  border-bottom: 1px solid var(--border);
-  color: var(--brand);
+  font-size: 0.95rem;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+  background: var(--accent);
+  border-bottom: 3px solid var(--on-accent);
+  color: var(--on-accent);
+}
+
+body.api-loading .booking-progress,
+body.api-loading .admin-header {
+  top: var(--api-loading-height);
+}
+
+button[aria-busy="true"] {
+  cursor: progress;
+  background: var(--brand);
+  border-color: var(--brand);
+  color: var(--on-accent);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .api-loading-bar,
+  body.api-loading .booking-progress,
+  body.api-loading .admin-header {
+    transition: none;
+  }
 }
 
 .stack {
