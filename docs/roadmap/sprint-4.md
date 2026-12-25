@@ -82,7 +82,7 @@ Parent: **#112**.
 
 Parent: **#128**.
 
-- [ ] `manifest.json` — Hebrew `lang`/`dir`, icons, `display: standalone` — #132
+- [x] `manifest.json` — Hebrew `lang`/`dir`, icons, `display: standalone` — #132
 - [ ] Service worker caches **app shell only**, never API responses — #133
 - [ ] Verify Add to Home Screen on iOS Safari and Android Chrome — #134
 
