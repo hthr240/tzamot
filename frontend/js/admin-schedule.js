@@ -542,6 +542,7 @@
         cancelAppointment(
           button.getAttribute("data-id"),
           button.getAttribute("data-client") || "",
+          button,
         );
       });
     }
@@ -551,12 +552,16 @@
    * @param {number|string} id
    * @param {string} clientName
    */
-  async function cancelAppointment(id, clientName) {
+  async function cancelAppointment(id, clientName, button) {
+    if (button?.disabled) {
+      return;
+    }
     showError("");
     const label = clientName ? ` של ${clientName}` : "";
     if (!window.confirm(`לבטל את התור${label}?`)) {
       return;
     }
+    setControlBusy(button, true);
     try {
       await apiRequest(`/admin/appointments/${encodeURIComponent(String(id))}`, {
         method: "DELETE",
@@ -564,6 +569,8 @@
       await loadSchedule();
     } catch (error) {
       showError((error && error.userMessage) || "ביטול התור נכשל.");
+    } finally {
+      setControlBusy(button, false);
     }
   }
 

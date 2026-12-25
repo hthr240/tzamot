@@ -6,6 +6,9 @@
 
 const ADMIN_TOKEN_STORAGE_KEY = "tzamot_admin_token";
 
+/** In-flight default-hook requests. The bar stays up until this hits 0. */
+let pendingCount = 0;
+
 const HEBREW_HTTP_ERRORS = {
   401: "אין הרשאה. בדקי את קוד הניהול ונסי שוב.",
   403: "אין לך הרשאה לבצע את הפעולה הזו.",
@@ -74,10 +77,10 @@ function hebrewErrorMessage(status, data) {
 }
 
 /**
- * Default loading hook: toggles ``body.api-loading`` and ``#api-loading``.
- * @param {boolean} loading
+ * Show or hide the shared loading bar from the current pending count.
  */
-function defaultOnLoading(loading) {
+function syncDefaultLoading() {
+  const loading = pendingCount > 0;
   document.body.classList.toggle("api-loading", loading);
   const el = document.getElementById("api-loading");
   if (!el) {
@@ -85,6 +88,37 @@ function defaultOnLoading(loading) {
   }
   el.hidden = !loading;
   el.setAttribute("aria-busy", loading ? "true" : "false");
+}
+
+/**
+ * Default loading hook: counts overlapping requests so the bar stays
+ * visible until the last in-flight call finishes, including errors.
+ * @param {boolean} loading
+ */
+function defaultOnLoading(loading) {
+  if (loading) {
+    pendingCount += 1;
+  } else {
+    pendingCount = Math.max(0, pendingCount - 1);
+  }
+  syncDefaultLoading();
+}
+
+/**
+ * Disable a control while its request is in flight and restore it after.
+ * @param {HTMLButtonElement | HTMLInputElement | null | undefined} el
+ * @param {boolean} busy
+ */
+function setControlBusy(el, busy) {
+  if (!el) {
+    return;
+  }
+  el.disabled = Boolean(busy);
+  if (busy) {
+    el.setAttribute("aria-busy", "true");
+  } else {
+    el.removeAttribute("aria-busy");
+  }
 }
 
 /**

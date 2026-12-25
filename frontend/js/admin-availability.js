@@ -44,6 +44,7 @@
   let expandedDate = null;
   /** @type {{ start: string, end: string, editingId: number | null }} */
   let picker = { start: "", end: "", editingId: null };
+  let mutationBusy = false;
 
   function pad2(n) {
     return String(n).padStart(2, "0");
@@ -356,6 +357,9 @@
   }
 
   async function saveWindow(iso) {
+    if (mutationBusy) {
+      return;
+    }
     const start = picker.start;
     const end = picker.end;
     if (!start || !end) {
@@ -383,6 +387,9 @@
     }
 
     showError("");
+    mutationBusy = true;
+    setControlBusy(generateBtn, true);
+    setControlBusy(confirmBtn, true);
     try {
       if (picker.editingId) {
         const nextWindows = dayWindows.map((window) =>
@@ -411,6 +418,10 @@
       await loadWeek();
     } catch (error) {
       showError((error && error.userMessage) || "שמירת המשמרת נכשלה.");
+    } finally {
+      mutationBusy = false;
+      setControlBusy(generateBtn, false);
+      setControlBusy(confirmBtn, false);
     }
   }
 
@@ -429,11 +440,27 @@
   });
 
   generateBtn?.addEventListener("click", () => {
-    loadWeek({ ensureGenerated: true });
+    if (mutationBusy) {
+      return;
+    }
+    mutationBusy = true;
+    setControlBusy(generateBtn, true);
+    setControlBusy(confirmBtn, true);
+    loadWeek({ ensureGenerated: true }).finally(() => {
+      mutationBusy = false;
+      setControlBusy(generateBtn, false);
+      setControlBusy(confirmBtn, false);
+    });
   });
 
   confirmBtn?.addEventListener("click", () => {
+    if (mutationBusy) {
+      return;
+    }
     showError("");
+    mutationBusy = true;
+    setControlBusy(generateBtn, true);
+    setControlBusy(confirmBtn, true);
     apiRequest("/admin/availability/weeks/confirm", {
       method: "POST",
       body: JSON.stringify({ week_start: toIsoDate(weekStart) }),
@@ -441,6 +468,11 @@
       .then(() => loadWeek())
       .catch((error) => {
         showError((error && error.userMessage) || "אישור השבוע נכשל.");
+      })
+      .finally(() => {
+        mutationBusy = false;
+        setControlBusy(generateBtn, false);
+        setControlBusy(confirmBtn, false);
       });
   });
 
@@ -517,7 +549,12 @@
     }
 
     if (action === "remove-window") {
+      if (mutationBusy) {
+        return;
+      }
       const windowId = button.getAttribute("data-window-id");
+      mutationBusy = true;
+      setControlBusy(button, true);
       apiRequest(`/admin/availability/${windowId}`, { method: "DELETE" })
         .then(() => {
           if (picker.editingId === Number(windowId)) {
@@ -527,11 +564,18 @@
         })
         .catch((error) => {
           showError((error && error.userMessage) || "הסרת החלון נכשלה.");
+        })
+        .finally(() => {
+          mutationBusy = false;
+          setControlBusy(button, false);
         });
       return;
     }
 
     if (action === "toggle-day-off") {
+      if (mutationBusy) {
+        return;
+      }
       const date = button.getAttribute("data-date");
       const dayWindows = currentDayWindows(date);
       if (!dayWindows.length) {
@@ -540,6 +584,8 @@
       if (!window.confirm("לסמן את היום כיום חופש? כל החלונות יוסרו.")) {
         return;
       }
+      mutationBusy = true;
+      setControlBusy(button, true);
       apiRequest(`/admin/availability/days/${date}`, {
         method: "PUT",
         body: JSON.stringify({ windows: [] }),
@@ -550,6 +596,10 @@
         })
         .catch((error) => {
           showError((error && error.userMessage) || "סימון יום חופש נכשל.");
+        })
+        .finally(() => {
+          mutationBusy = false;
+          setControlBusy(button, false);
         });
     }
   });

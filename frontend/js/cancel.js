@@ -25,6 +25,7 @@
   const confirmSection = document.getElementById("cancel-confirm");
   const successSection = document.getElementById("cancel-success");
   const lookupForm = document.getElementById("cancel-lookup-form");
+  const lookupSubmit = document.getElementById("cancel-lookup-submit");
   const phoneInput = document.getElementById("cancel-phone");
   const lastNameInput = document.getElementById("cancel-last-name");
   const appointmentsEl = document.getElementById("cancel-appointments");
@@ -317,6 +318,9 @@
 
   async function submitLookup(event) {
     event.preventDefault();
+    if (lookupSubmit?.disabled) {
+      return;
+    }
     showError("");
     const phone = (phoneInput?.value || "").trim();
     const lastName = (lastNameInput?.value || "").trim();
@@ -342,6 +346,7 @@
     cancelToken = "";
     clientPhone = phone;
     clientLastName = lastName;
+    setControlBusy(lookupSubmit, true);
 
     try {
       const { data } = await apiRequest("/appointments/lookup", {
@@ -367,11 +372,13 @@
       renderList(rows);
     } catch (error) {
       showError(mapApiError(error));
+    } finally {
+      setControlBusy(lookupSubmit, false);
     }
   }
 
   async function performCancel() {
-    if (!selected || !isCancellable(selected)) {
+    if (!selected || !isCancellable(selected) || confirmYesBtn?.disabled) {
       return;
     }
     showError("");
@@ -387,6 +394,8 @@
       });
     }
 
+    setControlBusy(confirmYesBtn, true);
+    setControlBusy(confirmNoBtn, true);
     try {
       await apiRequest(`/appointments/${id}`, options);
       showStep("success");
@@ -403,6 +412,9 @@
       }
       resetAsk();
       showError(mapApiError(error));
+    } finally {
+      setControlBusy(confirmYesBtn, false);
+      setControlBusy(confirmNoBtn, false);
     }
   }
 

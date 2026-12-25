@@ -18,6 +18,7 @@
   const tokenPopoverClose = document.getElementById("token-popover-close");
   const tokenInput = document.getElementById("admin-token");
   const form = document.getElementById("token-form");
+  const tokenSubmit = form ? form.querySelector('button[type="submit"]') : null;
   const adminMain = document.getElementById("admin-main");
 
   const VALID_PANELS = new Set(Object.keys(panels));
@@ -95,14 +96,19 @@
   }
 
   async function pingAdmin() {
-    const { data } = await apiRequest("/admin/ping");
-    if (data && data.status === "ok") {
-      showAuthState("ok", "מחוברת ל־API עם קוד ניהול תקין.");
-      setPopoverOpen(false);
-      window.dispatchEvent(new CustomEvent("admin:auth-ok"));
-      return;
+    setControlBusy(tokenSubmit, true);
+    try {
+      const { data } = await apiRequest("/admin/ping");
+      if (data && data.status === "ok") {
+        showAuthState("ok", "מחוברת ל־API עם קוד ניהול תקין.");
+        setPopoverOpen(false);
+        window.dispatchEvent(new CustomEvent("admin:auth-ok"));
+        return;
+      }
+      showAuthState("error", "השרת השיב תשובה לא צפויה.");
+    } finally {
+      setControlBusy(tokenSubmit, false);
     }
-    showAuthState("error", "השרת השיב תשובה לא צפויה.");
   }
 
   for (const button of navButtons) {
@@ -163,7 +169,11 @@
   if (form) {
     form.addEventListener("submit", (event) => {
       event.preventDefault();
+      if (tokenSubmit?.disabled) {
+        return;
+      }
       setAdminToken(tokenInput.value);
+      showAuthState("loading", "בודקת קוד ניהול…");
       pingAdmin().catch((error) => {
         showAuthState(
           "error",
