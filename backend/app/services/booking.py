@@ -9,7 +9,7 @@ from sqlalchemy import select
 from sqlalchemy.exc import IntegrityError, OperationalError
 from sqlalchemy.orm import Session
 
-from app.models import Appointment, AppointmentStatus, Service
+from app.models import Appointment, AppointmentStatus, Service, combine_client_name
 from app.services.slots import (
     JERUSALEM,
     InactiveServiceError,
@@ -45,7 +45,8 @@ def create_appointment(
     *,
     service_id: int,
     starts_at: datetime,
-    client_name: str,
+    client_first_name: str,
+    client_last_name: str,
     client_phone: str,
     step_minutes: int,
     now: datetime | None = None,
@@ -90,9 +91,13 @@ def create_appointment(
         raise SlotUnavailableError("slot already taken")
 
     ends_at = local_start + timedelta(minutes=service.duration_minutes)
+    first_name = client_first_name.strip()
+    last_name = client_last_name.strip()
     appointment = Appointment(
         service_id=service.id,
-        client_name=client_name.strip(),
+        client_first_name=first_name,
+        client_last_name=last_name,
+        client_name=combine_client_name(first_name, last_name),
         client_phone=client_phone.strip(),
         starts_at=local_start,
         ends_at=ends_at,

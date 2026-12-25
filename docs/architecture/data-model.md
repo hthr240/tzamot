@@ -48,6 +48,8 @@ erDiagram
     APPOINTMENT {
         int id PK
         int service_id FK
+        string client_first_name
+        string client_last_name
         string client_name
         string client_phone
         timestamptz starts_at
@@ -121,7 +123,9 @@ The windows clients can book. The slot algorithm reads this table and does not c
 |---|---|---|---|
 | `id` | serial | PK | |
 | `service_id` | int | FK → `services.id`, not null | Keeps history even if the service is disabled |
-| `client_name` | varchar | not null | |
+| `client_first_name` | varchar(100) | not null | Required given name; API trims and rejects blank values |
+| `client_last_name` | varchar(100) | not null | Required family name; API trims and rejects blank values |
+| `client_name` | varchar(255) | not null | Display name for confirmation and יומן: `"{first} {last}"` on new bookings. Existing rows keep their original label after the split-name migration. |
 | `client_phone` | varchar | not null, indexed | Israeli mobile `05XXXXXXXX` (exactly 10 digits); API rejects other shapes with 422 |
 | `starts_at` | timestamptz | not null, indexed | |
 | `ends_at` | timestamptz | not null | `= starts_at + service.duration_minutes` at booking time |
@@ -155,6 +159,6 @@ With this in place a race between two clients results in a constraint violation 
 
 - 5 predefined services with varied durations (30 – 240 min)
 - 2 weeks of availability, including at least one split-shift day and one closed day
-- A handful of booked appointments, including back-to-back ones and one cancelled
+- A handful of booked appointments, including back-to-back ones and one cancelled, each with first name, last name, and the combined display `client_name`
 
 See [CI pipeline](../development/ci-pipeline.md#database-seeding).

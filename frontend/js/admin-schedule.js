@@ -209,7 +209,10 @@
       start,
       end,
       service: row.service_name || "שירות",
-      client: row.client_name || "לקוחה",
+      client:
+        (row.client_name && String(row.client_name).trim()) ||
+        `${row.client_first_name || ""} ${row.client_last_name || ""}`.trim() ||
+        "לקוחה",
       phone: row.client_phone || "",
     };
   }

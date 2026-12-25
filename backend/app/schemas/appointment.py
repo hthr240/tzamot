@@ -2,11 +2,23 @@
 
 import re
 from datetime import datetime
+from typing import Annotated
 
-from pydantic import BaseModel, ConfigDict, Field, field_validator
+from pydantic import BaseModel, ConfigDict, Field, StringConstraints, field_validator
+
+from app.models.appointment import CLIENT_NAME_PART_MAX_LENGTH
 
 # Local Israeli mobile: 05 + eight more digits (10 total).
 ISRAELI_MOBILE_PHONE = re.compile(r"^05\d{8}$")
+
+ClientNamePart = Annotated[
+    str,
+    StringConstraints(
+        strip_whitespace=True,
+        min_length=1,
+        max_length=CLIENT_NAME_PART_MAX_LENGTH,
+    ),
+]
 
 
 class AppointmentCreate(BaseModel):
@@ -14,7 +26,8 @@ class AppointmentCreate(BaseModel):
 
     service_id: int = Field(gt=0)
     starts_at: datetime
-    client_name: str = Field(min_length=1, max_length=255)
+    client_first_name: ClientNamePart
+    client_last_name: ClientNamePart
     client_phone: str = Field(min_length=10, max_length=10)
 
     @field_validator("client_phone")
@@ -36,6 +49,8 @@ class AppointmentRead(BaseModel):
 
     id: int
     service_id: int
+    client_first_name: str
+    client_last_name: str
     client_name: str
     client_phone: str
     starts_at: datetime
@@ -51,6 +66,8 @@ class AdminAppointmentRead(BaseModel):
     id: int
     service_id: int
     service_name: str
+    client_first_name: str
+    client_last_name: str
     client_name: str
     client_phone: str
     starts_at: datetime

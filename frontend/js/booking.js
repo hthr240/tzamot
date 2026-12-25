@@ -77,6 +77,33 @@
     errorEl.textContent = message || "";
   }
 
+  function setFieldError(inputId, errorId, message) {
+    const input = document.getElementById(inputId);
+    const error = document.getElementById(errorId);
+    if (input) {
+      if (message) {
+        input.setAttribute("aria-invalid", "true");
+      } else {
+        input.removeAttribute("aria-invalid");
+      }
+    }
+    if (!error) {
+      return;
+    }
+    error.hidden = !message;
+    error.textContent = message || "";
+  }
+
+  function clearNameErrors() {
+    setFieldError("client-first-name", "client-first-name-error", "");
+    setFieldError("client-last-name", "client-last-name-error", "");
+  }
+
+  function clientDisplayName(firstName, lastName, fallback) {
+    const combined = `${firstName || ""} ${lastName || ""}`.trim();
+    return combined || fallback || "";
+  }
+
   function updateProgress(stepName) {
     const index = FLOW_ORDER.indexOf(stepName);
     if (index < 0) {
@@ -526,6 +553,7 @@
 
   function openDetailsStep() {
     showError("");
+    clearNameErrors();
     if (!selectedService || !selectedDate || !selectedSlot) {
       return;
     }
@@ -544,8 +572,36 @@
       return;
     }
 
-    const clientName = document.getElementById("client-name").value.trim();
+    const firstName = document.getElementById("client-first-name").value.trim();
+    const lastName = document.getElementById("client-last-name").value.trim();
     const clientPhone = document.getElementById("client-phone").value.trim();
+    clearNameErrors();
+    if (!firstName) {
+      setFieldError(
+        "client-first-name",
+        "client-first-name-error",
+        "נא למלא שם פרטי.",
+      );
+    }
+    if (!lastName) {
+      setFieldError(
+        "client-last-name",
+        "client-last-name-error",
+        "נא למלא שם משפחה.",
+      );
+    }
+    if (!firstName || !lastName) {
+      showError(
+        !firstName && !lastName
+          ? "נא למלא שם פרטי ושם משפחה."
+          : !firstName
+            ? "נא למלא שם פרטי."
+            : "נא למלא שם משפחה.",
+      );
+      const focusId = !firstName ? "client-first-name" : "client-last-name";
+      document.getElementById(focusId)?.focus();
+      return;
+    }
     if (!isValidIsraeliMobile(clientPhone)) {
       showError("מספר הטלפון חייב להתחיל ב־05 ולהכיל 10 ספרות בדיוק.");
       return;
@@ -558,20 +614,27 @@
         body: JSON.stringify({
           service_id: selectedService.id,
           starts_at: startsAt,
-          client_name: clientName,
+          client_first_name: firstName,
+          client_last_name: lastName,
           client_phone: clientPhone,
         }),
       });
+      const displayName = clientDisplayName(
+        data && data.client_first_name,
+        data && data.client_last_name,
+        (data && data.client_name) || `${firstName} ${lastName}`,
+      );
       confirmBody.textContent = [
         "פרטי התור:",
         serviceLabel(selectedService),
         `${formatFriendlyDate(selectedDate)} בשעה ${selectedSlot}`,
-        `${clientName} · ${clientPhone}`,
+        `${displayName} · ${clientPhone}`,
         data && data.id ? `מספר אישור: ${data.id}` : "",
       ]
         .filter(Boolean)
         .join("\n");
       bookingForm.reset();
+      clearNameErrors();
       showPipelineStep("confirm");
     } catch (error) {
       const message =

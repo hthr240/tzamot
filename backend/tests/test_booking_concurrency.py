@@ -95,7 +95,8 @@ def test_concurrent_posts_one_201_one_409(
         body = {
             "service_id": service_id,
             "starts_at": starts_at,
-            "client_name": "Race Client",
+            "client_first_name": "Race",
+            "client_last_name": "Client",
             "client_phone": "0509999888",
         }
 

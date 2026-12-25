@@ -30,7 +30,9 @@ def test_appointment_create_and_read(
     starts_at = datetime(2026, 11, 8, 9, 0, tzinfo=UTC)
     appointment = Appointment(
         service_id=service.id,
-        client_name="Dana",
+        client_first_name="Dana",
+        client_last_name="Cohen",
+        client_name="Dana Cohen",
         client_phone="0501234567",
         starts_at=starts_at,
         ends_at=starts_at + timedelta(minutes=90),
@@ -43,7 +45,9 @@ def test_appointment_create_and_read(
         select(Appointment).where(Appointment.id == appointment.id)
     ).one()
 
-    assert loaded.client_name == "Dana"
+    assert loaded.client_first_name == "Dana"
+    assert loaded.client_last_name == "Cohen"
+    assert loaded.client_name == "Dana Cohen"
     assert loaded.client_phone == "0501234567"
     assert loaded.status == AppointmentStatus.BOOKED
     assert loaded.service_id == service.id
