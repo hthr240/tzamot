@@ -113,7 +113,9 @@ def seed(session: Session) -> None:
         [
             Appointment(
                 service_id=touch_up.id,
-                client_name="Dana",
+                client_first_name="Dana",
+                client_last_name="Cohen",
+                client_name="Dana Cohen",
                 client_phone="0501111111",
                 starts_at=at(9),
                 ends_at=at(10),
@@ -121,7 +123,9 @@ def seed(session: Session) -> None:
             ),
             Appointment(
                 service_id=touch_up.id,
-                client_name="Noa",
+                client_first_name="Noa",
+                client_last_name="Levi",
+                client_name="Noa Levi",
                 client_phone="0502222222",
                 starts_at=at(10),
                 ends_at=at(11),
@@ -129,7 +133,9 @@ def seed(session: Session) -> None:
             ),
             Appointment(
                 service_id=touch_up.id,
-                client_name="Maya",
+                client_first_name="Maya",
+                client_last_name="Katz",
+                client_name="Maya Katz",
                 client_phone="0503333333",
                 starts_at=at(13),
                 ends_at=at(14),
@@ -137,7 +143,9 @@ def seed(session: Session) -> None:
             ),
             Appointment(
                 service_id=touch_up.id,
-                client_name="Yael",
+                client_first_name="Yael",
+                client_last_name="Mizrahi",
+                client_name="Yael Mizrahi",
                 client_phone="0504444444",
                 starts_at=at(15),
                 ends_at=at(16),

@@ -90,14 +90,17 @@ def _book(
     hour: int,
     day: date = DAY,
     status: AppointmentStatus = AppointmentStatus.BOOKED,
-    name: str = "Client",
+    first_name: str = "Client",
+    last_name: str = "Test",
     phone: str = "0501234567",
 ) -> Appointment:
     starts = datetime(day.year, day.month, day.day, hour, 0, tzinfo=JERUSALEM)
     ends = datetime(day.year, day.month, day.day, hour + 1, 0, tzinfo=JERUSALEM)
     row = Appointment(
         service_id=service.id,
-        client_name=name,
+        client_first_name=first_name,
+        client_last_name=last_name,
+        client_name=f"{first_name} {last_name}",
         client_phone=phone,
         starts_at=starts,
         ends_at=ends,
@@ -122,16 +125,30 @@ def test_list_range_returns_booked_with_service_name(
     admin_appts: AdminAppointmentsApi,
 ) -> None:
     service = _service(admin_appts.session)
-    _book(admin_appts.session, service, hour=10, name="Dana")
+    _book(
+        admin_appts.session,
+        service,
+        hour=10,
+        first_name="Dana",
+        last_name="Cohen",
+    )
     _book(
         admin_appts.session,
         service,
         hour=14,
         status=AppointmentStatus.CANCELLED,
-        name="Cancelled",
+        first_name="Cancelled",
+        last_name="Client",
     )
     other_day = date(2026, 12, 19)
-    _book(admin_appts.session, service, hour=11, day=other_day, name="Outside")
+    _book(
+        admin_appts.session,
+        service,
+        hour=11,
+        day=other_day,
+        first_name="Outside",
+        last_name="Client",
+    )
 
     response = admin_appts.client.get(
         "/admin/appointments",
@@ -141,7 +158,9 @@ def test_list_range_returns_booked_with_service_name(
     assert response.status_code == 200
     body = response.json()
     assert len(body) == 1
-    assert body[0]["client_name"] == "Dana"
+    assert body[0]["client_first_name"] == "Dana"
+    assert body[0]["client_last_name"] == "Cohen"
+    assert body[0]["client_name"] == "Dana Cohen"
     assert body[0]["service_name"] == "CI admin cut"
     assert body[0]["status"] == "booked"
 

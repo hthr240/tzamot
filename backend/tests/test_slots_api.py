@@ -118,7 +118,9 @@ def _book(
     session.add(
         Appointment(
             service_id=service.id,
-            client_name="Test",
+            client_first_name="Test",
+            client_last_name="Client",
+            client_name="Test Client",
             client_phone="0500000000",
             starts_at=start,
             ends_at=end,

@@ -340,6 +340,20 @@
   color: var(--error);
 }
 
+.field-error {
+  margin: -0.25rem 0 0.15rem;
+  font-size: 0.9rem;
+  color: var(--error);
+}
+
+.field-error[hidden] {
+  display: none !important;
+}
+
+#booking-form input[aria-invalid="true"] {
+  border-color: var(--error);
+}
+
 .choice-list {
   display: grid;
   gap: 0.75rem;

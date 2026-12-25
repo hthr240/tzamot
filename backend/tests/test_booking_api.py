@@ -91,6 +91,23 @@ def _starts(hour: int, minute: int = 0) -> str:
     return datetime(2026, 12, 15, hour, minute, tzinfo=JERUSALEM).isoformat()
 
 
+def _booking_body(
+    service_id: int,
+    starts_at: str,
+    *,
+    first_name: str = "Dana",
+    last_name: str = "Cohen",
+    phone: str = "0501234567",
+) -> dict[str, object]:
+    return {
+        "service_id": service_id,
+        "starts_at": starts_at,
+        "client_first_name": first_name,
+        "client_last_name": last_name,
+        "client_phone": phone,
+    }
+
+
 @freeze_time("2026-12-01 08:00:00+02:00")
 def test_post_appointment_creates_booking(
     booking_api: BookingApi,
@@ -101,17 +118,19 @@ def test_post_appointment_creates_booking(
     with caplog.at_level(logging.INFO, logger="app.services.booking"):
         response = booking_api.client.post(
             "/appointments",
-            json={
-                "service_id": service.id,
-                "starts_at": _starts(11, 0),
-                "client_name": "Dana Cohen",
-                "client_phone": "0501234567",
-            },
+            json=_booking_body(
+                service.id,
+                _starts(11, 0),
+                first_name="  Dana  ",
+                last_name=" Cohen ",
+            ),
         )
 
     assert response.status_code == 201
     body = response.json()
     assert body["service_id"] == service.id
+    assert body["client_first_name"] == "Dana"
+    assert body["client_last_name"] == "Cohen"
     assert body["client_name"] == "Dana Cohen"
     assert body["client_phone"] == "0501234567"
     assert body["status"] == "booked"
@@ -135,24 +154,26 @@ def test_post_appointment_conflict_returns_409_with_code(
 
     first = booking_api.client.post(
         "/appointments",
-        json={
-            "service_id": service.id,
-            "starts_at": _starts(10, 0),
-            "client_name": "First",
-            "client_phone": "0501111111",
-        },
+        json=_booking_body(
+            service.id,
+            _starts(10, 0),
+            first_name="First",
+            last_name="Client",
+            phone="0501111111",
+        ),
     )
     assert first.status_code == 201
 
     with caplog.at_level(logging.WARNING, logger="app.services.booking"):
         conflict = booking_api.client.post(
             "/appointments",
-            json={
-                "service_id": service.id,
-                "starts_at": _starts(10, 30),
-                "client_name": "Second",
-                "client_phone": "0502222222",
-            },
+            json=_booking_body(
+                service.id,
+                _starts(10, 30),
+                first_name="Second",
+                last_name="Client",
+                phone="0502222222",
+            ),
         )
 
     assert conflict.status_code == 409
@@ -167,12 +188,7 @@ def test_post_appointment_conflict_returns_409_with_code(
 def test_post_appointment_unknown_service_404(booking_api: BookingApi) -> None:
     response = booking_api.client.post(
         "/appointments",
-        json={
-            "service_id": 999_999,
-            "starts_at": _starts(9, 0),
-            "client_name": "X",
-            "client_phone": "0501234567",
-        },
+        json=_booking_body(999_999, _starts(9, 0), first_name="X", last_name="Y"),
     )
     assert response.status_code == 404
 
@@ -182,12 +198,12 @@ def test_post_appointment_rejects_naive_starts_at(booking_api: BookingApi) -> No
     service = _setup_service_and_window(booking_api.session)
     response = booking_api.client.post(
         "/appointments",
-        json={
-            "service_id": service.id,
-            "starts_at": "2026-12-15T09:00:00",
-            "client_name": "X",
-            "client_phone": "0501234567",
-        },
+        json=_booking_body(
+            service.id,
+            "2026-12-15T09:00:00",
+            first_name="X",
+            last_name="Y",
+        ),
     )
     assert response.status_code == 422
 
@@ -211,11 +227,52 @@ def test_post_appointment_rejects_invalid_phone(
     service = _setup_service_and_window(booking_api.session)
     response = booking_api.client.post(
         "/appointments",
+        json=_booking_body(service.id, _starts(9, 0), phone=phone),
+    )
+    assert response.status_code == 422
+
+
+@freeze_time("2026-12-01 08:00:00+02:00")
+@pytest.mark.parametrize(
+    ("first_name", "last_name"),
+    [
+        ("", "Cohen"),
+        ("   ", "Cohen"),
+        ("Dana", ""),
+        ("Dana", "   "),
+        ("", ""),
+    ],
+)
+def test_post_appointment_rejects_blank_names(
+    booking_api: BookingApi,
+    first_name: str,
+    last_name: str,
+) -> None:
+    service = _setup_service_and_window(booking_api.session)
+    response = booking_api.client.post(
+        "/appointments",
+        json=_booking_body(
+            service.id,
+            _starts(9, 0),
+            first_name=first_name,
+            last_name=last_name,
+        ),
+    )
+    assert response.status_code == 422
+
+
+@freeze_time("2026-12-01 08:00:00+02:00")
+def test_post_appointment_rejects_legacy_client_name_only(
+    booking_api: BookingApi,
+) -> None:
+    service = _setup_service_and_window(booking_api.session)
+    response = booking_api.client.post(
+        "/appointments",
         json={
             "service_id": service.id,
             "starts_at": _starts(9, 0),
-            "client_name": "Dana",
-            "client_phone": phone,
+            "client_name": "Dana Cohen",
+            "client_phone": "0501234567",
         },
     )
     assert response.status_code == 422

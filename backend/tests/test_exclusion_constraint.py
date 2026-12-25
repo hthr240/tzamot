@@ -40,6 +40,31 @@ def _ensure_exclusion_constraint(engine: Engine) -> None:
                 """))
 
 
+def _appointment(
+    service_id: int,
+    *,
+    first_name: str,
+    start_hour: int,
+    start_minute: int,
+    end_hour: int,
+    end_minute: int,
+    phone: str,
+    status: AppointmentStatus = AppointmentStatus.BOOKED,
+    cancelled_at: datetime | None = None,
+) -> Appointment:
+    return Appointment(
+        service_id=service_id,
+        client_first_name=first_name,
+        client_last_name="Client",
+        client_name=f"{first_name} Client",
+        client_phone=phone,
+        starts_at=datetime(2026, 12, 20, start_hour, start_minute, tzinfo=JERUSALEM),
+        ends_at=datetime(2026, 12, 20, end_hour, end_minute, tzinfo=JERUSALEM),
+        status=status,
+        cancelled_at=cancelled_at,
+    )
+
+
 @pytest.fixture
 def exclusion_session(test_engine: Engine) -> Iterator[Session]:
     Base.metadata.create_all(
@@ -71,24 +96,26 @@ def test_overlapping_booked_insert_raises_integrity_error(
     exclusion_session.add(service)
     exclusion_session.flush()
 
-    first = Appointment(
-        service_id=service.id,
-        client_name="A",
-        client_phone="0501111111",
-        starts_at=datetime(2026, 12, 20, 10, 0, tzinfo=JERUSALEM),
-        ends_at=datetime(2026, 12, 20, 11, 0, tzinfo=JERUSALEM),
-        status=AppointmentStatus.BOOKED,
+    first = _appointment(
+        service.id,
+        first_name="A",
+        start_hour=10,
+        start_minute=0,
+        end_hour=11,
+        end_minute=0,
+        phone="0501111111",
     )
     exclusion_session.add(first)
     exclusion_session.flush()
 
-    overlap = Appointment(
-        service_id=service.id,
-        client_name="B",
-        client_phone="0502222222",
-        starts_at=datetime(2026, 12, 20, 10, 30, tzinfo=JERUSALEM),
-        ends_at=datetime(2026, 12, 20, 11, 30, tzinfo=JERUSALEM),
-        status=AppointmentStatus.BOOKED,
+    overlap = _appointment(
+        service.id,
+        first_name="B",
+        start_hour=10,
+        start_minute=30,
+        end_hour=11,
+        end_minute=30,
+        phone="0502222222",
     )
     exclusion_session.add(overlap)
     with pytest.raises(IntegrityError) as exc_info:
@@ -108,24 +135,26 @@ def test_back_to_back_booked_inserts_are_allowed(exclusion_session: Session) -> 
     exclusion_session.flush()
 
     exclusion_session.add(
-        Appointment(
-            service_id=service.id,
-            client_name="A",
-            client_phone="0501111111",
-            starts_at=datetime(2026, 12, 20, 10, 0, tzinfo=JERUSALEM),
-            ends_at=datetime(2026, 12, 20, 11, 0, tzinfo=JERUSALEM),
-            status=AppointmentStatus.BOOKED,
+        _appointment(
+            service.id,
+            first_name="A",
+            start_hour=10,
+            start_minute=0,
+            end_hour=11,
+            end_minute=0,
+            phone="0501111111",
         )
     )
     exclusion_session.flush()
     exclusion_session.add(
-        Appointment(
-            service_id=service.id,
-            client_name="B",
-            client_phone="0502222222",
-            starts_at=datetime(2026, 12, 20, 11, 0, tzinfo=JERUSALEM),
-            ends_at=datetime(2026, 12, 20, 12, 0, tzinfo=JERUSALEM),
-            status=AppointmentStatus.BOOKED,
+        _appointment(
+            service.id,
+            first_name="B",
+            start_hour=11,
+            start_minute=0,
+            end_hour=12,
+            end_minute=0,
+            phone="0502222222",
         )
     )
     exclusion_session.flush()  # half-open ranges may touch
@@ -142,25 +171,28 @@ def test_cancelled_overlap_does_not_block(exclusion_session: Session) -> None:
     exclusion_session.flush()
 
     exclusion_session.add(
-        Appointment(
-            service_id=service.id,
-            client_name="A",
-            client_phone="0501111111",
-            starts_at=datetime(2026, 12, 20, 10, 0, tzinfo=JERUSALEM),
-            ends_at=datetime(2026, 12, 20, 11, 0, tzinfo=JERUSALEM),
+        _appointment(
+            service.id,
+            first_name="A",
+            start_hour=10,
+            start_minute=0,
+            end_hour=11,
+            end_minute=0,
+            phone="0501111111",
             status=AppointmentStatus.CANCELLED,
             cancelled_at=datetime(2026, 12, 19, 9, 0, tzinfo=JERUSALEM),
         )
     )
     exclusion_session.flush()
     exclusion_session.add(
-        Appointment(
-            service_id=service.id,
-            client_name="B",
-            client_phone="0502222222",
-            starts_at=datetime(2026, 12, 20, 10, 0, tzinfo=JERUSALEM),
-            ends_at=datetime(2026, 12, 20, 11, 0, tzinfo=JERUSALEM),
-            status=AppointmentStatus.BOOKED,
+        _appointment(
+            service.id,
+            first_name="B",
+            start_hour=10,
+            start_minute=0,
+            end_hour=11,
+            end_minute=0,
+            phone="0502222222",
         )
     )
     exclusion_session.flush()

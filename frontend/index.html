@@ -129,16 +129,29 @@
         >
           <h2 id="details-title">פרטים לאישור</h2>
           <p id="details-summary" class="meta summary-line"></p>
-          <form id="booking-form" class="stack" autocomplete="on">
-            <label for="client-name">שם מלא</label>
+          <form id="booking-form" class="stack" autocomplete="on" novalidate>
+            <label for="client-first-name">שם פרטי</label>
             <input
-              id="client-name"
-              name="client_name"
+              id="client-first-name"
+              name="client_first_name"
               type="text"
-              maxlength="255"
+              maxlength="100"
               required
-              autocomplete="name"
+              autocomplete="given-name"
+              aria-describedby="client-first-name-error"
             />
+            <p id="client-first-name-error" class="field-error" hidden></p>
+            <label for="client-last-name">שם משפחה</label>
+            <input
+              id="client-last-name"
+              name="client_last_name"
+              type="text"
+              maxlength="100"
+              required
+              autocomplete="family-name"
+              aria-describedby="client-last-name-error"
+            />
+            <p id="client-last-name-error" class="field-error" hidden></p>
             <label for="client-phone">טלפון נייד</label>
             <input
               id="client-phone"

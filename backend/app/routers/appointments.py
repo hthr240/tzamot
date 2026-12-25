@@ -30,7 +30,8 @@ def post_appointment(
             db,
             service_id=body.service_id,
             starts_at=body.starts_at,
-            client_name=body.client_name,
+            client_first_name=body.client_first_name,
+            client_last_name=body.client_last_name,
             client_phone=body.client_phone,
             step_minutes=settings.slot_step_minutes,
         )

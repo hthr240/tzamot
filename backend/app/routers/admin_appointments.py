@@ -60,6 +60,8 @@ def list_appointments(
             id=row.id,
             service_id=row.service_id,
             service_name=row.service.name,
+            client_first_name=row.client_first_name,
+            client_last_name=row.client_last_name,
             client_name=row.client_name,
             client_phone=row.client_phone,
             starts_at=row.starts_at,
