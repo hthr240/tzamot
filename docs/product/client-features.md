@@ -72,7 +72,12 @@ Clients can cancel their own appointments **independently**, without contacting 
 - **Allowed:** cancellation **at least 24 hours (1 day)** before the scheduled start time.
 - **Blocked:** anything later. The UI shows a clear message and the client must contact the owner directly.
 
-The lookup mechanism (a link in the confirmation vs. a "find my appointment" form by phone) is decided in [Sprint 4](../roadmap/sprint-4.md). Full rule details in [Business rules](business-rules.md#24-hour-cancellation-rule).
+Lookup is **hybrid** ([ADR-014](../decisions.md#adr-014-hybrid-client-cancellation-lookup), `#135`):
+
+1. **Primary — token link.** After booking, the confirmation screen shows a copyable cancel URL (`cancel.html?token=…`). Opening that link loads the appointment and offers cancel when the 24-hour rule allows.
+2. **Fallback — phone + last name.** A client who lost the link opens **ביטול תור** and submits the mobile number and last name used at booking. The MVP has no SMS/email, so this path is how a lost link is recovered. OTP / WhatsApp verification is a later hardening option.
+
+`#136` implements the lookup + `DELETE /appointments/{id}` contract; `#137` builds `cancel.html`. Full 24-hour rule details in [Business rules](business-rules.md#24-hour-cancellation-rule).
 
 ## UX requirements
 

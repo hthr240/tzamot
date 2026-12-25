@@ -55,6 +55,7 @@ erDiagram
         timestamptz starts_at
         timestamptz ends_at
         string status
+        string cancel_token_hash
         timestamptz created_at
         timestamptz cancelled_at
     }
@@ -130,6 +131,7 @@ The windows clients can book. The slot algorithm reads this table and does not c
 | `starts_at` | timestamptz | not null, indexed | |
 | `ends_at` | timestamptz | not null | `= starts_at + service.duration_minutes` at booking time |
 | `status` | enum | `booked` · `cancelled` | Soft-cancel; never delete |
+| `cancel_token_hash` | varchar(64) | unique, nullable, indexed | SHA-256 hex of the client cancel token ([ADR-014](../decisions.md#adr-014-hybrid-client-cancellation-lookup)). Added in `#136` after Alembic head `c119e5f6a7b8`. `NULL` on legacy rows; those still cancel via phone + last name. Raw token is returned only on `POST /appointments`. |
 | `created_at` | timestamptz | | |
 | `cancelled_at` | timestamptz | nullable | |
 

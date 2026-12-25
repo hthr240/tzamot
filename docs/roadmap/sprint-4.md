@@ -90,9 +90,9 @@ Parent: **#128**.
 
 Parent: **#129**. See [24-hour rule](../product/business-rules.md#24-hour-cancellation-rule).
 
-- [ ] Decide lookup: token link vs find-by-phone — #135
-- [ ] `DELETE /appointments/{id}` + logging + tests — #136
-- [ ] Client cancel UI — #137
+- [x] Decide lookup: **hybrid** token link + phone/last-name fallback — #135; [ADR-014](../decisions.md#adr-014-hybrid-client-cancellation-lookup)
+- [ ] `DELETE /appointments/{id}` + token/phone lookup + logging + tests — #136 *(unblocked by #135)*
+- [ ] Client cancel UI (`cancel.html`, confirmation link, phone fallback) — #137 *(unblocked by #135; waits on #136 API)*
 
 ### Launch UX QA {#launch-qa}
 
@@ -134,9 +134,9 @@ together.
 | 10 | #120 | #112 | Consistent Back navigation |
 | 11 | #132 | #128 | Web app manifest |
 | 12 | #133 | #128 | Service worker (shell only) |
-| 13 | #135 | #129 | Decide cancel lookup |
-| 14 | #136 | #129 | Cancel API + 24 h tests |
-| 15 | #137 | #129 | Cancel UI |
+| 13 | #135 | #129 | Decide cancel lookup — **hybrid** ([ADR-014](../decisions.md#adr-014-hybrid-client-cancellation-lookup)) |
+| 14 | #136 | #129 | Cancel API + 24 h tests (token + phone lookup) |
+| 15 | #137 | #129 | Cancel UI (`cancel.html`, link + phone fallback) |
 | 16 | #134 | #128 | PWA install device QA |
 | 17 | #138 | #130 | Loading audit |
 | 18 | #139 | #130 | Errors + empty states |

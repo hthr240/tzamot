@@ -75,9 +75,10 @@ flowchart LR
     B -- no --> D[Refuse<br/>'Please contact the salon directly']
 ```
 
-- The check is done **server-side** using the server's clock in the business's timezone (Asia/Jerusalem).
+- The check is done **server-side** using the server's clock in the business's timezone (Asia/Jerusalem). Equality at exactly 24 hours is allowed (`now <= starts_at - 24h`).
 - The **admin is exempt** — she can cancel at any time.
 - A cancelled appointment immediately frees its interval for new bookings.
+- Client lookup before cancel is hybrid (token link, or phone + last name). See [ADR-014](../decisions.md#adr-014-hybrid-client-cancellation-lookup).
 
 ## Service lifecycle
 
