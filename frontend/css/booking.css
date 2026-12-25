@@ -168,6 +168,146 @@
   margin-bottom: 1rem;
 }
 
+.week-toolbar {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.45rem;
+  align-items: center;
+  margin-bottom: 0.85rem;
+}
+
+.week-toolbar button {
+  min-height: 2.75rem;
+  min-width: 2.75rem;
+  padding: 0.45rem 0.65rem;
+  border: 1px solid color-mix(in srgb, var(--accent) 40%, var(--border));
+  border-radius: 0.55rem;
+  font: inherit;
+  font-size: 0.88rem;
+  font-weight: 600;
+  background: var(--surface);
+  color: var(--brand);
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.week-toolbar button:hover,
+.week-toolbar button:focus-visible {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  outline: none;
+}
+
+.week-toolbar button:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.week-label {
+  grid-column: 1 / -1;
+  margin: 0 0 0.15rem;
+  text-align: center;
+  font-weight: 600;
+  color: var(--text);
+  overflow-wrap: anywhere;
+}
+
+.week-range,
+.slot-btn,
+.ltr-isolate {
+  unicode-bidi: isolate;
+  font-variant-numeric: tabular-nums;
+}
+
+.date-day-list {
+  display: grid;
+  gap: 0.65rem;
+  margin-bottom: 1.15rem;
+  overflow-x: hidden;
+}
+
+.date-day-btn {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 0.65rem;
+  align-items: center;
+  width: 100%;
+  min-height: 3.25rem;
+  padding: 0.8rem 1rem;
+  border: 1px solid color-mix(in srgb, var(--accent) 18%, var(--border));
+  border-radius: 0.85rem;
+  background: color-mix(in srgb, var(--surface) 92%, var(--accent-soft));
+  text-align: start;
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+}
+
+.date-day-btn:hover,
+.date-day-btn:focus-visible,
+.date-day-btn[aria-selected="true"] {
+  border-color: var(--accent);
+  background: var(--surface);
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--accent) 40%, transparent);
+  outline: none;
+}
+
+.date-day-btn[aria-selected="true"] {
+  background: color-mix(in srgb, var(--accent-soft) 70%, var(--surface));
+}
+
+.date-day-btn.is-today:not(:disabled) {
+  border-color: color-mix(in srgb, var(--accent) 45%, var(--border));
+}
+
+.date-day-btn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+  background: color-mix(in srgb, var(--surface) 88%, var(--bg));
+  box-shadow: none;
+}
+
+.date-day-copy {
+  display: grid;
+  gap: 0.1rem;
+  min-width: 0;
+}
+
+.date-day-copy strong {
+  font-size: 1.05rem;
+  color: var(--brand);
+}
+
+.date-day-copy span {
+  color: var(--muted);
+  font-size: 0.92rem;
+}
+
+.date-day-badge {
+  flex-shrink: 0;
+  padding: 0.28rem 0.6rem;
+  border-radius: 999px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  white-space: nowrap;
+  background: var(--accent-soft);
+  color: var(--brand);
+}
+
+.date-day-btn:disabled .date-day-badge {
+  background: color-mix(in srgb, var(--muted) 12%, var(--surface));
+  color: var(--muted);
+}
+
+.other-date {
+  margin-top: 0.25rem;
+}
+
+.other-date input[type="date"] {
+  direction: ltr;
+  text-align: start;
+}
+
 .text-back {
   display: inline-flex;
   align-items: center;
@@ -247,6 +387,7 @@
   font: inherit;
   font-weight: 600;
   cursor: pointer;
+  direction: ltr;
 }
 
 .slot-btn:hover,
@@ -320,18 +461,16 @@ button.secondary:focus-visible {
   outline: none;
 }
 
-#booking-form button[type="submit"],
-#load-slots {
+#booking-form button[type="submit"] {
   width: 100%;
-}
-
-#load-slots:disabled {
-  opacity: 0.5;
-  cursor: not-allowed;
 }
 
 @media (max-width: 360px) {
   .slot-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .week-toolbar button {
+    font-size: 0.85rem;
   }
 }
