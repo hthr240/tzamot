@@ -8,6 +8,11 @@
   const rangeLabelEl = document.getElementById("schedule-range-label");
   const listEl = document.getElementById("schedule-list");
   const emptyEl = document.getElementById("schedule-empty");
+  const emptyTitleEl = document.getElementById("schedule-empty-title");
+  const emptyHintEl = document.getElementById("schedule-empty-hint");
+  const openAvailabilityBtn = document.getElementById(
+    "schedule-open-availability",
+  );
   const errorEl = document.getElementById("schedule-error");
   const legendEl = document.getElementById("schedule-legend");
   const prevBtn = document.getElementById("schedule-prev");
@@ -267,7 +272,15 @@
     setLegendVisible(false);
     if (emptyEl) {
       emptyEl.hidden = !message;
-      emptyEl.textContent = message || "";
+    }
+    if (emptyTitleEl) {
+      emptyTitleEl.textContent = message || "";
+    }
+    if (emptyHintEl) {
+      emptyHintEl.hidden = !message;
+    }
+    if (openAvailabilityBtn) {
+      openAvailabilityBtn.hidden = !message;
     }
   }
 
@@ -642,6 +655,10 @@
     if ((location.hash || "").slice(1) === "schedule") {
       loadSchedule();
     }
+  });
+
+  openAvailabilityBtn?.addEventListener("click", () => {
+    location.hash = "#availability";
   });
 
   setMode("day", { reload: false });

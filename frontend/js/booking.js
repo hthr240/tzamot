@@ -23,14 +23,18 @@
   );
   const servicesList = document.getElementById("services-list");
   const servicesEmpty = document.getElementById("services-empty");
+  const servicesRetry = document.getElementById("services-retry");
   const serviceSummary = document.getElementById("selected-service-summary");
   const dateInput = document.getElementById("booking-date");
   const weekPrevBtn = document.getElementById("date-week-prev");
   const weekNextBtn = document.getElementById("date-week-next");
   const weekLabelEl = document.getElementById("date-week-label");
   const weekDaysEl = document.getElementById("date-week-days");
+  const dateWeekEmpty = document.getElementById("date-week-empty");
+  const dateWeekEmptyNext = document.getElementById("date-week-empty-next");
   const slotsList = document.getElementById("slots-list");
   const slotsEmpty = document.getElementById("slots-empty");
+  const slotsEmptyOtherDay = document.getElementById("slots-empty-other-day");
   const slotsSummary = document.getElementById("slots-summary");
   const detailsSummary = document.getElementById("details-summary");
   const bookingForm = document.getElementById("booking-form");
@@ -516,9 +520,13 @@
     }
 
     weekDaysEl.replaceChildren();
+    let selectableDays = 0;
     for (let i = 0; i < 7; i += 1) {
       const iso = addDaysIso(visibleWeekStart, i);
       const isPast = iso < today;
+      if (!isPast) {
+        selectableDays += 1;
+      }
       const isToday = iso === today;
       const isSelected = selectedDate === iso;
       const button = document.createElement("button");
@@ -549,6 +557,9 @@
         });
       }
       weekDaysEl.appendChild(button);
+    }
+    if (dateWeekEmpty) {
+      dateWeekEmpty.hidden = selectableDays > 0;
     }
     syncOtherDateInput();
   }
@@ -797,10 +808,17 @@
     if (previous < currentWeekStart) {
       return;
     }
+    showError("");
     visibleWeekStart = previous;
     renderDateWeek();
   });
   weekNextBtn?.addEventListener("click", () => {
+    showError("");
+    visibleWeekStart = addDaysIso(visibleWeekStart, 7);
+    renderDateWeek();
+  });
+  dateWeekEmptyNext?.addEventListener("click", () => {
+    showError("");
     visibleWeekStart = addDaysIso(visibleWeekStart, 7);
     renderDateWeek();
   });
@@ -823,6 +841,12 @@
   });
   startBtn?.addEventListener("click", () => {
     loadServices();
+  });
+  servicesRetry?.addEventListener("click", () => {
+    loadServices();
+  });
+  slotsEmptyOtherDay?.addEventListener("click", () => {
+    goBack("date");
   });
 
   for (const button of document.querySelectorAll("[data-back]")) {

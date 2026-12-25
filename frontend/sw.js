@@ -8,7 +8,7 @@
  * file is added. See docs/architecture/frontend.md.
  */
 
-const CACHE_VERSION = "tzamot-shell-v3";
+const CACHE_VERSION = "tzamot-shell-v4";
 
 /** Same-origin app-shell files, relative to this worker's scope (`./`). */
 const SHELL_FILES = [

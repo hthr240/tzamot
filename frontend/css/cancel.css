@@ -29,6 +29,10 @@
   margin-bottom: 1rem;
 }
 
+.cancel-empty-next {
+  margin: -0.35rem 0 1rem;
+}
+
 .cancel-step[hidden] {
   display: none !important;
 }

@@ -544,7 +544,7 @@ body.admin-locked .admin-nav {
   padding: 0.7rem 0.8rem;
   border-radius: 0.6rem;
   background: color-mix(in srgb, var(--muted) 8%, var(--surface));
-  color: var(--muted);
+  color: var(--text);
 }
 
 .editor-hint {
@@ -825,10 +825,6 @@ body.admin-locked .admin-nav {
 
 .schedule-empty {
   margin-bottom: 0.75rem;
-  padding: 0.9rem 1rem;
-  border: 1px dashed var(--border);
-  border-radius: 0.75rem;
-  background: var(--surface);
 }
 
 @media (min-width: 480px) {

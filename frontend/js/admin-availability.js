@@ -7,6 +7,7 @@
 (function initAdminAvailability() {
   const weekLabelEl = document.getElementById("availability-week-label");
   const daysEl = document.getElementById("availability-days");
+  const weekEmptyEl = document.getElementById("availability-week-empty");
   const errorEl = document.getElementById("availability-error");
   const prevBtn = document.getElementById("availability-prev");
   const nextBtn = document.getElementById("availability-next");
@@ -103,6 +104,12 @@
     }
     errorEl.hidden = !message;
     errorEl.textContent = message || "";
+  }
+
+  function setWeekEmptyVisible(visible) {
+    if (weekEmptyEl) {
+      weekEmptyEl.hidden = !visible;
+    }
   }
 
   function formatDayName(d) {
@@ -241,7 +248,11 @@
               </li>`;
           })
           .join("")}</ul>`
-      : `<p class="day-off-banner">יום חופש — אין משמרות ביום זה.</p>`;
+      : `<p class="day-off-banner">${
+          weekWindows.length
+            ? "יום חופש — אין משמרות ביום זה."
+            : "עדיין לא הוגדרו משמרות ליום זה. בחרי שעת התחלה ואז שעת סיום."
+        }</p>`;
 
     return `
       <div class="day-editor" data-date="${iso}">
@@ -322,6 +333,7 @@
 
     if (!getAdminToken()) {
       weekWindows = [];
+      setWeekEmptyVisible(false);
       renderDays();
       showError("לחצי על קוד ניהול בראש המסך כדי להתחבר.");
       return;
@@ -348,9 +360,11 @@
         expandedDate = null;
         resetPicker();
       }
+      setWeekEmptyVisible(weekWindows.length === 0);
       renderDays();
     } catch (error) {
       weekWindows = [];
+      setWeekEmptyVisible(false);
       renderDays();
       showError((error && error.userMessage) || "טעינת הזמינות נכשלה.");
     }
