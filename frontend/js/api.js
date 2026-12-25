@@ -12,8 +12,21 @@ const HEBREW_HTTP_ERRORS = {
   404: "הפריט לא נמצא.",
   409: "השעה הזו נתפסה הרגע, אנא בחרי שעה אחרת.",
   422: "הנתונים שהוזנו לא תקינים. בדקי וניסי שוב.",
+  429: "יותר מדי ניסיונות. נסי שוב בעוד כמה דקות.",
   500: "אירעה שגיאה בשרת. נסי שוב בעוד רגע.",
 };
+
+/**
+ * Read a stable API ``code`` from a JSON error payload when present.
+ * @param {unknown} data
+ * @returns {string}
+ */
+function apiErrorCode(data) {
+  if (typeof data === "object" && data && typeof data.code === "string") {
+    return data.code;
+  }
+  return "";
+}
 
 /**
  * @returns {string}
@@ -86,7 +99,9 @@ function isAdminPath(path) {
  * Call the API and parse JSON.
  *
  * @param {string} path Absolute API path, for example "/health".
- * @param {RequestInit} [options] Standard fetch options.
+ * @param {RequestInit} [options] Standard fetch options. Custom headers
+ *   (for example ``X-Cancel-Token``) and a JSON ``body`` on ``DELETE`` are
+ *   forwarded as-is so cancel callers can send either proof.
  * @param {{
  *   onLoading?: (loading: boolean) => void,
  *   admin?: boolean,
@@ -137,6 +152,7 @@ async function apiRequest(path, options = {}, hooks = {}) {
       const error = new Error("Network error");
       error.status = 0;
       error.data = null;
+      error.code = "";
       error.userMessage = hebrewErrorMessage(0, null);
       error.cause = networkError;
       throw error;
@@ -159,6 +175,7 @@ async function apiRequest(path, options = {}, hooks = {}) {
       const error = new Error(`API ${response.status} for ${path}`);
       error.status = response.status;
       error.data = data;
+      error.code = apiErrorCode(data);
       error.userMessage = hebrewErrorMessage(response.status, data);
       throw error;
     }

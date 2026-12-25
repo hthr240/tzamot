@@ -35,6 +35,10 @@
   const detailsSummary = document.getElementById("details-summary");
   const bookingForm = document.getElementById("booking-form");
   const confirmBody = document.getElementById("confirm-body");
+  const confirmCancel = document.getElementById("confirm-cancel");
+  const cancelLinkInput = document.getElementById("cancel-link");
+  const copyCancelBtn = document.getElementById("copy-cancel-link");
+  const copyCancelFeedback = document.getElementById("copy-cancel-feedback");
   const bookAnotherBtn = document.getElementById("book-another");
   const confirmHomeBtn = document.getElementById("confirm-home");
 
@@ -181,6 +185,83 @@
         el.hidden = true;
       }
     }
+    resetCancelLink();
+  }
+
+  function resetCancelLink() {
+    if (confirmCancel) {
+      confirmCancel.hidden = true;
+    }
+    if (cancelLinkInput) {
+      cancelLinkInput.value = "";
+    }
+    if (copyCancelFeedback) {
+      copyCancelFeedback.hidden = true;
+      copyCancelFeedback.textContent = "";
+    }
+  }
+
+  /**
+   * Bookmarkable cancel URL relative to the current page so it works at
+   * ``/`` and under ``/frontend/``.
+   * @param {string} cancelToken
+   * @returns {string}
+   */
+  function buildCancelUrl(cancelToken) {
+    const url = new URL("cancel.html", window.location.href);
+    url.searchParams.set("token", cancelToken);
+    return url.href;
+  }
+
+  function showCancelLink(cancelToken) {
+    if (!confirmCancel || !cancelLinkInput || !cancelToken) {
+      resetCancelLink();
+      return;
+    }
+    cancelLinkInput.value = buildCancelUrl(cancelToken);
+    confirmCancel.hidden = false;
+    if (copyCancelFeedback) {
+      copyCancelFeedback.hidden = true;
+      copyCancelFeedback.textContent = "";
+    }
+  }
+
+  function showCopyFeedback(message) {
+    if (!copyCancelFeedback) {
+      return;
+    }
+    copyCancelFeedback.hidden = !message;
+    copyCancelFeedback.textContent = message || "";
+  }
+
+  async function copyCancelLink() {
+    const value = cancelLinkInput ? cancelLinkInput.value : "";
+    if (!value) {
+      return;
+    }
+    try {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        await navigator.clipboard.writeText(value);
+        showCopyFeedback("הקישור הועתק");
+        return;
+      }
+    } catch {
+      // Permission denied or insecure context — fall through to manual copy.
+    }
+    if (cancelLinkInput) {
+      cancelLinkInput.focus();
+      cancelLinkInput.select();
+      cancelLinkInput.setSelectionRange(0, value.length);
+    }
+    let copied = false;
+    try {
+      copied = document.execCommand("copy");
+    } catch {
+      copied = false;
+    }
+    showCopyFeedback(
+      copied ? "הקישור הועתק" : "העתיקי את הקישור ידנית מהשדה למעלה.",
+    );
   }
 
   /** Enter the selection pipeline (services → … → confirm). */
@@ -683,6 +764,7 @@
         .join("\n");
       bookingForm.reset();
       clearNameErrors();
+      showCancelLink(data && data.cancel_token ? String(data.cancel_token) : "");
       showPipelineStep("confirm");
     } catch (error) {
       const message =
@@ -722,6 +804,9 @@
   });
   confirmHomeBtn?.addEventListener("click", () => {
     showHome();
+  });
+  copyCancelBtn?.addEventListener("click", () => {
+    copyCancelLink();
   });
   startBtn?.addEventListener("click", () => {
     loadServices();

@@ -1,0 +1,145 @@
+/* Client cancel flow — mobile-first RTL, same brand tokens as booking. */
+
+.cancel-app {
+  overflow-x: hidden;
+}
+
+.cancel-main {
+  width: min(100% - 2rem, 36rem);
+  margin-inline: auto;
+  padding-block: 1.15rem 2.75rem;
+}
+
+.cancel-brand {
+  margin: 0 0 0.35rem;
+  font-size: 1.35rem;
+  font-weight: 700;
+  color: var(--brand);
+}
+
+.cancel-main h2,
+.cancel-main h3 {
+  margin: 0 0 0.85rem;
+  font-size: 1.45rem;
+  font-weight: 700;
+  color: var(--brand);
+}
+
+.cancel-lede {
+  margin-bottom: 1rem;
+}
+
+.cancel-step[hidden] {
+  display: none !important;
+}
+
+.cancel-summary-card {
+  border-color: color-mix(in srgb, var(--accent) 28%, var(--border));
+  background: color-mix(in srgb, var(--accent-soft) 55%, var(--surface));
+}
+
+.cancel-status-message {
+  margin: 0 0 1rem;
+  padding: 0.85rem 0.95rem;
+  border: 1px solid color-mix(in srgb, var(--error) 35%, var(--border));
+  border-radius: 0.7rem;
+  background: color-mix(in srgb, var(--error) 8%, var(--surface));
+  color: var(--error);
+  font-weight: 600;
+}
+
+.cancel-status-message[hidden] {
+  display: none !important;
+}
+
+.cancel-status-message[data-kind="cancelled"] {
+  border-color: color-mix(in srgb, var(--muted) 35%, var(--border));
+  background: color-mix(in srgb, var(--muted) 8%, var(--surface));
+  color: var(--text);
+}
+
+.cancel-ask {
+  display: grid;
+  gap: 0.65rem;
+}
+
+.cancel-ask[hidden] {
+  display: none !important;
+}
+
+.cancel-ask-copy {
+  margin: 0;
+  font-weight: 600;
+  color: var(--text);
+}
+
+.cancel-choice-meta {
+  display: block;
+  color: var(--muted);
+  font-size: 0.92rem;
+}
+
+.cancel-choice-state {
+  display: inline-flex;
+  margin-top: 0.25rem;
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: var(--brand);
+}
+
+.cancel-choice-state[data-cancellable="false"] {
+  color: var(--error);
+}
+
+.cancel-home-cta,
+.cancel-home-secondary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-height: 2.85rem;
+  padding: 0.7rem 1rem;
+  border-radius: 0.65rem;
+  font: inherit;
+  font-weight: 600;
+  text-decoration: none;
+  text-align: center;
+}
+
+.cancel-home-cta {
+  border: 1px solid var(--accent);
+  background: var(--accent);
+  color: var(--on-accent);
+}
+
+.cancel-home-cta:hover,
+.cancel-home-cta:focus-visible {
+  background: var(--brand);
+  border-color: var(--brand);
+  outline: none;
+}
+
+.cancel-home-secondary {
+  min-height: 2.75rem;
+  border: 1px solid color-mix(in srgb, var(--accent) 40%, var(--border));
+  background: var(--surface);
+  color: var(--brand);
+}
+
+.cancel-home-secondary:hover,
+.cancel-home-secondary:focus-visible {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  outline: none;
+}
+
+#cancel-lookup-form button[type="submit"],
+#cancel-use-phone,
+#cancel-actions button {
+  width: 100%;
+  min-height: 2.75rem;
+}
+
+#cancel-lookup-form input[aria-invalid="true"] {
+  border-color: var(--error);
+}

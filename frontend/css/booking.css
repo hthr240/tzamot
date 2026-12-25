@@ -56,6 +56,26 @@
   outline: none;
 }
 
+.home-cancel-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 2.75rem;
+  margin-top: 0.35rem;
+  padding: 0.4rem 0.75rem;
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: var(--muted);
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+.home-cancel-link:hover,
+.home-cancel-link:focus-visible {
+  color: var(--brand);
+  outline: none;
+}
+
 /* Selection pipeline — only after התחלה. */
 .booking-flow[hidden] {
   display: none !important;
@@ -426,6 +446,66 @@
   margin: 0;
   color: var(--text);
   white-space: pre-line;
+}
+
+.confirm-cancel {
+  display: grid;
+  gap: 0.55rem;
+  margin: 0 0 1.15rem;
+  padding: 1rem 1.05rem;
+  border: 1px solid color-mix(in srgb, var(--accent) 22%, var(--border));
+  border-radius: 0.85rem;
+  background: color-mix(in srgb, var(--surface) 92%, var(--accent-soft));
+}
+
+.confirm-cancel[hidden] {
+  display: none !important;
+}
+
+.confirm-cancel-hint {
+  margin: 0;
+  color: var(--text);
+  font-size: 0.95rem;
+}
+
+.confirm-cancel label {
+  font-weight: 600;
+  color: var(--brand);
+}
+
+.cancel-link-input {
+  width: 100%;
+  min-height: 2.75rem;
+  padding: 0.65rem 0.75rem;
+  border: 1px solid var(--border);
+  border-radius: 0.6rem;
+  font: inherit;
+  font-size: 0.82rem;
+  background: var(--surface);
+  color: var(--text);
+  overflow-x: auto;
+}
+
+.cancel-link-input:focus-visible {
+  outline: 2px solid color-mix(in srgb, var(--accent) 55%, var(--border));
+  outline-offset: 1px;
+  border-color: var(--accent);
+}
+
+.confirm-cancel button {
+  width: 100%;
+  min-height: 2.75rem;
+}
+
+.copy-cancel-feedback {
+  margin: 0;
+  font-size: 0.92rem;
+  font-weight: 600;
+  color: var(--ok);
+}
+
+.copy-cancel-feedback[hidden] {
+  display: none !important;
 }
 
 .confirm-actions {

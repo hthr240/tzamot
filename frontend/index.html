@@ -39,6 +39,7 @@
       <button type="button" id="booking-start" class="home-start">
         התחלה
       </button>
+      <a class="home-cancel-link" href="./cancel.html">ביטול תור</a>
     </section>
 
     <div id="booking-flow" class="booking-flow" hidden>
@@ -200,6 +201,29 @@
           <h2 id="confirm-title">התור נקבע</h2>
           <div class="confirm-card" aria-live="polite">
             <p id="confirm-body" class="confirm-body"></p>
+          </div>
+          <div id="confirm-cancel" class="confirm-cancel" hidden>
+            <p class="confirm-cancel-hint">
+              שמרי את הקישור לביטול התור. אם הקישור אבד, אפשר לבטל עם טלפון ושם משפחה.
+            </p>
+            <label for="cancel-link">קישור לביטול</label>
+            <input
+              id="cancel-link"
+              class="cancel-link-input"
+              type="text"
+              readonly
+              dir="ltr"
+              autocomplete="off"
+            />
+            <button type="button" id="copy-cancel-link" class="secondary">
+              העתקת הקישור
+            </button>
+            <p
+              id="copy-cancel-feedback"
+              class="copy-cancel-feedback"
+              hidden
+              aria-live="polite"
+            ></p>
           </div>
           <div class="confirm-actions">
             <button type="button" id="book-another">

@@ -14,7 +14,7 @@ The frontend is a **static, mobile-first Progressive Web App** written in plain 
 | Page | Audience | Purpose |
 |---|---|---|
 | `index.html` | Client | Booking flow: **home + התחלה** (#150) → services → date → slots → first name / last name / phone → confirmation (`js/booking.js`). Each pipeline step has **חזרה** to the previous step (#120 / Sprint 3 #109). Sticky **progress bar** (#151): step labels jump to reached steps; locked (not clickable) after confirmation. |
-| `cancel.html` | Client | `#137`: look up and cancel (24 h rule enforced by the API). Token from `?token=` on load; otherwise phone + last name fallback. Confirmation on `index.html` shows the copyable cancel link ([ADR-014](../decisions.md#adr-014-hybrid-client-cancellation-lookup)). |
+| `cancel.html` | Client | Look up and cancel (`js/cancel.js`, `#137`). Token from `?token=` on load; otherwise phone + last name fallback. Confirmation on `index.html` shows the copyable cancel link. Home has a quiet **ביטול תור** link ([ADR-014](../decisions.md#adr-014-hybrid-client-cancellation-lookup)). |
 | `admin.html` | Admin | **Hidden / unlisted** (`noindex`, no link from `index.html`). Mobile shell with services / availability / **יומן**. Auth is via the header **קוד ניהול** chip (#149): until a valid token pings `/admin/ping`, main + nav stay blurred. Default hash is `#services`; `#settings` opens the token popover. Nested editors close with **ביטול** / **סגירה** / **חזרה לשבוע**, and the token popover has **סגירה** plus Escape (#120). |
 
 ```mermaid
@@ -43,7 +43,7 @@ stateDiagram-v2
 
 ### Web app manifest (#132)
 
-The installable client app is described by `frontend/manifest.json`. Both `index.html` and the unlisted `admin.html` link that same file, plus favicon and iOS home-screen tags. Admin stays `noindex`; installing from either page opens the client start URL.
+The installable client app is described by `frontend/manifest.json`. `index.html`, `cancel.html`, and the unlisted `admin.html` link that same file, plus favicon and iOS home-screen tags. Admin stays `noindex`; installing from any of these pages opens the client start URL.
 
 Relative `start_url`, `scope`, and icon paths keep the manifest valid when Cloudflare Pages serves `frontend/` at the site root (`https://tzamot.co.il/`) and when a local static server hosts the same files at `/` (`http://127.0.0.1:5500/`) or under a subpath.
 
@@ -57,7 +57,7 @@ Relative `start_url`, `scope`, and icon paths keep the manifest valid when Cloud
 | `theme_color` | `#a24b8a` — CSS `--accent` |
 | `background_color` | `#fbf5f8` — CSS `--bg` |
 
-`<meta name="theme-color">` on both HTML pages uses the same `#a24b8a` token. iOS tags: `apple-touch-icon` (`icons/apple-touch-icon.png`, 180×180), `apple-mobile-web-app-capable`, `apple-mobile-web-app-title` (`צמות`), and `apple-mobile-web-app-status-bar-style` (`default`, matching the light splash background).
+`<meta name="theme-color">` on the client and admin HTML pages uses the same `#a24b8a` token. iOS tags: `apple-touch-icon` (`icons/apple-touch-icon.png`, 180×180), `apple-mobile-web-app-capable`, `apple-mobile-web-app-title` (`צמות`), and `apple-mobile-web-app-status-bar-style` (`default`, matching the light splash background).
 
 Icons in `frontend/icons/` are **clean branded placeholders** (purple/pink wash + Hebrew `צ`) ready to swap for final business artwork:
 
@@ -73,15 +73,15 @@ To replace placeholders: overwrite those files at the same paths and pixel sizes
 
 ### Service worker (#133)
 
-`frontend/sw.js` is the app-shell worker. Both `index.html` and `admin.html` load `js/sw-register.js` (`defer`), which calls `navigator.serviceWorker.register("./sw.js")` after `window` `load` when `"serviceWorker" in navigator`. Registration is skipped with a quiet `.catch()` on unsupported contexts (`file://`, blocked workers). Relative `./sw.js` keeps the worker valid at the Cloudflare Pages root (`https://tzamot.co.il/`), at a local static server root (`http://127.0.0.1:5500/` or `http://localhost:5500/` — localhost is a secure context), and under a `/frontend/` subpath.
+`frontend/sw.js` is the app-shell worker. `index.html`, `cancel.html`, and `admin.html` load `js/sw-register.js` (`defer`), which calls `navigator.serviceWorker.register("./sw.js")` after `window` `load` when `"serviceWorker" in navigator`. Registration is skipped with a quiet `.catch()` on unsupported contexts (`file://`, blocked workers). Relative `./sw.js` keeps the worker valid at the Cloudflare Pages root (`https://tzamot.co.il/`), at a local static server root (`http://127.0.0.1:5500/` or `http://localhost:5500/` — localhost is a secure context), and under a `/frontend/` subpath.
 
 The cache name lives in one constant at the top of `sw.js`:
 
 ```js
-const CACHE_VERSION = "tzamot-shell-v1";
+const CACHE_VERSION = "tzamot-shell-v2";
 ```
 
-**Precache (install).** The worker opens `CACHE_VERSION` and `cache.addAll`s every current same-origin shell file: `index.html`, `admin.html`, `manifest.json`, `favicon.ico`, the three CSS files, every `js/*.js` file including `sw-register.js`, and every icon. `addAll` is atomic — a missing path fails install. `sw.js` itself is not precached; the browser updates the worker script on its own. After a successful precache the worker calls `self.skipWaiting()`.
+**Precache (install).** The worker opens `CACHE_VERSION` and `cache.addAll`s every current same-origin shell file: `index.html`, `admin.html`, `cancel.html`, `manifest.json`, `favicon.ico`, the CSS files (`base.css`, `booking.css`, `cancel.css`, `admin.css`), every `js/*.js` file including `cancel.js` and `sw-register.js`, and every icon. `addAll` is atomic — a missing path fails install. `sw.js` itself is not precached; the browser updates the worker script on its own. After a successful precache the worker calls `self.skipWaiting()`.
 
 **Activate.** Any CacheStorage key that is not the current `CACHE_VERSION` is deleted, then `self.clients.claim()` so open pages are controlled without a second reload.
 
@@ -93,6 +93,7 @@ const CACHE_VERSION = "tzamot-shell-v1";
 | Different origin (`https://api.tzamot.co.il`, `http://localhost:8000`, `http://127.0.0.1:8000`, CDNs) | Pass through. Cross-origin API calls never enter CacheStorage. |
 | Request with an `Authorization` header | Pass through, even if the URL looks static. |
 | Same-origin path `/api` or `/api/…` | Pass through (covers a future reverse-proxy mount). |
+| Same-origin path `/appointments` or `/appointments/…` | Pass through. Lookup and client cancel stay live even if the API is ever mounted on this origin. |
 | Same-origin GET for a precached HTML file, or a navigation to `/` / scope root | **Network-first**, cache fallback. Fresh deploys show up quickly; offline still renders the last good HTML. |
 | Same-origin GET for any other allow-listed shell file (CSS, JS, manifest, favicon, icons) | **Cache-first**. On a miss, fetch the network and store only a successful `basic` response. |
 | Anything else (unknown paths, `/admin/ping` if proxied, JSON `Accept` to a non-shell URL) | Pass through. The allow-list is the shell file list, so `/admin.html` stays cached and `/admin/…` API paths are not treated as shell. |
@@ -107,18 +108,18 @@ Failed (`4xx` / `5xx`) and opaque cross-origin responses are never written to th
 
 1. Edit any shell file, or add a new HTML / CSS / JS / icon / manifest file under `frontend/`.
 2. If you added a file, append its `./…` path to `SHELL_FILES` in `frontend/sw.js`. Confirm the path exists so `cache.addAll` still succeeds.
-3. Change `CACHE_VERSION` to the next name, for example `"tzamot-shell-v1"` → `"tzamot-shell-v2"`.
-4. Deploy. On the next visit the new worker installs, precaches the new list, deletes `tzamot-shell-v1` (and any other old key), and claims clients.
+3. Change `CACHE_VERSION` to the next name, for example `"tzamot-shell-v2"` → `"tzamot-shell-v3"`.
+4. Deploy. On the next visit the new worker installs, precaches the new list, deletes `tzamot-shell-v2` (and any other old key), and claims clients.
 5. Hard-refresh once if a tab was already open during the deploy; later visits use the new cache automatically.
 
-`#137` adds `cancel.html` and `js/cancel.js`: list both in `SHELL_FILES`, add `cancel.html` to `HTML_FILES`, and bump `CACHE_VERSION`. Lookup and `DELETE` API calls stay on the network (cross-origin / non-GET bypass). See [ADR-014](../decisions.md#adr-014-hybrid-client-cancellation-lookup).
+`#137` added `cancel.html`, `js/cancel.js`, and `css/cancel.css` to `SHELL_FILES`, listed `cancel.html` in `HTML_FILES`, and bumped `CACHE_VERSION` to `tzamot-shell-v2`. Lookup and `DELETE` API calls stay on the network (cross-origin / non-GET bypass, plus an explicit same-origin `/appointments` bypass). See [ADR-014](../decisions.md#adr-014-hybrid-client-cancellation-lookup).
 
 ## Talking to the API
 
 - All data access goes through `js/api.js` (`apiRequest`), which wraps `fetch()` to the API base URL.
 - The base URL differs per environment (`http://localhost:8000` locally, `https://api.tzamot.co.il` in production). `js/config.js` picks it by hostname.
 - While a request is in flight, `apiRequest` toggles `body.api-loading` and shows `#api-loading` unless the caller passes a custom `onLoading` hook.
-- Failed responses set `error.userMessage` with a **friendly Hebrew** string — at least for 401, 409, 422, and 500 (plus a network-failure fallback). Example: `409` → "השעה הזו נתפסה הרגע, אנא בחרי שעה אחרת".
+- Failed responses set `error.userMessage` with a **friendly Hebrew** string — at least for 401, 409, 422, 429, and 500 (plus a network-failure fallback). Example: `409` → "השעה הזו נתפסה הרגע, אנא בחרי שעה אחרת". JSON error payloads also expose `error.code` (`slot_taken`, `not_found`, `cancellation_too_late`, `rate_limited`) so `cancel.js` can show the ADR-014 cancel copy. Custom headers such as `X-Cancel-Token` and a JSON body on `DELETE` pass through unchanged.
 - On booking **409**, `booking.js` keeps that message, re-fetches `GET /slots`, and returns the client to the slot grid so they can pick another time without reloading the page.
 - Admin calls under `/admin/*` automatically send `Authorization: Bearer <token>` from `sessionStorage` (`tzamot_admin_token`) via `getAdminToken` / `setAdminToken`. The token matches `ADMIN_TOKEN` in `backend/.env` locally (`dev-token` in `.env.example`) and must **never** be committed. The owner enters it on `admin.html`. See [ADR-011](../decisions.md#adr-011-static-admin_token-bearer-auth).
 

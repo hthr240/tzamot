@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#a24b8a" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-title" content="צמות" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+    <title>צמות · ביטול תור</title>
+    <link rel="manifest" href="manifest.json" />
+    <link rel="icon" href="favicon.ico" sizes="any" />
+    <link rel="icon" href="icons/favicon-32.png" type="image/png" sizes="32x32" />
+    <link rel="apple-touch-icon" href="icons/apple-touch-icon.png" />
+    <link rel="stylesheet" href="css/base.css" />
+    <link rel="stylesheet" href="css/booking.css" />
+    <link rel="stylesheet" href="css/cancel.css" />
+    <script src="js/sw-register.js" defer></script>
+  </head>
+  <body class="cancel-app">
+    <div
+      id="api-loading"
+      class="api-loading-bar"
+      hidden
+      aria-live="polite"
+      aria-busy="false"
+    >
+      טוען…
+    </div>
+
+    <main class="cancel-main">
+      <a id="cancel-home-back" class="text-back" href="./index.html">חזרה</a>
+      <h1 class="cancel-brand">צמות</h1>
+      <h2 id="cancel-title">ביטול תור</h2>
+      <p id="cancel-error" class="form-error" hidden></p>
+
+      <section
+        id="cancel-lookup"
+        class="cancel-step"
+        aria-labelledby="cancel-title"
+      >
+        <p class="meta cancel-lede">
+          אם הקישור לביטול אבד, אפשר למצוא את התור עם טלפון ושם משפחה.
+        </p>
+        <form id="cancel-lookup-form" class="stack" autocomplete="on" novalidate>
+          <label for="cancel-phone">טלפון נייד</label>
+          <input
+            id="cancel-phone"
+            name="client_phone"
+            type="tel"
+            inputmode="tel"
+            pattern="05[0-9]{8}"
+            maxlength="10"
+            minlength="10"
+            required
+            autocomplete="tel"
+            placeholder="05XXXXXXXX"
+            title="מספר נייד ישראלי: 05 ואז עוד 8 ספרות"
+            aria-describedby="cancel-phone-error"
+          />
+          <p id="cancel-phone-error" class="field-error" hidden></p>
+          <label for="cancel-last-name">שם משפחה</label>
+          <input
+            id="cancel-last-name"
+            name="client_last_name"
+            type="text"
+            maxlength="100"
+            required
+            autocomplete="family-name"
+            aria-describedby="cancel-last-name-error"
+          />
+          <p id="cancel-last-name-error" class="field-error" hidden></p>
+          <button type="submit" id="cancel-lookup-submit">חיפוש התור</button>
+        </form>
+      </section>
+
+      <section
+        id="cancel-token-miss"
+        class="cancel-step"
+        hidden
+        aria-labelledby="cancel-title"
+      >
+        <p id="cancel-token-miss-copy" class="form-error">
+          לא מצאנו תור מתאים. בדקי את הפרטים או פני לסלון.
+        </p>
+        <button type="button" id="cancel-use-phone" class="secondary">
+          חיפוש עם טלפון ושם משפחה
+        </button>
+      </section>
+
+      <section
+        id="cancel-list"
+        class="cancel-step"
+        hidden
+        aria-labelledby="cancel-list-title"
+      >
+        <button type="button" id="cancel-list-back" class="text-back">
+          חזרה
+        </button>
+        <h3 id="cancel-list-title">בחרי תור לביטול</h3>
+        <div id="cancel-appointments" class="choice-list" aria-live="polite"></div>
+      </section>
+
+      <section
+        id="cancel-confirm"
+        class="cancel-step"
+        hidden
+        aria-labelledby="cancel-confirm-title"
+      >
+        <button type="button" id="cancel-confirm-back" class="text-back">
+          חזרה
+        </button>
+        <h3 id="cancel-confirm-title">פרטי התור</h3>
+        <div class="confirm-card cancel-summary-card" aria-live="polite">
+          <p id="cancel-summary" class="confirm-body"></p>
+        </div>
+        <p id="cancel-status-message" class="cancel-status-message" hidden></p>
+        <div id="cancel-actions" class="confirm-actions">
+          <button type="button" id="cancel-start">ביטול התור</button>
+          <div id="cancel-ask" class="cancel-ask" hidden>
+            <p class="cancel-ask-copy">לבטל את התור הזה?</p>
+            <button type="button" id="cancel-confirm-yes">כן, לבטל את התור</button>
+            <button type="button" id="cancel-confirm-no" class="secondary">
+              חזרה
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <section
+        id="cancel-success"
+        class="cancel-step"
+        hidden
+        aria-labelledby="cancel-success-title"
+      >
+        <h3 id="cancel-success-title">התור בוטל</h3>
+        <p class="meta">אפשר לחזור לדף הבית או לקבוע תור חדש.</p>
+        <div class="confirm-actions">
+          <a class="cancel-home-cta" href="./index.html">הזמנת תור חדש</a>
+          <a class="cancel-home-secondary" href="./index.html">חזרה לדף הבית</a>
+        </div>
+      </section>
+    </main>
+
+    <script src="js/config.js"></script>
+    <script src="js/api.js"></script>
+    <script src="js/cancel.js"></script>
+  </body>
+</html>
