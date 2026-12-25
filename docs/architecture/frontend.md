@@ -41,6 +41,36 @@ stateDiagram-v2
 | Service worker | Minimum: register so browsers offer **"Add to Home Screen"**. Cache the app shell for instant loads. **Never cache API responses** — slots must always be live. |
 | `<meta name="viewport">` + `theme-color` | Native-feeling chrome on iOS/Android |
 
+### Web app manifest (#132)
+
+The installable client app is described by `frontend/manifest.json`. Both `index.html` and the unlisted `admin.html` link that same file, plus favicon and iOS home-screen tags. Admin stays `noindex`; installing from either page opens the client start URL.
+
+Relative `start_url`, `scope`, and icon paths keep the manifest valid when Cloudflare Pages serves `frontend/` at the site root (`https://tzamot.co.il/`) and when a local static server hosts the same files at `/` (`http://127.0.0.1:5500/`) or under a subpath.
+
+| Field | Value |
+|---|---|
+| `name` / `short_name` | `צמות` |
+| `lang` / `dir` | `he` / `rtl` |
+| `display` | `standalone` |
+| `start_url` | `./index.html` |
+| `scope` | `./` |
+| `theme_color` | `#a24b8a` — CSS `--accent` |
+| `background_color` | `#fbf5f8` — CSS `--bg` |
+
+`<meta name="theme-color">` on both HTML pages uses the same `#a24b8a` token. iOS tags: `apple-touch-icon` (`icons/apple-touch-icon.png`, 180×180), `apple-mobile-web-app-capable`, `apple-mobile-web-app-title` (`צמות`), and `apple-mobile-web-app-status-bar-style` (`default`, matching the light splash background).
+
+Icons in `frontend/icons/` are **clean branded placeholders** (purple/pink wash + Hebrew `צ`) ready to swap for final business artwork:
+
+| File | Size | Role |
+|---|---|---|
+| `icons/icon-192.png` | 192×192 | Manifest `any` |
+| `icons/icon-512.png` | 512×512 | Manifest `any` |
+| `icons/icon-512-maskable.png` | 512×512 | Manifest `maskable` (mark inside the inner 80% safe zone) |
+| `icons/apple-touch-icon.png` | 180×180 | iOS home screen |
+| `icons/favicon-32.png` and `favicon.ico` | 32×32 | Browser tab; stops `/favicon.ico` 404s |
+
+To replace placeholders: overwrite those files at the same paths and pixel sizes, keep the maskable mark inside the centre safe zone, and leave `manifest.json` unchanged unless a filename changes.
+
 ## Talking to the API
 
 - All data access goes through `js/api.js` (`apiRequest`), which wraps `fetch()` to the API base URL.
