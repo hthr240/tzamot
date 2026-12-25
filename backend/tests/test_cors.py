@@ -47,3 +47,27 @@ def test_cors_omits_header_for_unknown_origin(cors_client: TestClient) -> None:
 
     assert response.status_code in (200, 503)
     assert "access-control-allow-origin" not in response.headers
+
+
+def test_cors_preflight_allows_delete_and_cancel_token(
+    cors_client: TestClient,
+) -> None:
+    response = cors_client.options(
+        "/appointments/1",
+        headers={
+            "Origin": "http://localhost:5500",
+            "Access-Control-Request-Method": "DELETE",
+            "Access-Control-Request-Headers": "X-Cancel-Token, Content-Type",
+        },
+    )
+
+    assert response.status_code in (200, 204)
+    allow_methods = response.headers.get("access-control-allow-methods", "")
+    allow_headers = response.headers.get("access-control-allow-headers", "")
+    assert "DELETE" in allow_methods.upper() or allow_methods == "*"
+    assert (
+        "x-cancel-token" in allow_headers.lower()
+        or allow_headers == "*"
+        or "X-Cancel-Token" in allow_headers
+    )
+    assert response.headers["access-control-allow-origin"] == "http://localhost:5500"

@@ -13,7 +13,7 @@ from sqlalchemy.orm import Session, selectinload
 from app.core.db import get_db
 from app.models import Appointment, AppointmentStatus
 from app.schemas.appointment import AdminAppointmentRead
-from app.services.booking import mask_phone
+from app.services.cancellation import mask_phone
 from app.services.slots import JERUSALEM, business_now
 
 logger = logging.getLogger(__name__)

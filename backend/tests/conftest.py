@@ -21,6 +21,7 @@ from sqlalchemy.pool import NullPool
 
 from app.core.config import Settings
 from app.core.db import get_db
+from app.core.rate_limit import reset_cancel_rate_limiter
 from app.main import create_app
 
 # Prefer an explicit test URL. The default is a sibling of the local Compose DB.
@@ -82,6 +83,14 @@ def ensure_test_database_exists(database_url: str) -> None:
                 connection.execute(text(f'CREATE DATABASE "{database_name}"'))
     finally:
         admin_engine.dispose()
+
+
+@pytest.fixture(autouse=True)
+def reset_cancel_limits() -> Iterator[None]:
+    """Keep cancel/lookup rate-limit state from leaking across tests."""
+    reset_cancel_rate_limiter()
+    yield
+    reset_cancel_rate_limiter()
 
 
 @pytest.fixture(autouse=True)
