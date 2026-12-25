@@ -25,7 +25,10 @@
   const servicesEmpty = document.getElementById("services-empty");
   const serviceSummary = document.getElementById("selected-service-summary");
   const dateInput = document.getElementById("booking-date");
-  const loadSlotsBtn = document.getElementById("load-slots");
+  const weekPrevBtn = document.getElementById("date-week-prev");
+  const weekNextBtn = document.getElementById("date-week-next");
+  const weekLabelEl = document.getElementById("date-week-label");
+  const weekDaysEl = document.getElementById("date-week-days");
   const slotsList = document.getElementById("slots-list");
   const slotsEmpty = document.getElementById("slots-empty");
   const slotsSummary = document.getElementById("slots-summary");
@@ -35,12 +38,36 @@
   const bookAnotherBtn = document.getElementById("book-another");
   const confirmHomeBtn = document.getElementById("confirm-home");
 
+  const BUSINESS_TZ = "Asia/Jerusalem";
+  const dayNameFormat = new Intl.DateTimeFormat("he-IL", {
+    weekday: "long",
+    timeZone: "UTC",
+  });
+  const dayDateFormat = new Intl.DateTimeFormat("he-IL", {
+    day: "numeric",
+    month: "long",
+    timeZone: "UTC",
+  });
+  const monthYearFormat = new Intl.DateTimeFormat("he-IL", {
+    month: "long",
+    year: "numeric",
+    timeZone: "UTC",
+  });
+  const fullDateFormat = new Intl.DateTimeFormat("he-IL", {
+    day: "numeric",
+    month: "long",
+    year: "numeric",
+    timeZone: "UTC",
+  });
+
   /** @type {{ id: number, name: string, duration_minutes: number, price: string } | null} */
   let selectedService = null;
   /** @type {string} YYYY-MM-DD */
   let selectedDate = "";
   /** @type {string} HH:MM */
   let selectedSlot = "";
+  /** @type {string} Sunday of the visible week, YYYY-MM-DD in Asia/Jerusalem. */
+  let visibleWeekStart = startOfWeekSundayIso(jerusalemTodayIso());
 
   function showError(message) {
     if (!errorEl) {
@@ -110,6 +137,7 @@
     selectedService = null;
     selectedDate = "";
     selectedSlot = "";
+    visibleWeekStart = startOfWeekSundayIso(jerusalemTodayIso());
     document.body.classList.add("booking-on-home");
     document.body.classList.remove("booking-in-flow");
     if (homePage) {
@@ -154,6 +182,7 @@
       selectedService = null;
       selectedDate = "";
       selectedSlot = "";
+      visibleWeekStart = startOfWeekSundayIso(jerusalemTodayIso());
       enterFlow("services");
       return;
     }
@@ -192,9 +221,56 @@
     return String(n).padStart(2, "0");
   }
 
-  function todayIsoLocal() {
-    const now = new Date();
-    return `${now.getFullYear()}-${pad2(now.getMonth() + 1)}-${pad2(now.getDate())}`;
+  function jerusalemTodayIso() {
+    return new Intl.DateTimeFormat("en-CA", {
+      timeZone: BUSINESS_TZ,
+      year: "numeric",
+      month: "2-digit",
+      day: "2-digit",
+    }).format(new Date());
+  }
+
+  function parseIsoDate(iso) {
+    const [year, month, day] = String(iso).split("-").map(Number);
+    return new Date(Date.UTC(year, month - 1, day, 12));
+  }
+
+  function addDaysIso(iso, n) {
+    const date = parseIsoDate(iso);
+    date.setUTCDate(date.getUTCDate() + n);
+    return `${date.getUTCFullYear()}-${pad2(date.getUTCMonth() + 1)}-${pad2(date.getUTCDate())}`;
+  }
+
+  function weekdayOfIso(iso) {
+    return parseIsoDate(iso).getUTCDay();
+  }
+
+  function startOfWeekSundayIso(iso) {
+    return addDaysIso(iso, -weekdayOfIso(iso));
+  }
+
+  function formatDayName(iso) {
+    return dayNameFormat.format(parseIsoDate(iso));
+  }
+
+  function formatDayDate(iso) {
+    return dayDateFormat.format(parseIsoDate(iso));
+  }
+
+  function formatFriendlyDate(iso) {
+    return `${formatDayName(iso)} · ${formatDayDate(iso)}`;
+  }
+
+  function formatWeekLabel(fromIso, toIso) {
+    const from = parseIsoDate(fromIso);
+    const to = parseIsoDate(toIso);
+    if (
+      from.getUTCMonth() === to.getUTCMonth() &&
+      from.getUTCFullYear() === to.getUTCFullYear()
+    ) {
+      return `<span class="week-range" dir="ltr">${from.getUTCDate()}–${to.getUTCDate()}</span> ${monthYearFormat.format(from)}`;
+    }
+    return `${fullDateFormat.format(from)} – ${fullDateFormat.format(to)}`;
   }
 
   function formatPrice(price) {
@@ -238,7 +314,7 @@
   function toJerusalemIso(dateYmd, hhmm) {
     const noonUtc = new Date(`${dateYmd}T12:00:00.000Z`);
     const parts = new Intl.DateTimeFormat("en-US", {
-      timeZone: "Asia/Jerusalem",
+      timeZone: BUSINESS_TZ,
       timeZoneName: "longOffset",
     }).formatToParts(noonUtc);
     const tz =
@@ -255,11 +331,90 @@
     return `${service.name} · ${formatDuration(service.duration_minutes)} · ${formatPrice(service.price)}`;
   }
 
+  function syncOtherDateInput() {
+    if (!dateInput) {
+      return;
+    }
+    const today = jerusalemTodayIso();
+    dateInput.min = today;
+    dateInput.value = selectedDate && selectedDate >= today ? selectedDate : "";
+  }
+
+  function renderDateWeek() {
+    if (!weekDaysEl || !weekLabelEl) {
+      return;
+    }
+    const today = jerusalemTodayIso();
+    const currentWeekStart = startOfWeekSundayIso(today);
+    if (visibleWeekStart < currentWeekStart) {
+      visibleWeekStart = currentWeekStart;
+    }
+    const weekEnd = addDaysIso(visibleWeekStart, 6);
+    weekLabelEl.innerHTML = formatWeekLabel(visibleWeekStart, weekEnd);
+    if (weekPrevBtn) {
+      weekPrevBtn.disabled = visibleWeekStart <= currentWeekStart;
+    }
+    if (weekNextBtn) {
+      weekNextBtn.disabled = false;
+    }
+
+    weekDaysEl.replaceChildren();
+    for (let i = 0; i < 7; i += 1) {
+      const iso = addDaysIso(visibleWeekStart, i);
+      const isPast = iso < today;
+      const isToday = iso === today;
+      const isSelected = selectedDate === iso;
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = `date-day-btn${isToday ? " is-today" : ""}`;
+      button.dataset.date = iso;
+      button.setAttribute("role", "option");
+      button.setAttribute("aria-selected", isSelected ? "true" : "false");
+      button.disabled = isPast;
+      if (isPast) {
+        button.setAttribute("aria-disabled", "true");
+      }
+      const badge = isToday ? "היום" : isPast ? "עבר" : "";
+      button.innerHTML = `
+        <span class="date-day-copy">
+          <strong>${escapeHtml(formatDayName(iso))}</strong>
+          <span>${escapeHtml(formatDayDate(iso))}</span>
+        </span>
+        ${
+          badge
+            ? `<span class="date-day-badge">${escapeHtml(badge)}</span>`
+            : ""
+        }
+      `;
+      if (!isPast) {
+        button.addEventListener("click", () => {
+          chooseDate(iso);
+        });
+      }
+      weekDaysEl.appendChild(button);
+    }
+    syncOtherDateInput();
+  }
+
+  /**
+   * @param {string} iso YYYY-MM-DD
+   */
+  function chooseDate(iso) {
+    const today = jerusalemTodayIso();
+    if (!iso || iso < today) {
+      return;
+    }
+    selectedDate = iso;
+    visibleWeekStart = startOfWeekSundayIso(iso);
+    loadSlots();
+  }
+
   async function loadServices() {
     showError("");
     selectedService = null;
     selectedDate = "";
     selectedSlot = "";
+    visibleWeekStart = startOfWeekSundayIso(jerusalemTodayIso());
     servicesList.replaceChildren();
     servicesEmpty.hidden = true;
     enterFlow("services");
@@ -297,12 +452,17 @@
     if (!selectedService) {
       return;
     }
+    const today = jerusalemTodayIso();
     serviceSummary.textContent = serviceLabel(selectedService);
-    dateInput.min = todayIsoLocal();
-    if (!dateInput.value || dateInput.value < dateInput.min) {
-      dateInput.value = dateInput.min;
+    if (selectedDate && selectedDate < today) {
+      selectedDate = "";
     }
-    loadSlotsBtn.disabled = !dateInput.value;
+    if (selectedDate) {
+      visibleWeekStart = startOfWeekSundayIso(selectedDate);
+    } else if (visibleWeekStart < startOfWeekSundayIso(today)) {
+      visibleWeekStart = startOfWeekSundayIso(today);
+    }
+    renderDateWeek();
     showPipelineStep("date");
   }
 
@@ -317,14 +477,13 @@
     if (!options.preserveError) {
       showError("");
     }
-    if (!selectedService || !dateInput.value) {
+    if (!selectedService || !selectedDate) {
       return;
     }
-    selectedDate = dateInput.value;
     selectedSlot = "";
     slotsList.replaceChildren();
     slotsEmpty.hidden = true;
-    slotsSummary.textContent = `${serviceLabel(selectedService)} · ${selectedDate}`;
+    slotsSummary.textContent = `${serviceLabel(selectedService)} · ${formatFriendlyDate(selectedDate)}`;
     showPipelineStep("slots");
 
     const path = `/slots?service_id=${encodeURIComponent(selectedService.id)}&date=${encodeURIComponent(selectedDate)}`;
@@ -343,6 +502,7 @@
         button.type = "button";
         button.className = "slot-btn";
         button.textContent = slot;
+        button.setAttribute("dir", "ltr");
         button.setAttribute("aria-pressed", "false");
         button.addEventListener("click", () => {
           selectedSlot = slot;
@@ -360,6 +520,7 @@
     } catch (error) {
       showError((error && error.userMessage) || "טעינת השעות נכשלה.");
       showPipelineStep("date");
+      renderDateWeek();
     }
   }
 
@@ -368,7 +529,7 @@
     if (!selectedService || !selectedDate || !selectedSlot) {
       return;
     }
-    detailsSummary.textContent = `${serviceLabel(selectedService)} · ${selectedDate} · ${selectedSlot}`;
+    detailsSummary.innerHTML = `${escapeHtml(serviceLabel(selectedService))} · ${escapeHtml(formatFriendlyDate(selectedDate))} · <span class="ltr-isolate" dir="ltr">${escapeHtml(selectedSlot)}</span>`;
     showPipelineStep("details");
   }
 
@@ -404,7 +565,7 @@
       confirmBody.textContent = [
         "פרטי התור:",
         serviceLabel(selectedService),
-        `${selectedDate} בשעה ${selectedSlot}`,
+        `${formatFriendlyDate(selectedDate)} בשעה ${selectedSlot}`,
         `${clientName} · ${clientPhone}`,
         data && data.id ? `מספר אישור: ${data.id}` : "",
       ]
@@ -424,11 +585,25 @@
     }
   }
 
-  dateInput?.addEventListener("input", () => {
-    loadSlotsBtn.disabled = !dateInput.value;
+  weekPrevBtn?.addEventListener("click", () => {
+    const currentWeekStart = startOfWeekSundayIso(jerusalemTodayIso());
+    const previous = addDaysIso(visibleWeekStart, -7);
+    if (previous < currentWeekStart) {
+      return;
+    }
+    visibleWeekStart = previous;
+    renderDateWeek();
   });
-  loadSlotsBtn?.addEventListener("click", () => {
-    loadSlots();
+  weekNextBtn?.addEventListener("click", () => {
+    visibleWeekStart = addDaysIso(visibleWeekStart, 7);
+    renderDateWeek();
+  });
+  dateInput?.addEventListener("change", () => {
+    const value = dateInput.value;
+    if (!value) {
+      return;
+    }
+    chooseDate(value);
   });
   bookingForm?.addEventListener("submit", submitBooking);
   bookAnotherBtn?.addEventListener("click", () => {

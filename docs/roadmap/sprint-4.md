@@ -74,7 +74,7 @@ Parent: **#112**.
 - [x] Availability: clean dates + click start/end — #115
 - [x] Schedule יומן: day slots with occupied vs free — #116
 - [ ] ~~Friendlier Settings panel~~ — #117 *(closed; superseded by #149)*
-- [ ] Client date step: current week as day list — #118
+- [x] Client date step: current week as day list — #118
 - [ ] Split name into first + last (both required) — #119
 - [ ] Consistent Back across admin and client — #120
 

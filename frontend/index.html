@@ -88,12 +88,24 @@
         >
           <h2 id="date-title">בחרי תאריך</h2>
           <p id="selected-service-summary" class="meta summary-line"></p>
-          <div class="stack">
-            <label for="booking-date">תאריך</label>
-            <input id="booking-date" type="date" required />
-            <button type="button" id="load-slots" disabled>
-              הצגת שעות פנויות
+          <div class="week-toolbar">
+            <p id="date-week-label" class="week-label meta"></p>
+            <button type="button" id="date-week-prev" class="secondary">
+              שבוע קודם
             </button>
+            <button type="button" id="date-week-next" class="secondary">
+              שבוע הבא
+            </button>
+          </div>
+          <div
+            id="date-week-days"
+            class="date-day-list"
+            role="listbox"
+            aria-label="ימי השבוע"
+          ></div>
+          <div class="other-date stack">
+            <label for="booking-date">תאריך אחר</label>
+            <input id="booking-date" type="date" dir="ltr" />
           </div>
         </section>
 
