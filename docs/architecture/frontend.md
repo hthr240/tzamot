@@ -78,7 +78,7 @@ To replace placeholders: overwrite those files at the same paths and pixel sizes
 The cache name lives in one constant at the top of `sw.js`:
 
 ```js
-const CACHE_VERSION = "tzamot-shell-v3";
+const CACHE_VERSION = "tzamot-shell-v4";
 ```
 
 **Precache (install).** The worker opens `CACHE_VERSION` and `cache.addAll`s every current same-origin shell file: `index.html`, `admin.html`, `cancel.html`, `manifest.json`, `favicon.ico`, the CSS files (`base.css`, `booking.css`, `cancel.css`, `admin.css`), every `js/*.js` file including `cancel.js` and `sw-register.js`, and every icon. `addAll` is atomic — a missing path fails install. `sw.js` itself is not precached; the browser updates the worker script on its own. After a successful precache the worker calls `self.skipWaiting()`.
@@ -116,12 +116,16 @@ Failed (`4xx` / `5xx`) and opaque cross-origin responses are never written to th
 
 `#138` re-checked the shared loading bar after the purple/pink theme and bumped `CACHE_VERSION` to `tzamot-shell-v3` so returning PWA clients pick up the loading, contrast, and busy-state fixes.
 
+`#139` filled friendly Hebrew error gaps and calm empty states, then bumped `CACHE_VERSION` to `tzamot-shell-v4` so returning PWA clients pick up the shell changes.
+
 ## Talking to the API
 
 - All data access goes through `js/api.js` (`apiRequest`), which wraps `fetch()` to the API base URL.
 - The base URL differs per environment (`http://localhost:8000` locally, `https://api.tzamot.co.il` in production). `js/config.js` picks it by hostname.
 - While a request is in flight, `apiRequest` increments a shared pending-request count, sets `body.api-loading`, and shows `#api-loading` on `index.html`, `cancel.html`, and `admin.html` unless the caller passes a custom `onLoading` hook. The bar stays visible until the last overlapping request finishes, including after errors. Mutation buttons set `aria-busy` and disable for the duration of their request.
-- Failed responses set `error.userMessage` with a **friendly Hebrew** string — at least for 401, 409, 422, 429, and 500 (plus a network-failure fallback). Example: `409` → "השעה הזו נתפסה הרגע, אנא בחרי שעה אחרת". JSON error payloads also expose `error.code` (`slot_taken`, `not_found`, `cancellation_too_late`, `rate_limited`) so `cancel.js` can show the ADR-014 cancel copy. Custom headers such as `X-Cancel-Token` and a JSON body on `DELETE` pass through unchanged.
+- Failed responses set `error.userMessage` with a **friendly Hebrew** string for 401, 403, 404, 409, 422, 429, and any 5xx (including 500 / 502 / 503 / 504), plus a network-failure fallback. Example: `409` → "השעה הזו נתפסה הרגע, אנא בחרי שעה אחרת". JSON error payloads also expose `error.code` (`slot_taken`, `not_found`, `cancellation_too_late`, `rate_limited`) so `cancel.js` can show the ADR-014 cancel copy. Custom headers such as `X-Cancel-Token` and a JSON body on `DELETE` pass through unchanged.
+- `apiRequest` reads the body as text and parses JSON safely. A proxy HTML page (`502` / `504` / `500`) or a corrupt `200` body never throws a raw `SyntaxError`: the caller still gets `error.userMessage` (status-specific Hebrew for `4xx` / `5xx`, or the generic server-error string when a successful response is not valid JSON). English `detail` strings from the API are not shown in the UI.
+- Empty lists show a calm Hebrew next step instead of a blank screen: no client services, no remaining days in the week, no slots for the selected day, empty cancel lookup (ADR-014 copy plus a retry hint), admin services (none yet vs no search match with **ניקוי חיפוש**), an ungenerated availability week, and an empty יומן day.
 - On booking **409**, `booking.js` keeps that message, re-fetches `GET /slots`, and returns the client to the slot grid so they can pick another time without reloading the page.
 - Admin calls under `/admin/*` automatically send `Authorization: Bearer <token>` from `sessionStorage` (`tzamot_admin_token`) via `getAdminToken` / `setAdminToken`. The token matches `ADMIN_TOKEN` in `backend/.env` locally (`dev-token` in `.env.example`) and must **never** be committed. The owner enters it on `admin.html`. See [ADR-011](../decisions.md#adr-011-static-admin_token-bearer-auth).
 

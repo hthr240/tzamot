@@ -88,9 +88,15 @@
           </button>
           <h2 id="services-title">בחרי שירות</h2>
           <div id="services-list" class="choice-list" aria-live="polite"></div>
-          <p id="services-empty" class="meta" hidden>
-            אין שירותים פעילים כרגע.
-          </p>
+          <div id="services-empty" class="empty-state" hidden>
+            <p class="empty-state-title">אין שירותים פעילים כרגע.</p>
+            <p class="empty-state-copy">
+              אפשר לנסות שוב בעוד רגע, או לפנות לסלון.
+            </p>
+            <button type="button" id="services-retry" class="secondary">
+              נסי שוב
+            </button>
+          </div>
         </section>
 
         <section
@@ -119,6 +125,15 @@
             role="listbox"
             aria-label="ימי השבוע"
           ></div>
+          <div id="date-week-empty" class="empty-state" hidden>
+            <p class="empty-state-title">אין ימים פנויים בשבוע הזה.</p>
+            <p class="empty-state-copy">
+              אפשר לעבור לשבוע הבא, או לנסות שוב מאוחר יותר.
+            </p>
+            <button type="button" id="date-week-empty-next" class="secondary">
+              שבוע הבא
+            </button>
+          </div>
           <div class="other-date stack">
             <label for="booking-date">תאריך אחר</label>
             <input id="booking-date" type="date" dir="ltr" />
@@ -137,7 +152,13 @@
           <h2 id="slots-title">בחרי שעה</h2>
           <p id="slots-summary" class="meta summary-line"></p>
           <div id="slots-list" class="slot-grid" aria-live="polite"></div>
-          <p id="slots-empty" class="meta" hidden>אין שעות פנויות ביום הזה.</p>
+          <div id="slots-empty" class="empty-state" hidden>
+            <p class="empty-state-title">אין שעות פנויות ביום הזה.</p>
+            <p class="empty-state-copy">אפשר לבחור יום אחר ולנסות שוב.</p>
+            <button type="button" id="slots-empty-other-day" class="secondary">
+              בחרי יום אחר
+            </button>
+          </div>
         </section>
 
         <section

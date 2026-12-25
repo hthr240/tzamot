@@ -99,7 +99,7 @@ Parent: **#129**. See [24-hour rule](../product/business-rules.md#24-hour-cancel
 Parent: **#130**.
 
 - [x] Loading indicators after theme — #138
-- [ ] Hebrew errors + empty states — #139
+- [x] Hebrew errors + empty states — #139
 - [ ] Final RTL / mobile QA on real devices — #140
 
 ### Deployment — the launch {#deployment}

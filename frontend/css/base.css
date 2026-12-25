@@ -105,6 +105,56 @@ p {
   color: var(--muted);
 }
 
+.form-error[hidden],
+.field-error[hidden],
+.empty-state[hidden],
+.empty-state-copy[hidden],
+.empty-state button[hidden] {
+  display: none !important;
+}
+
+.empty-state {
+  margin: 0.75rem 0 1rem;
+  padding: 0.95rem 1rem;
+  border: 1px dashed var(--border);
+  border-radius: 0.75rem;
+  background: var(--surface);
+}
+
+.empty-state-title {
+  margin: 0 0 0.35rem;
+  font-weight: 600;
+  color: var(--text);
+}
+
+.empty-state-copy {
+  margin: 0 0 0.75rem;
+  color: var(--text);
+}
+
+.empty-state .secondary,
+.empty-state button {
+  width: 100%;
+  min-height: 2.75rem;
+  padding: 0.65rem 1rem;
+  border: 1px solid color-mix(in srgb, var(--accent) 40%, var(--border));
+  border-radius: 0.65rem;
+  font: inherit;
+  font-weight: 600;
+  background: var(--surface);
+  color: var(--brand);
+  cursor: pointer;
+}
+
+.empty-state .secondary:hover,
+.empty-state .secondary:focus-visible,
+.empty-state button:hover,
+.empty-state button:focus-visible {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  outline: none;
+}
+
 .loading-dot::after {
   content: "…";
 }

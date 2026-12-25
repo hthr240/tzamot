@@ -19,6 +19,7 @@
   };
 
   const errorEl = document.getElementById("cancel-error");
+  const emptyNextEl = document.getElementById("cancel-empty-next");
   const lookupSection = document.getElementById("cancel-lookup");
   const tokenMissSection = document.getElementById("cancel-token-miss");
   const listSection = document.getElementById("cancel-list");
@@ -73,11 +74,13 @@
   let currentStep = "lookup";
 
   function showError(message) {
-    if (!errorEl) {
-      return;
+    if (errorEl) {
+      errorEl.hidden = !message;
+      errorEl.textContent = message || "";
     }
-    errorEl.hidden = !message;
-    errorEl.textContent = message || "";
+    if (emptyNextEl) {
+      emptyNextEl.hidden = message !== COPY.notFound;
+    }
   }
 
   function setFieldError(input, errorId, message) {

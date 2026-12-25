@@ -17,7 +17,15 @@ const HEBREW_HTTP_ERRORS = {
   422: "הנתונים שהוזנו לא תקינים. בדקי וניסי שוב.",
   429: "יותר מדי ניסיונות. נסי שוב בעוד כמה דקות.",
   500: "אירעה שגיאה בשרת. נסי שוב בעוד רגע.",
+  502: "השרת לא זמין כרגע. נסי שוב בעוד רגע.",
+  503: "השירות אינו זמין כרגע. נסי שוב בעוד רגע.",
+  504: "השרת לא הגיב בזמן. נסי שוב בעוד רגע.",
 };
+
+const HEBREW_NETWORK_ERROR =
+  "לא ניתן להתחבר לשרת. בדקי את החיבור ונסי שוב.";
+const HEBREW_GENERIC_CLIENT_ERROR = "הבקשה נכשלה. נסי שוב.";
+const HEBREW_GENERIC_SERVER_ERROR = "אירעה שגיאה בשרת. נסי שוב בעוד רגע.";
 
 /**
  * Read a stable API ``code`` from a JSON error payload when present.
@@ -64,16 +72,84 @@ function setAdminToken(token) {
  * @returns {string}
  */
 function hebrewErrorMessage(status, data) {
-  if (status && HEBREW_HTTP_ERRORS[status]) {
+  void data;
+  if (!status) {
+    return HEBREW_NETWORK_ERROR;
+  }
+  if (HEBREW_HTTP_ERRORS[status]) {
     return HEBREW_HTTP_ERRORS[status];
   }
-  if (typeof data === "object" && data && typeof data.detail === "string") {
-    return data.detail;
+  if (status >= 500) {
+    return HEBREW_GENERIC_SERVER_ERROR;
   }
-  if (status) {
-    return `שגיאת שרת (${status}).`;
+  if (status >= 400) {
+    return HEBREW_GENERIC_CLIENT_ERROR;
   }
-  return "לא ניתן להתחבר לשרת. בדקי את החיבור ונסי שוב.";
+  return HEBREW_GENERIC_SERVER_ERROR;
+}
+
+/**
+ * Build an Error that always carries a Hebrew ``userMessage``.
+ * @param {string} message
+ * @param {{ status?: number, data?: unknown, code?: string, cause?: unknown }} [fields]
+ * @returns {Error}
+ */
+function apiError(message, fields = {}) {
+  const error = new Error(message);
+  error.status = fields.status ?? 0;
+  error.data = fields.data ?? null;
+  error.code = fields.code || "";
+  error.userMessage = hebrewErrorMessage(error.status, error.data);
+  if (fields.cause !== undefined) {
+    error.cause = fields.cause;
+  }
+  return error;
+}
+
+/**
+ * Read the response body without throwing a raw ``SyntaxError``.
+ * Invalid JSON, HTML proxy pages, and empty unexpected bodies are flagged
+ * so callers always receive a friendly Hebrew ``userMessage``.
+ *
+ * @param {Response} response
+ * @returns {Promise<{ data: unknown, invalidJson: boolean }>}
+ */
+async function readApiBody(response) {
+  if (response.status === 204 || response.status === 205) {
+    return { data: null, invalidJson: false };
+  }
+
+  let text = "";
+  try {
+    text = await response.text();
+  } catch {
+    return { data: null, invalidJson: true };
+  }
+
+  if (!text) {
+    return { data: null, invalidJson: false };
+  }
+
+  const contentType = (response.headers.get("content-type") || "").toLowerCase();
+  const trimmed = text.trim();
+  const jsonType =
+    contentType.includes("application/json") || contentType.includes("+json");
+  const looksLikeJson =
+    trimmed.startsWith("{") ||
+    trimmed.startsWith("[") ||
+    trimmed === "null" ||
+    trimmed === "true" ||
+    trimmed === "false";
+
+  if (jsonType || looksLikeJson) {
+    try {
+      return { data: JSON.parse(text), invalidJson: false };
+    } catch {
+      return { data: null, invalidJson: true };
+    }
+  }
+
+  return { data: null, invalidJson: true };
 }
 
 /**
@@ -183,38 +259,36 @@ async function apiRequest(path, options = {}, hooks = {}) {
         headers,
       });
     } catch (networkError) {
-      const error = new Error("Network error");
-      error.status = 0;
-      error.data = null;
-      error.code = "";
-      error.userMessage = hebrewErrorMessage(0, null);
-      error.cause = networkError;
-      throw error;
+      throw apiError("Network error", { status: 0, cause: networkError });
     }
 
-    const contentType = response.headers.get("content-type") || "";
-    let data = null;
+    const { data, invalidJson } = await readApiBody(response);
 
-    if (response.status === 204 || response.status === 205) {
-      data = null;
-    } else if (contentType.includes("application/json")) {
-      const text = await response.text();
-      data = text ? JSON.parse(text) : null;
-    } else {
-      const text = await response.text();
-      data = text || null;
+    if (invalidJson) {
+      throw apiError(`Invalid JSON for ${path}`, {
+        status: response.ok ? 500 : response.status || 500,
+        data: null,
+      });
     }
 
     if (!response.ok) {
-      const error = new Error(`API ${response.status} for ${path}`);
-      error.status = response.status;
-      error.data = data;
-      error.code = apiErrorCode(data);
-      error.userMessage = hebrewErrorMessage(response.status, data);
+      const error = apiError(`API ${response.status} for ${path}`, {
+        status: response.status,
+        data,
+        code: apiErrorCode(data),
+      });
       throw error;
     }
 
     return { ok: true, status: response.status, data };
+  } catch (error) {
+    if (error && typeof error.userMessage === "string" && error.userMessage) {
+      throw error;
+    }
+    throw apiError("API request failed", {
+      status: (error && error.status) || 0,
+      cause: error,
+    });
   } finally {
     onLoading?.(false);
   }

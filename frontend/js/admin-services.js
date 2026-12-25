@@ -18,6 +18,7 @@
   const cancelBtn = document.getElementById("service-cancel");
   const addToggle = document.getElementById("services-add-toggle");
   const searchInput = document.getElementById("services-search");
+  const clearSearchBtn = document.getElementById("services-clear-search");
 
   if (!listEl || !form) {
     return;
@@ -140,6 +141,12 @@
     if (!getAdminToken()) {
       allServices = [];
       renderServices();
+      if (emptyEl) {
+        emptyEl.hidden = true;
+      }
+      if (noMatchEl) {
+        noMatchEl.hidden = true;
+      }
       showError("לחצי על קוד ניהול בראש המסך כדי להתחבר.");
       return;
     }
@@ -151,6 +158,12 @@
     } catch (error) {
       allServices = [];
       renderServices();
+      if (emptyEl) {
+        emptyEl.hidden = true;
+      }
+      if (noMatchEl) {
+        noMatchEl.hidden = true;
+      }
       showError((error && error.userMessage) || "טעינת השירותים נכשלה.");
     }
   }
@@ -226,6 +239,14 @@
 
   searchInput?.addEventListener("input", () => {
     renderServices();
+  });
+
+  clearSearchBtn?.addEventListener("click", () => {
+    if (searchInput) {
+      searchInput.value = "";
+    }
+    renderServices();
+    searchInput?.focus();
   });
 
   listEl.addEventListener("click", (event) => {

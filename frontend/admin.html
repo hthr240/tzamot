@@ -164,10 +164,23 @@
         </form>
 
         <div id="services-list" class="service-list" aria-live="polite"></div>
-        <p id="services-empty" class="meta" hidden>אין שירותים פעילים עדיין.</p>
-        <p id="services-no-match" class="meta" hidden>
-          אין שירותים התואמים לחיפוש.
-        </p>
+        <div id="services-empty" class="empty-state" hidden>
+          <p class="empty-state-title">עדיין אין שירותים.</p>
+          <p class="empty-state-copy">לחצי על + כדי להוסיף שירות ראשון.</p>
+        </div>
+        <div id="services-no-match" class="empty-state" hidden>
+          <p class="empty-state-title">אין שירותים התואמים לחיפוש.</p>
+          <p class="empty-state-copy">
+            אפשר לנסות שם אחר, או לנקות את החיפוש.
+          </p>
+          <button
+            type="button"
+            id="services-clear-search"
+            class="secondary"
+          >
+            ניקוי חיפוש
+          </button>
+        </div>
       </section>
 
       <section
@@ -202,6 +215,16 @@
           </button>
         </div>
 
+        <div
+          id="availability-week-empty"
+          class="empty-state"
+          hidden
+        >
+          <p class="empty-state-title">השבוע עדיין ריק.</p>
+          <p class="empty-state-copy">
+            לחצי על יצירה מהתבנית, או הרחיבי יום כדי להוסיף משמרת.
+          </p>
+        </div>
         <div id="availability-days" class="day-list" aria-live="polite"></div>
       </section>
 
@@ -244,9 +267,21 @@
         </div>
 
         <div id="schedule-list" class="schedule-list" aria-live="polite"></div>
-        <p id="schedule-empty" class="meta schedule-empty" hidden>
-          אין תורים בטווח שנבחר.
-        </p>
+        <div id="schedule-empty" class="empty-state schedule-empty" hidden>
+          <p id="schedule-empty-title" class="empty-state-title">
+            אין תורים בטווח שנבחר.
+          </p>
+          <p id="schedule-empty-hint" class="empty-state-copy">
+            אפשר לעבור ליום אחר, או לפתוח את מסך הזמינות.
+          </p>
+          <button
+            type="button"
+            id="schedule-open-availability"
+            class="secondary"
+          >
+            פתיחת מסך זמינות
+          </button>
+        </div>
       </section>
 
     </main>
