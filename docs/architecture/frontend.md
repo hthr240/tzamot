@@ -14,7 +14,7 @@ The frontend is a **static, mobile-first Progressive Web App** written in plain 
 | Page | Audience | Purpose |
 |---|---|---|
 | `index.html` | Client | Booking flow: **home + התחלה** (#150) → services → date → slots → first name / last name / phone → confirmation (`js/booking.js`). Each pipeline step has **חזרה** to the previous step (#120 / Sprint 3 #109). Sticky **progress bar** (#151): step labels jump to reached steps; locked (not clickable) after confirmation. |
-| `cancel.html` *(or a section of index)* | Client | Look up and cancel an appointment (24 h rule enforced by the API) |
+| `cancel.html` | Client | `#137`: look up and cancel (24 h rule enforced by the API). Token from `?token=` on load; otherwise phone + last name fallback. Confirmation on `index.html` shows the copyable cancel link ([ADR-014](../decisions.md#adr-014-hybrid-client-cancellation-lookup)). |
 | `admin.html` | Admin | **Hidden / unlisted** (`noindex`, no link from `index.html`). Mobile shell with services / availability / **יומן**. Auth is via the header **קוד ניהול** chip (#149): until a valid token pings `/admin/ping`, main + nav stay blurred. Default hash is `#services`; `#settings` opens the token popover. Nested editors close with **ביטול** / **סגירה** / **חזרה לשבוע**, and the token popover has **סגירה** plus Escape (#120). |
 
 ```mermaid
@@ -110,6 +110,8 @@ Failed (`4xx` / `5xx`) and opaque cross-origin responses are never written to th
 3. Change `CACHE_VERSION` to the next name, for example `"tzamot-shell-v1"` → `"tzamot-shell-v2"`.
 4. Deploy. On the next visit the new worker installs, precaches the new list, deletes `tzamot-shell-v1` (and any other old key), and claims clients.
 5. Hard-refresh once if a tab was already open during the deploy; later visits use the new cache automatically.
+
+`#137` adds `cancel.html` and `js/cancel.js`: list both in `SHELL_FILES`, add `cancel.html` to `HTML_FILES`, and bump `CACHE_VERSION`. Lookup and `DELETE` API calls stay on the network (cross-origin / non-GET bypass). See [ADR-014](../decisions.md#adr-014-hybrid-client-cancellation-lookup).
 
 ## Talking to the API
 

@@ -119,8 +119,10 @@ The exact paths are finalised during Sprints 2–3. The resources are fixed:
 
     | Method | Path | Who | Purpose |
     |---|---|---|---|
-    | `POST` | `/appointments` | client, admin | Book (re-validates slot in a transaction). Body: `service_id`, `starts_at` (tz-aware), `client_first_name`, `client_last_name`, `client_phone` (Israeli mobile `05XXXXXXXX`). Names are trimmed; blank first or last name → **422**. Response includes `client_first_name`, `client_last_name`, and display `client_name` (`"{first} {last}"`). Invalid phone → **422**. Conflict → **409** `{"detail":"…","code":"slot_taken"}`. |
-    | `DELETE` | `/appointments/{id}` | client | Cancel — enforces 24 h rule |
+    | `POST` | `/appointments` | client, admin | Book (re-validates slot in a transaction). Body: `service_id`, `starts_at` (tz-aware), `client_first_name`, `client_last_name`, `client_phone` (Israeli mobile `05XXXXXXXX`). Names are trimmed; blank first or last name → **422**. Response includes `client_first_name`, `client_last_name`, and display `client_name` (`"{first} {last}"`). Invalid phone → **422**. Conflict → **409** `{"detail":"…","code":"slot_taken"}`. After [ADR-014](../decisions.md#adr-014-hybrid-client-cancellation-lookup) / `#136`, the `201` body also returns `cancel_token` once. |
+    | `GET` | `/appointments/lookup?token=` | client | `#136`: look up one appointment by cancel token. Minimal summary; no phone. Unknown token → **404** `not_found`. |
+    | `POST` | `/appointments/lookup` | client | `#136`: fallback lookup. Body: `client_phone` + `client_last_name`. Returns upcoming booked matches for that pair only. |
+    | `DELETE` | `/appointments/{id}` | client | `#136`: soft-cancel when `now <= starts_at - 24h` (Asia/Jerusalem). Auth: `X-Cancel-Token` **or** JSON `{client_phone, client_last_name}`. Success **204**. Too late **409** `cancellation_too_late`. Logs `appointment.cancelled` / `cancellation.refused`. See [ADR-014](../decisions.md#adr-014-hybrid-client-cancellation-lookup). |
     | `GET` | `/admin/appointments?from=&to=` | admin | Booked appointments whose start falls on local days in range (includes `service_name`, `client_first_name`, `client_last_name`, and display `client_name`) |
     | `DELETE` | `/admin/appointments/{id}` | admin | Soft-cancel — no 24h restriction; logs `appointment.cancelled_by_admin` |
 
