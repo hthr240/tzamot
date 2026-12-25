@@ -71,6 +71,46 @@ Icons in `frontend/icons/` are **clean branded placeholders** (purple/pink wash 
 
 To replace placeholders: overwrite those files at the same paths and pixel sizes, keep the maskable mark inside the centre safe zone, and leave `manifest.json` unchanged unless a filename changes.
 
+### Service worker (#133)
+
+`frontend/sw.js` is the app-shell worker. Both `index.html` and `admin.html` load `js/sw-register.js` (`defer`), which calls `navigator.serviceWorker.register("./sw.js")` after `window` `load` when `"serviceWorker" in navigator`. Registration is skipped with a quiet `.catch()` on unsupported contexts (`file://`, blocked workers). Relative `./sw.js` keeps the worker valid at the Cloudflare Pages root (`https://tzamot.co.il/`), at a local static server root (`http://127.0.0.1:5500/` or `http://localhost:5500/` — localhost is a secure context), and under a `/frontend/` subpath.
+
+The cache name lives in one constant at the top of `sw.js`:
+
+```js
+const CACHE_VERSION = "tzamot-shell-v1";
+```
+
+**Precache (install).** The worker opens `CACHE_VERSION` and `cache.addAll`s every current same-origin shell file: `index.html`, `admin.html`, `manifest.json`, `favicon.ico`, the three CSS files, every `js/*.js` file including `sw-register.js`, and every icon. `addAll` is atomic — a missing path fails install. `sw.js` itself is not precached; the browser updates the worker script on its own. After a successful precache the worker calls `self.skipWaiting()`.
+
+**Activate.** Any CacheStorage key that is not the current `CACHE_VERSION` is deleted, then `self.clients.claim()` so open pages are controlled without a second reload.
+
+**Fetch strategy.**
+
+| Request | Behaviour |
+|---|---|
+| Non-GET (`POST`, `PATCH`, `DELETE`, …) | Pass through to the network. No `respondWith`. |
+| Different origin (`https://api.tzamot.co.il`, `http://localhost:8000`, `http://127.0.0.1:8000`, CDNs) | Pass through. Cross-origin API calls never enter CacheStorage. |
+| Request with an `Authorization` header | Pass through, even if the URL looks static. |
+| Same-origin path `/api` or `/api/…` | Pass through (covers a future reverse-proxy mount). |
+| Same-origin GET for a precached HTML file, or a navigation to `/` / scope root | **Network-first**, cache fallback. Fresh deploys show up quickly; offline still renders the last good HTML. |
+| Same-origin GET for any other allow-listed shell file (CSS, JS, manifest, favicon, icons) | **Cache-first**. On a miss, fetch the network and store only a successful `basic` response. |
+| Anything else (unknown paths, `/admin/ping` if proxied, JSON `Accept` to a non-shell URL) | Pass through. The allow-list is the shell file list, so `/admin.html` stays cached and `/admin/…` API paths are not treated as shell. |
+
+Failed (`4xx` / `5xx`) and opaque cross-origin responses are never written to the cache. Slot lists, bookings, and admin data always hit the live API.
+
+**Why the API is never cached.** Availability changes while a client is booking. A cached `GET /slots` or `GET /services` could show a taken hour or a disabled service. Admin reads send `Authorization` and must stay live. Locally the API is a different origin (`:8000`); in production it is `https://api.tzamot.co.il`. Both are outside the worker's origin, and the bypass rules above still apply if that ever changes.
+
+**Update behaviour.** `skipWaiting` + `clients.claim` activate a new worker as soon as the browser fetches an updated `sw.js`. HTML navigations are network-first, so markup updates on the next online load. CSS, JS, icons, and the manifest stay cache-first until `CACHE_VERSION` changes. After shipping static file changes, bump the version so `activate` drops the previous cache.
+
+**How to bump the cache version**
+
+1. Edit any shell file, or add a new HTML / CSS / JS / icon / manifest file under `frontend/`.
+2. If you added a file, append its `./…` path to `SHELL_FILES` in `frontend/sw.js`. Confirm the path exists so `cache.addAll` still succeeds.
+3. Change `CACHE_VERSION` to the next name, for example `"tzamot-shell-v1"` → `"tzamot-shell-v2"`.
+4. Deploy. On the next visit the new worker installs, precaches the new list, deletes `tzamot-shell-v1` (and any other old key), and claims clients.
+5. Hard-refresh once if a tab was already open during the deploy; later visits use the new cache automatically.
+
 ## Talking to the API
 
 - All data access goes through `js/api.js` (`apiRequest`), which wraps `fetch()` to the API base URL.
