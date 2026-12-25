@@ -238,7 +238,8 @@
     }
     if (confirmBackBtn) {
       const fromList = proofPath === "phone" && matches.length > 1;
-      confirmBackBtn.hidden = false;
+      // Token landing already has the page-level חזרה to home.
+      confirmBackBtn.hidden = proofPath === "token";
       confirmBackBtn.textContent = fromList ? "חזרה לרשימה" : "חזרה";
     }
     showStep("confirm");

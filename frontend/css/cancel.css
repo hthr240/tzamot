@@ -33,6 +33,10 @@
   display: none !important;
 }
 
+.cancel-main .text-back[hidden] {
+  display: none !important;
+}
+
 .cancel-summary-card {
   border-color: color-mix(in srgb, var(--accent) 28%, var(--border));
   background: color-mix(in srgb, var(--accent-soft) 55%, var(--surface));
