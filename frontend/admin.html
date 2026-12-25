@@ -194,9 +194,17 @@
         hidden
       >
         <h2 id="schedule-title">יומן</h2>
-        <p class="lede">תצוגת יום ושבוע — תורים חיים מהשרת, עם ביטול מנהלת.</p>
+        <p class="lede">
+          תצוגת יום עם משבצות פנויות ותפוסות, ותצוגת שבוע לבחירת יום.
+          ביטול תור נשאר מהיומן.
+        </p>
 
         <p id="schedule-error" class="form-error" hidden></p>
+
+        <p id="schedule-legend" class="schedule-legend" hidden>
+          <span class="slot-status is-free">פנוי</span>
+          <span class="slot-status is-occupied">תפוס</span>
+        </p>
 
         <div class="mode-toggle" role="group" aria-label="מצב יומן">
           <button type="button" data-schedule-mode="day" aria-pressed="true">
