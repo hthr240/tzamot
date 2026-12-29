@@ -78,7 +78,7 @@ To replace placeholders: overwrite those files at the same paths and pixel sizes
 The cache name lives in one constant at the top of `sw.js`:
 
 ```js
-const CACHE_VERSION = "tzamot-shell-v4";
+const CACHE_VERSION = "tzamot-shell-v5";
 ```
 
 **Precache (install).** The worker opens `CACHE_VERSION` and `cache.addAll`s every current same-origin shell file: `index.html`, `admin.html`, `cancel.html`, `manifest.json`, `favicon.ico`, the CSS files (`base.css`, `booking.css`, `cancel.css`, `admin.css`), every `js/*.js` file including `cancel.js` and `sw-register.js`, and every icon. `addAll` is atomic — a missing path fails install. `sw.js` itself is not precached; the browser updates the worker script on its own. After a successful precache the worker calls `self.skipWaiting()`.
@@ -117,6 +117,8 @@ Failed (`4xx` / `5xx`) and opaque cross-origin responses are never written to th
 `#138` re-checked the shared loading bar after the purple/pink theme and bumped `CACHE_VERSION` to `tzamot-shell-v3` so returning PWA clients pick up the loading, contrast, and busy-state fixes.
 
 `#139` filled friendly Hebrew error gaps and calm empty states, then bumped `CACHE_VERSION` to `tzamot-shell-v4` so returning PWA clients pick up the shell changes.
+
+`#140` tightened mobile RTL tap targets, focus rings, LTR isolation for prices/phones/times, and the 320 px admin week label, then bumped `CACHE_VERSION` to `tzamot-shell-v5` so returning PWA clients pick up the shell changes.
 
 ### Install and verification (#134)
 

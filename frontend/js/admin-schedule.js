@@ -401,7 +401,9 @@
 
   function renderOccupiedBlock(block) {
     const appt = block.appointment;
-    const phone = appt.phone ? ` · ${escapeHtml(String(appt.phone))}` : "";
+    const phone = appt.phone
+      ? ` · <span class="ltr-isolate" dir="ltr">${escapeHtml(String(appt.phone))}</span>`
+      : "";
     const outside = block.outsideHours
       ? `<p class="meta slot-outside">מחוץ לשעות הזמינות</p>`
       : "";

@@ -106,6 +106,8 @@ nav:
       - Logging: development/logging.md
       - Coding Standards: development/coding-standards.md
       - Project Structure: development/project-structure.md
+  - QA:
+      - Mobile RTL checklist: qa/mobile-rtl-checklist.md
   - Roadmap:
       - roadmap/index.md
       - Sprint 1 — Foundation & Local Dev: roadmap/sprint-1.md

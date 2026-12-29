@@ -124,7 +124,6 @@
 .cancel-home-cta:focus-visible {
   background: var(--brand);
   border-color: var(--brand);
-  outline: none;
 }
 
 .cancel-home-secondary {
@@ -138,7 +137,6 @@
 .cancel-home-secondary:focus-visible {
   border-color: var(--accent);
   background: var(--accent-soft);
-  outline: none;
 }
 
 #cancel-lookup-form button[type="submit"],

@@ -100,7 +100,7 @@ Parent: **#130**.
 
 - [x] Loading indicators after theme — #138
 - [x] Hebrew errors + empty states — #139
-- [ ] Final RTL / mobile QA on real devices — #140
+- [ ] Final RTL / mobile QA on real devices — #140 *(emulated pass done; real-device pass pending)*
 
 ### Deployment — the launch {#deployment}
 
