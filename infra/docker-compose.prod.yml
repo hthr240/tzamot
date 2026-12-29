@@ -1,0 +1,80 @@
+# Production stack: Caddy + API + Postgres.
+# On the VPS this file lives in /opt/tzamot/ next to Caddyfile and .env.
+# Local smoke test: copy .env.production.example to .env, set API_IMAGE to a
+# locally built tag, and point API_DOMAIN at localhost (see deployment docs).
+#
+# Migrations are a separate step, not an API startup hook:
+#   docker compose -f docker-compose.prod.yml run --rm api alembic upgrade head
+
+name: tzamot-prod
+
+x-logging: &default-logging
+  driver: json-file
+  options:
+    max-size: "10m"
+    max-file: "5"
+
+services:
+  caddy:
+    image: caddy:2
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+    environment:
+      # Substituted into the Caddyfile as {$API_DOMAIN}. Default matches the
+      # documented production hostname; override before the domain is bought.
+      API_DOMAIN: ${API_DOMAIN:-api.tzamot.co.il}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on:
+      api:
+        condition: service_healthy
+    logging: *default-logging
+
+  api:
+    # Pin a commit in production: ghcr.io/hthr240/tzamot-api:<git-sha>
+    # :latest is the convenience default until deploy.yml sets API_IMAGE.
+    image: ${API_IMAGE:-ghcr.io/hthr240/tzamot-api:latest}
+    restart: unless-stopped
+    env_file: .env
+    expose:
+      - "8000"
+    depends_on:
+      db:
+        condition: service_healthy
+    healthcheck:
+      # python:3.13-slim has no curl; the venv interpreter is on PATH.
+      test:
+        [
+          "CMD",
+          "python",
+          "-c",
+          "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health', timeout=3)",
+        ]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 20s
+    logging: *default-logging
+
+  db:
+    image: postgres:16
+    restart: unless-stopped
+    env_file: .env
+    volumes:
+      - pg_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $$POSTGRES_USER -d $$POSTGRES_DB"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+      start_period: 5s
+    logging: *default-logging
+
+volumes:
+  caddy_data:
+  caddy_config:
+  pg_data:

@@ -72,5 +72,19 @@ Do not delete another project's volumes or stop an unrelated service if port
 5432 is occupied. Inspect the conflict and agree on a change first.
 
 See [Local setup](../docs/development/local-setup.md) for the full target
-workflow. Production Compose, Caddy, VPS and domain work are deferred to
-[Sprint 4](../docs/roadmap/sprint-4.md), after local MVP readiness.
+workflow.
+
+## Production Compose and Caddy
+
+These files are ready to copy to `/opt/tzamot/` after spend approval. No VPS
+or domain is provisioned yet.
+
+| File | Purpose |
+|---|---|
+| [docker-compose.prod.yml](docker-compose.prod.yml) | Caddy + API + Postgres, log rotation, no published DB/API ports |
+| [Caddyfile](Caddyfile) | Reverse proxy; hostname from `API_DOMAIN` (default `api.tzamot.co.il`) |
+| [.env.production.example](.env.production.example) | Every required variable with placeholders only |
+
+Copy `.env.production.example` to `.env` on the host and replace `change-me`
+values. Never commit `.env`. Full bring-up, env vars, and a local smoke test
+are on [Deployment & Hosting](../docs/architecture/deployment.md).
