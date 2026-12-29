@@ -39,7 +39,7 @@ tzamot/
 ├── .github/
 │   ├── workflows/
 │   │   ├── ci.yml                  ✅ lint · format · migrate · seed · test · docker build
-│   │   ├── deploy.yml              🚧 Sprint 4: image → GHCR → approval → SSH
+│   │   ├── deploy.yml              ✅ image → GHCR; SSH deploy gated until launch
 │   │   └── docs.yml                ✅ build + publish this site
 │   ├── ISSUE_TEMPLATE/            story.yml · task.yml · bug.yml
 │   └── PULL_REQUEST_TEMPLATE.md

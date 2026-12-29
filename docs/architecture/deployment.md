@@ -145,7 +145,7 @@ Managed in **Cloudflare**.
 - [ ] Add domain to Cloudflare, switch nameservers
 - [ ] Connect repo to Cloudflare Pages: root directory `frontend/`, production branch `main`
 - [ ] Provision Hetzner CX23, add SSH key, disable password login, `ufw allow 22,80,443`, install Docker
-- [ ] Create a dedicated deploy SSH key; add to VPS and to the GitHub `production` environment — see [CI/CD → One-time setup](cicd.md#one-time-setup-checklist-team-lead)
+- [ ] Create a dedicated deploy SSH key; add to VPS and to the GitHub `production` environment — see [CI/CD → First enablement checklist](cicd.md#first-enablement-checklist)
 - [ ] `mkdir /opt/tzamot`; copy `docker-compose.prod.yml` + `Caddyfile`; write `.env` by hand from `.env.production.example`
 - [ ] First `docker compose up -d` by hand so Caddy obtains certificates → verify `https://api.tzamot.co.il/health`
 - [ ] Point DNS records, verify SSL on both hostnames
@@ -157,7 +157,7 @@ Managed in **Cloudflare**.
 
 | Topic | Plan |
 |---|---|
-| **Secrets** | `/opt/tzamot/.env` on the VPS; SSH key + host in GitHub Environment secrets; nothing in images — see [Environments → Where secrets live](environments.md#where-secrets-live) |
+| **Secrets** | `/opt/tzamot/.env` on the VPS; `DEPLOY_*` SSH secrets in the GitHub `production` Environment; nothing in images — see [Environments → Where secrets live](environments.md#where-secrets-live) |
 | **Logs** | Docker `json-file` driver with rotation (`max-size: 10m`, `max-file: 5`); `docker compose logs -f api` — see [Logging](../development/logging.md) |
 | **Backups** | Nightly `pg_dump` via a cron job or sidecar container to Hetzner Storage Box or Cloudflare R2 (free 10 GB). **Set up before real clients book** — Sprint 4 checklist. |
 | **Monitoring** | Free uptime check on `https://api.tzamot.co.il/health` (e.g. UptimeRobot) alerting the team lead's phone |

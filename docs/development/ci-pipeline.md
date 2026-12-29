@@ -148,8 +148,9 @@ See [Local setup → Python environment](local-setup.md#3-python-environment).
 
 ## Beyond CI: deployment
 
-What happens *after* a green merge — image build, approval gate, SSH deploy — is
-a planned Sprint 4 workflow (`deploy.yml`) described in
-[Architecture → CI/CD](../architecture/cicd.md). It is not needed for local
+What happens *after* a green merge — image build and GHCR publish — is
+`.github/workflows/deploy.yml`, described in
+[Architecture → CI/CD](../architecture/cicd.md). The SSH deploy job stays
+skipped until launch (`DEPLOY_ENABLED`). It is not needed for local
 development and must not require a paid server before MVP readiness.
 Docs are published independently by `docs.yml`.
