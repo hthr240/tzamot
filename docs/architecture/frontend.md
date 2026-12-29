@@ -118,6 +118,34 @@ Failed (`4xx` / `5xx`) and opaque cross-origin responses are never written to th
 
 `#139` filled friendly Hebrew error gaps and calm empty states, then bumped `CACHE_VERSION` to `tzamot-shell-v4` so returning PWA clients pick up the shell changes.
 
+### Install and verification (#134)
+
+Install needs a **secure context**. Serve the app over **HTTPS** (production, a preview URL, or a temporary HTTPS tunnel). `http://localhost` is also a secure context for local checks. A plain HTTP address on a LAN IP is not.
+
+**Android Chrome**
+
+1. Open the HTTPS URL in Chrome.
+2. Use the browser menu: **Add to Home screen** or **Install app**.
+3. Confirm, then open **צמות** from the home-screen icon.
+
+**iOS Safari**
+
+1. Open the HTTPS URL in Safari.
+2. Tap **Share**, then **Add to Home Screen**. Safari does not show an in-page install prompt.
+3. Confirm the name **צמות**, add it, then open the icon from the home screen.
+
+iOS home-screen icons use `apple-touch-icon` and the `apple-mobile-web-app-*` tags. Safari does not use the manifest icon list for that icon. `index.html`, `cancel.html`, and `admin.html` already link `icons/apple-touch-icon.png` (180×180) and set `apple-mobile-web-app-capable`, `apple-mobile-web-app-title` (`צמות`), and `apple-mobile-web-app-status-bar-style` (`default`). A standalone launch hides Safari's browser chrome. Safari may evict service-worker storage, so a later launch can recache the shell.
+
+**Verification (29 Dec 2026)**
+
+Build: `main` @ `645126b`, service worker cache `tzamot-shell-v4`. Frontend and API were served on one origin over public HTTPS through a temporary tunnel.
+
+| Platform | Device | Result | Date |
+|---|---|---|---|
+| Android Chrome | Xiaomi POCO F5 Pro (real device) | **PASS** — the project owner installed from Chrome, opened the app from the home-screen icon, and reported that the install worked and the app looked good | 29 Dec 2026 |
+| Chrome (headless, Android UA, 390×844) | Same HTTPS URL | **PASS** — `Page.getInstallabilityErrors` returned no errors; manifest parsed (`display: standalone`, `dir: rtl`); service worker activated and controlling with `tzamot-shell-v4`; a real booking completed (`POST /appointments` 201, confirmation shown); no horizontal overflow | 29 Dec 2026 |
+| iOS Safari | Real device | **Pending / not verified** | — |
+
 ## Talking to the API
 
 - All data access goes through `js/api.js` (`apiRequest`), which wraps `fetch()` to the API base URL.

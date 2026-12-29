@@ -84,7 +84,7 @@ Parent: **#128**.
 
 - [x] `manifest.json` — Hebrew `lang`/`dir`, icons, `display: standalone` — #132
 - [x] Service worker caches **app shell only**, never API responses — #133
-- [ ] Verify Add to Home Screen on iOS Safari and Android Chrome — #134
+- [ ] Verify Add to Home Screen on iOS Safari and Android Chrome — #134 *(Android passed 29 Dec 2026; iOS pending)*
 
 ### Client self-cancellation {#self-cancellation}
 
