@@ -85,7 +85,7 @@ flowchart TB
         envfile["backend/.env<br/>(git-ignored)"]
     end
     subgraph GitHub
-        gh_env["Environment: production<br/>VPS_HOST · VPS_USER · VPS_SSH_KEY"]
+        gh_env["Environment: production<br/>DEPLOY_HOST · DEPLOY_USER<br/>DEPLOY_SSH_KEY · DEPLOY_KNOWN_HOSTS"]
         ghcr["GHCR<br/>(image, no secrets inside)"]
     end
     subgraph VPS["Hetzner VPS"]
@@ -98,7 +98,8 @@ flowchart TB
 | Secret | Stored in | Used by |
 |---|---|---|
 | Production DB password, `ADMIN_TOKEN` | `/opt/tzamot/.env` on the VPS, created once by hand | `docker compose` on the VPS |
-| SSH private key, VPS host/user | GitHub → Settings → Environments → **production** → secrets | `deploy.yml` |
+| SSH private key, pinned host key, VPS host/user | GitHub → Settings → Environments → **production** → secrets `DEPLOY_SSH_KEY`, `DEPLOY_KNOWN_HOSTS`, `DEPLOY_HOST`, `DEPLOY_USER` | `deploy.yml` |
+| `DEPLOY_ENABLED` | GitHub → Settings → Secrets and variables → Actions → Variables | `deploy.yml` (`deploy` stays skipped unless this is `true`) |
 | `GITHUB_TOKEN` (push to GHCR) | Automatic, provided by GitHub Actions | `deploy.yml` |
 
 Rules: no secrets in code, in the Docker image, or in `docker-compose.prod.yml`. Rotate `ADMIN_TOKEN` and the SSH key if a laptop is lost.

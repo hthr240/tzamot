@@ -108,7 +108,7 @@ Parent: **#131**.
 
 - [ ] Confirm local MVP readiness and approve hosting spend — #141
 - [x] Production Compose + Caddyfile (+ log rotation) — #142
-- [ ] `deploy.yml` + GHCR + `production` Environment — #143
+- [ ] `deploy.yml` + GHCR + `production` Environment — #143 *(workflow is in the repo; `production` Environment, secrets, and `DEPLOY_ENABLED` pending until launch)*
 - [ ] Cloudflare Pages + production frontend API host — #144
 - [ ] Provision Hetzner VPS and first bring-up — #145
 - [ ] DNS, TLS, CORS, backup, uptime, smoke, owner handoff — #146

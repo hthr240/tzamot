@@ -1,0 +1,320 @@
+name: Deploy
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      image_tag:
+        description: >-
+          Full 40-character git SHA of an image already in GHCR.
+          Leave empty to build and deploy this commit. Use a previous
+          green SHA to roll back.
+        required: false
+        type: string
+        default: ""
+
+# Default is read-only. The publish job raises packages to write.
+permissions:
+  contents: read
+
+# One run per ref and event. Production deploys also take a job-level lock
+# so two SSH sessions never overlap.
+concurrency:
+  group: deploy-${{ github.workflow }}-${{ github.event_name }}-${{ github.ref }}
+  cancel-in-progress: false
+
+env:
+  IMAGE: ghcr.io/hthr240/tzamot-api
+
+jobs:
+  # Pull requests: build the API image and do not push. Catches Dockerfile
+  # breakage before merge. CI already builds too; this job is the CD path.
+  build:
+    name: build
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: docker/setup-buildx-action@v3
+
+      - uses: docker/build-push-action@v6
+        with:
+          context: backend
+          file: backend/Dockerfile
+          push: false
+          load: true
+          tags: tzamot-api:pr
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+          provenance: false
+          labels: |
+            org.opencontainers.image.source=https://github.com/${{ github.repository }}
+            org.opencontainers.image.revision=${{ github.sha }}
+            org.opencontainers.image.title=tzamot-api
+
+  # Push to main (and a manual run that is not a rollback): build and push
+  # ghcr.io/hthr240/tzamot-api:<full-sha> and :latest. GHCR is free for this
+  # public repository and uses the automatic GITHUB_TOKEN.
+  build-and-push:
+    name: build-and-push
+    if: >-
+      github.ref == 'refs/heads/main' &&
+      (
+        github.event_name == 'push' ||
+        (
+          github.event_name == 'workflow_dispatch' &&
+          (
+            github.event.inputs.image_tag == '' ||
+            github.event.inputs.image_tag == github.sha
+          )
+        )
+      )
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: docker/setup-buildx-action@v3
+
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - uses: docker/metadata-action@v5
+        id: meta
+        with:
+          images: ${{ env.IMAGE }}
+          tags: |
+            type=raw,value=${{ github.sha }}
+            type=raw,value=latest
+          labels: |
+            org.opencontainers.image.title=tzamot-api
+            org.opencontainers.image.description=Tzamot API
+
+      - uses: docker/build-push-action@v6
+        with:
+          context: backend
+          file: backend/Dockerfile
+          push: true
+          tags: ${{ steps.meta.outputs.tags }}
+          labels: ${{ steps.meta.outputs.labels }}
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+          provenance: false
+
+  # Launch is on hold and no VPS exists. This job stays skipped unless BOTH:
+  #   1. the run is a manual workflow_dispatch from main
+  #   2. the repository variable DEPLOY_ENABLED is exactly "true"
+  # A skipped job does not open the production Environment, so a missing
+  # Environment or missing secrets cannot fail a push to main.
+  # After those gates pass, GitHub still pauses for the required reviewer
+  # once the owner creates the production Environment.
+  deploy:
+    name: deploy
+    needs: [build-and-push]
+    if: >-
+      always() &&
+      !cancelled() &&
+      github.event_name == 'workflow_dispatch' &&
+      github.ref == 'refs/heads/main' &&
+      vars.DEPLOY_ENABLED == 'true' &&
+      (
+        needs.build-and-push.result == 'success' ||
+        needs.build-and-push.result == 'skipped'
+      )
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    environment:
+      name: production
+      url: https://api.tzamot.co.il
+    concurrency:
+      group: production-deploy
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Resolve image tag
+        id: image
+        env:
+          INPUT_TAG: ${{ github.event.inputs.image_tag }}
+        run: |
+          set -euo pipefail
+          tag="${INPUT_TAG}"
+          if [ -z "${tag}" ]; then
+            tag="${GITHUB_SHA}"
+          fi
+          if ! [[ "${tag}" =~ ^[0-9a-f]{40}$ ]]; then
+            echo "image_tag must be a full 40-character git SHA"
+            exit 1
+          fi
+          echo "tag=${tag}" >> "${GITHUB_OUTPUT}"
+          echo "Deploying ${IMAGE}:${tag}"
+
+      - name: Check deploy secrets are present
+        env:
+          DEPLOY_HOST: ${{ secrets.DEPLOY_HOST }}
+          DEPLOY_USER: ${{ secrets.DEPLOY_USER }}
+          DEPLOY_SSH_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
+          DEPLOY_KNOWN_HOSTS: ${{ secrets.DEPLOY_KNOWN_HOSTS }}
+        run: |
+          set -euo pipefail
+          missing=0
+          for name in DEPLOY_HOST DEPLOY_USER DEPLOY_SSH_KEY DEPLOY_KNOWN_HOSTS; do
+            if [ -z "${!name}" ]; then
+              echo "Missing required production secret: ${name}"
+              missing=1
+            fi
+          done
+          if [ "${missing}" -ne 0 ]; then
+            exit 1
+          fi
+          echo "Required production secrets are present"
+
+      - name: Configure SSH with pinned host key
+        env:
+          DEPLOY_HOST: ${{ secrets.DEPLOY_HOST }}
+          DEPLOY_SSH_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
+          DEPLOY_KNOWN_HOSTS: ${{ secrets.DEPLOY_KNOWN_HOSTS }}
+        run: |
+          set -euo pipefail
+          install -m 700 -d "${HOME}/.ssh"
+          # Keep the key off the process list and out of the log.
+          printf '%s\n' "${DEPLOY_SSH_KEY}" > "${HOME}/.ssh/deploy_key"
+          chmod 600 "${HOME}/.ssh/deploy_key"
+          printf '%s\n' "${DEPLOY_KNOWN_HOSTS}" > "${HOME}/.ssh/known_hosts"
+          chmod 644 "${HOME}/.ssh/known_hosts"
+          if ! ssh-keygen -F "${DEPLOY_HOST}" -f "${HOME}/.ssh/known_hosts" >/dev/null; then
+            echo "DEPLOY_KNOWN_HOSTS does not contain a pinned key for DEPLOY_HOST"
+            exit 1
+          fi
+
+      - name: Copy Compose and Caddyfile to the VPS
+        env:
+          DEPLOY_HOST: ${{ secrets.DEPLOY_HOST }}
+          DEPLOY_USER: ${{ secrets.DEPLOY_USER }}
+        run: |
+          set -euo pipefail
+          ssh_opts=(
+            -i "${HOME}/.ssh/deploy_key"
+            -o IdentitiesOnly=yes
+            -o StrictHostKeyChecking=yes
+            -o UserKnownHostsFile="${HOME}/.ssh/known_hosts"
+            -o BatchMode=yes
+          )
+          ssh "${ssh_opts[@]}" "${DEPLOY_USER}@${DEPLOY_HOST}" "mkdir -p /opt/tzamot"
+          scp "${ssh_opts[@]}" \
+            infra/docker-compose.prod.yml \
+            infra/Caddyfile \
+            "${DEPLOY_USER}@${DEPLOY_HOST}:/opt/tzamot/"
+
+      - name: Pull, migrate, restart, and health-check
+        env:
+          DEPLOY_HOST: ${{ secrets.DEPLOY_HOST }}
+          DEPLOY_USER: ${{ secrets.DEPLOY_USER }}
+          API_IMAGE: ${{ env.IMAGE }}:${{ steps.image.outputs.tag }}
+        run: |
+          set -euo pipefail
+          ssh_opts=(
+            -i "${HOME}/.ssh/deploy_key"
+            -o IdentitiesOnly=yes
+            -o StrictHostKeyChecking=yes
+            -o UserKnownHostsFile="${HOME}/.ssh/known_hosts"
+            -o BatchMode=yes
+          )
+          # API_IMAGE is a registry path plus a validated SHA. Expand it here
+          # so the remote bash receives a literal image reference.
+          # shellcheck disable=SC2029
+          remote_cmd="API_IMAGE=$(printf '%q' "${API_IMAGE}") bash -s"
+          # shellcheck disable=SC2029
+          ssh "${ssh_opts[@]}" "${DEPLOY_USER}@${DEPLOY_HOST}" "${remote_cmd}" <<'REMOTE'
+          set -euo pipefail
+          cd /opt/tzamot
+          if [ ! -f .env ]; then
+            echo "/opt/tzamot/.env is missing; create it from infra/.env.production.example"
+            exit 1
+          fi
+          if [ ! -f docker-compose.prod.yml ] || [ ! -f Caddyfile ]; then
+            echo "Compose files are missing in /opt/tzamot"
+            exit 1
+          fi
+
+          # Pin the SHA in .env so a later manual compose uses the same image.
+          # Other .env values are left untouched and are never printed.
+          if grep -q '^API_IMAGE=' .env; then
+            sed -i "s|^API_IMAGE=.*|API_IMAGE=${API_IMAGE}|" .env
+          else
+            printf '\nAPI_IMAGE=%s\n' "${API_IMAGE}" >> .env
+          fi
+          export API_IMAGE
+
+          docker compose -f docker-compose.prod.yml pull
+          docker compose -f docker-compose.prod.yml run --rm api alembic upgrade head
+          docker compose -f docker-compose.prod.yml up -d
+
+          # Bind-mounted Caddyfile changes need an explicit reload.
+          reload_ok=0
+          for _ in 1 2 3 4 5; do
+            if docker compose -f docker-compose.prod.yml exec -T caddy \
+              caddy reload --config /etc/caddy/Caddyfile; then
+              reload_ok=1
+              break
+            fi
+            sleep 2
+          done
+          if [ "${reload_ok}" -ne 1 ]; then
+            echo "Caddy reload failed"
+            exit 1
+          fi
+
+          API_DOMAIN="$(awk -F= '/^API_DOMAIN=/{sub(/^API_DOMAIN=/, ""); print; exit}' .env)"
+          API_DOMAIN="${API_DOMAIN:-api.tzamot.co.il}"
+
+          health_ok() {
+            local url="$1"
+            shift
+            local body
+            body="$(curl -fsS --max-time 10 "$@" "${url}")" || return 1
+            printf '%s' "${body}" | grep -q '"status":"ok"' || return 1
+            printf '%s' "${body}" | grep -q '"database":"ok"' || return 1
+          }
+
+          ok=0
+          attempt=1
+          while [ "${attempt}" -le 24 ]; do
+            if health_ok "https://${API_DOMAIN}/health"; then
+              ok=1
+              break
+            fi
+            # Domain may not resolve from the VPS yet; probe Caddy locally.
+            if health_ok "https://${API_DOMAIN}/health" -k --resolve "${API_DOMAIN}:443:127.0.0.1"; then
+              ok=1
+              break
+            fi
+            echo "Health check attempt ${attempt} failed; retrying"
+            attempt=$((attempt + 1))
+            sleep 5
+          done
+
+          if [ "${ok}" -ne 1 ]; then
+            echo "Health check failed for https://${API_DOMAIN}/health"
+            docker compose -f docker-compose.prod.yml ps
+            exit 1
+          fi
+          echo "Health check passed"
+          REMOTE
+
+      - name: Remove SSH key from the runner
+        if: always()
+        run: |
+          rm -f "${HOME}/.ssh/deploy_key"
