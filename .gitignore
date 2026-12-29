@@ -13,6 +13,7 @@ venv/
 .env
 .env.*
 !.env.example
+!.env.production.example
 
 # MkDocs build output
 site/

@@ -7,6 +7,11 @@ How the system runs in production. Frontend on **Cloudflare Pages**, backend on 
     - **What differs per environment:** [Environments](environments.md).
     - **Why these choices:** [Decision log](../decisions.md).
 
+!!! warning "Launch is on hold"
+    Nothing is bought and no server exists yet. The files in `infra/` are ready
+    to copy onto a VPS after spend approval. Hostnames below are the documented
+    design (`tzamot.co.il` / `api.tzamot.co.il`); the domain is not purchased.
+
 ## Frontend — Cloudflare Pages
 
 | Setting | Value |
@@ -23,11 +28,13 @@ Pushes to `main` deploy within seconds. No action needed from developers.
 
 | Setting | Value |
 |---|---|
-| Instance | **CX22** — 2 vCPU, 4 GB RAM, 40 GB disk |
+| Instance | **CX23** — 2 vCPU, 4 GB RAM, 40 GB disk |
 | Location | Germany (Hetzner data centre) |
 | OS | Ubuntu LTS |
 | Installed | Docker Engine + Compose plugin, `ufw` (allow 22, 80, 443) |
 | Access | SSH key only; password login disabled |
+
+Hetzner retired the CX22 plan. CX23 is the current equivalent (same vCPU and RAM).
 
 ### Containers
 
@@ -43,25 +50,54 @@ flowchart LR
 
 | Container | Image | Published ports | Persistent volume | Purpose |
 |---|---|---|---|---|
-| `caddy` | `caddy:2` | 80, 443 | `caddy_data` (certificates) | TLS termination, reverse proxy to `api:8000` |
+| `caddy` | `caddy:2` | 80, 443 | `caddy_data` (certificates), `caddy_config` | TLS termination, reverse proxy to `api:8000` |
 | `api` | `ghcr.io/hthr240/tzamot-api:<sha>` built from `backend/Dockerfile` | — | — | FastAPI via uvicorn |
 | `db` | `postgres:16` | — | `pg_data` | Data survives container restarts and image upgrades |
 
-### Caddyfile
+Every service uses `restart: unless-stopped` and Docker `json-file` log rotation (`max-size: 10m`, `max-file: 5`).
 
-The whole reverse-proxy configuration:
+### Compose and Caddyfile
 
-```caddyfile
-api.tzamot.co.il {
-    reverse_proxy api:8000
-}
-```
+The checked-in files are the source of truth:
 
-Caddy obtains a Let's Encrypt certificate on first start and renews it automatically.
+- [`infra/docker-compose.prod.yml`](https://github.com/hthr240/tzamot/blob/main/infra/docker-compose.prod.yml) — Caddy, API, Postgres
+- [`infra/Caddyfile`](https://github.com/hthr240/tzamot/blob/main/infra/Caddyfile) — reverse proxy
+- [`infra/.env.production.example`](https://github.com/hthr240/tzamot/blob/main/infra/.env.production.example) — every required variable, placeholders only
+
+`api` has no published ports. Caddy is the only public listener. `db` is reachable only on the Compose network.
+
+The API image is `${API_IMAGE:-ghcr.io/hthr240/tzamot-api:latest}`. Production deploys set `API_IMAGE` to the immutable tag `ghcr.io/hthr240/tzamot-api:<git-sha>` (see [CI/CD → Stage 2](cicd.md#stage-2-build-publish-the-image-on-merge-to-main)). `:latest` is a convenience alias when `API_IMAGE` is unset.
+
+### Hostname (`API_DOMAIN`)
+
+The Caddyfile site address is `{$API_DOMAIN:api.tzamot.co.il}`. Compose passes `API_DOMAIN` into the Caddy container.
+
+`tzamot.co.il` is the documented and expected domain (also hard-coded in `frontend/js/config.js`), but it is not purchased yet. Keeping the hostname in `.env` means launch can change it without editing the Caddyfile. Default and documented value: **`api.tzamot.co.il`**.
+
+Caddy obtains a Let's Encrypt certificate on first start for a public hostname and renews it automatically.
+
+### Environment variables
+
+Copy [`infra/.env.production.example`](https://github.com/hthr240/tzamot/blob/main/infra/.env.production.example) to `/opt/tzamot/.env` and replace placeholders. Never commit `.env`. Compose reads this file both for interpolation (`API_IMAGE`, `API_DOMAIN`) and as `env_file` for `api` and `db`.
+
+| Variable | Used by | Production value |
+|---|---|---|
+| `API_IMAGE` | Compose | `ghcr.io/hthr240/tzamot-api:<git-sha>` |
+| `API_DOMAIN` | Caddy | `api.tzamot.co.il` (until the purchased hostname is known) |
+| `POSTGRES_USER` | `db` | `tzamot` |
+| `POSTGRES_PASSWORD` | `db` | secret — must match the password in `DATABASE_URL` |
+| `POSTGRES_DB` | `db` | `tzamot` |
+| `ENV` | API | `production` |
+| `DATABASE_URL` | API | `postgresql+psycopg://tzamot:<secret>@db:5432/tzamot` |
+| `LOG_LEVEL` | API | `INFO` |
+| `CORS_ORIGINS` | API | `https://tzamot.co.il` |
+| `TZ` | API | `Asia/Jerusalem` |
+| `ADMIN_TOKEN` | API | secret |
+| `SLOT_STEP_MINUTES` | API | `15` |
 
 ### Startup order
 
-`api` depends on `db` being healthy. Migrations are run **by the deploy workflow** as an explicit step (`docker compose run --rm api alembic upgrade head`) before `up -d` — see [CI/CD → Stage 4](cicd.md#stage-4-deploy-to-the-vps). The API never starts against an un-migrated schema.
+`api` depends on `db` being healthy. Migrations are run **by the deploy workflow** as an explicit step (`docker compose run --rm api alembic upgrade head`) before `up -d` — see [CI/CD → Stage 4](cicd.md#stage-4-deploy-to-the-vps). The API never starts against an un-migrated schema. Alembic config (`alembic.ini` and `alembic/`) is copied into the image with the rest of `backend/`.
 
 ### Files on the VPS
 
@@ -69,49 +105,27 @@ Caddy obtains a Let's Encrypt certificate on first start and renews it automatic
 /opt/tzamot/
 ├── docker-compose.prod.yml     copied from infra/
 ├── Caddyfile                   copied from infra/
-└── .env                        created by hand — never in git
+└── .env                        created by hand from infra/.env.production.example — never in git
 ```
 
-??? example "infra/docker-compose.prod.yml (reference)"
-    ```yaml
-    services:
-      caddy:
-        image: caddy:2
-        restart: unless-stopped
-        ports: ["80:80", "443:443"]
-        volumes:
-          - ./Caddyfile:/etc/caddy/Caddyfile:ro
-          - caddy_data:/data
-          - caddy_config:/config
-        depends_on: [api]
+### Local smoke test (no VPS)
 
-      api:
-        image: ${API_IMAGE:-ghcr.io/hthr240/tzamot-api:latest}
-        restart: unless-stopped
-        env_file: .env
-        depends_on:
-          db:
-            condition: service_healthy
-        logging:
-          driver: json-file
-          options: { max-size: "10m", max-file: "5" }
+From the repository root, with Docker running:
 
-      db:
-        image: postgres:16
-        restart: unless-stopped
-        env_file: .env            # POSTGRES_USER / POSTGRES_PASSWORD / POSTGRES_DB
-        volumes:
-          - pg_data:/var/lib/postgresql/data
-        healthcheck:
-          test: ["CMD-SHELL", "pg_isready -U $$POSTGRES_USER"]
-          interval: 5s
-          retries: 10
+```bash
+cp infra/.env.production.example infra/.env
+# Point Compose at a locally built image and a local hostname:
+#   API_IMAGE=ghcr.io/hthr240/tzamot-api:local
+#   API_DOMAIN=localhost          # Caddy internal TLS; curl -k
+#   # or API_DOMAIN=:80           # plain HTTP on port 80
+docker build -t ghcr.io/hthr240/tzamot-api:local backend
+docker compose -f infra/docker-compose.prod.yml up -d db
+docker compose -f infra/docker-compose.prod.yml run --rm api alembic upgrade head
+docker compose -f infra/docker-compose.prod.yml up -d
+curl -kfsS https://localhost/health
+```
 
-    volumes:
-      caddy_data:
-      caddy_config:
-      pg_data:
-    ```
+`infra/.env` is git-ignored. Use placeholder secrets only on a laptop.
 
 ## DNS
 
@@ -130,9 +144,9 @@ Managed in **Cloudflare**.
 - [ ] Register the domain
 - [ ] Add domain to Cloudflare, switch nameservers
 - [ ] Connect repo to Cloudflare Pages: root directory `frontend/`, production branch `main`
-- [ ] Provision Hetzner CX22, add SSH key, disable password login, `ufw allow 22,80,443`, install Docker
+- [ ] Provision Hetzner CX23, add SSH key, disable password login, `ufw allow 22,80,443`, install Docker
 - [ ] Create a dedicated deploy SSH key; add to VPS and to the GitHub `production` environment — see [CI/CD → One-time setup](cicd.md#one-time-setup-checklist-team-lead)
-- [ ] `mkdir /opt/tzamot`; copy `docker-compose.prod.yml` + `Caddyfile`; write `.env` by hand
+- [ ] `mkdir /opt/tzamot`; copy `docker-compose.prod.yml` + `Caddyfile`; write `.env` by hand from `.env.production.example`
 - [ ] First `docker compose up -d` by hand so Caddy obtains certificates → verify `https://api.tzamot.co.il/health`
 - [ ] Point DNS records, verify SSL on both hostnames
 - [ ] Set `CORS_ORIGINS` to the production frontend URL

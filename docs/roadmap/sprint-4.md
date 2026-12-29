@@ -107,7 +107,7 @@ Parent: **#130**.
 Parent: **#131**.
 
 - [ ] Confirm local MVP readiness and approve hosting spend — #141
-- [ ] Production Compose + Caddyfile (+ log rotation) — #142
+- [x] Production Compose + Caddyfile (+ log rotation) — #142
 - [ ] `deploy.yml` + GHCR + `production` Environment — #143
 - [ ] Cloudflare Pages + production frontend API host — #144
 - [ ] Provision Hetzner VPS and first bring-up — #145
