@@ -125,7 +125,7 @@
       item.innerHTML = `
         <div class="service-card-body">
           <strong>${escapeHtml(service.name)}</strong>
-          <p class="meta">${escapeHtml(String(service.duration_minutes))} דק׳ · ${escapeHtml(formatPrice(service.price))}</p>
+          <p class="meta">${escapeHtml(String(service.duration_minutes))} דק׳ · <span class="ltr-isolate" dir="ltr">${escapeHtml(formatPrice(service.price))}</span></p>
         </div>
         <div class="service-card-actions">
           <button type="button" data-action="edit">עריכה</button>

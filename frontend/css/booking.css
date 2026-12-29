@@ -53,7 +53,6 @@
 .home-start:focus-visible {
   background: var(--brand);
   border-color: var(--brand);
-  outline: none;
 }
 
 .home-cancel-link {
@@ -73,7 +72,6 @@
 .home-cancel-link:hover,
 .home-cancel-link:focus-visible {
   color: var(--brand);
-  outline: none;
 }
 
 /* Selection pipeline — only after התחלה. */
@@ -159,7 +157,6 @@
 .booking-progress-steps li[data-progress-clickable] button:hover,
 .booking-progress-steps li[data-progress-clickable] button:focus-visible {
   color: var(--accent);
-  outline: none;
 }
 
 .booking-progress-locked .booking-progress-steps button {
@@ -216,7 +213,6 @@
 .week-toolbar button:focus-visible {
   border-color: var(--accent);
   background: var(--accent-soft);
-  outline: none;
 }
 
 .week-toolbar button:disabled {
@@ -270,7 +266,6 @@
   border-color: var(--accent);
   background: var(--surface);
   box-shadow: 0 0 0 1px color-mix(in srgb, var(--accent) 40%, transparent);
-  outline: none;
 }
 
 .date-day-btn[aria-selected="true"] {
@@ -332,9 +327,10 @@
 .text-back {
   display: inline-flex;
   align-items: center;
+  justify-content: center;
   gap: 0.35rem;
   margin-bottom: 1rem;
-  padding: 0.35rem 0;
+  padding: 0.35rem 0.35rem;
   border: 0;
   background: none;
   font: inherit;
@@ -344,12 +340,12 @@
   text-underline-offset: 0.2em;
   cursor: pointer;
   min-height: 2.75rem;
+  min-width: 2.75rem;
 }
 
 .text-back:hover,
 .text-back:focus-visible {
   color: var(--brand);
-  outline: none;
 }
 
 .form-error {
@@ -400,7 +396,6 @@
   border-color: var(--accent);
   background: var(--surface);
   box-shadow: 0 0 0 1px color-mix(in srgb, var(--accent) 40%, transparent);
-  outline: none;
 }
 
 .choice-card strong {
@@ -431,7 +426,6 @@
   border-color: var(--accent);
   background: var(--accent);
   color: var(--on-accent);
-  outline: none;
 }
 
 .confirm-card {
@@ -530,7 +524,6 @@
 .confirm-actions button:focus-visible {
   background: var(--brand);
   border-color: var(--brand);
-  outline: none;
 }
 
 .confirm-actions button.secondary,
@@ -553,7 +546,6 @@ button.secondary:hover,
 button.secondary:focus-visible {
   border-color: var(--accent);
   background: var(--accent-soft);
-  outline: none;
 }
 
 #booking-form button[type="submit"] {

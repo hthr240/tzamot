@@ -488,6 +488,10 @@
     return `${dateYmd}T${hhmm}:00${offset}`;
   }
 
+  function serviceLabelHtml(service) {
+    return `${escapeHtml(service.name)} · ${escapeHtml(formatDuration(service.duration_minutes))} · <span class="ltr-isolate" dir="ltr">${escapeHtml(formatPrice(service.price))}</span>`;
+  }
+
   function serviceLabel(service) {
     return `${service.name} · ${formatDuration(service.duration_minutes)} · ${formatPrice(service.price)}`;
   }
@@ -604,7 +608,7 @@
         button.className = "choice-card";
         button.innerHTML = `
           <strong>${escapeHtml(service.name)}</strong>
-          <span class="meta">${escapeHtml(formatDuration(service.duration_minutes))} · ${escapeHtml(formatPrice(service.price))}</span>
+          <span class="meta">${escapeHtml(formatDuration(service.duration_minutes))} · <span class="ltr-isolate" dir="ltr">${escapeHtml(formatPrice(service.price))}</span></span>
         `;
         button.addEventListener("click", () => {
           selectedService = service;
@@ -627,7 +631,7 @@
       return;
     }
     const today = jerusalemTodayIso();
-    serviceSummary.textContent = serviceLabel(selectedService);
+    serviceSummary.innerHTML = serviceLabelHtml(selectedService);
     if (selectedDate && selectedDate < today) {
       selectedDate = "";
     }
@@ -657,7 +661,7 @@
     selectedSlot = "";
     slotsList.replaceChildren();
     slotsEmpty.hidden = true;
-    slotsSummary.textContent = `${serviceLabel(selectedService)} · ${formatFriendlyDate(selectedDate)}`;
+    slotsSummary.innerHTML = `${serviceLabelHtml(selectedService)} · ${escapeHtml(formatFriendlyDate(selectedDate))}`;
     showPipelineStep("slots");
 
     const path = `/slots?service_id=${encodeURIComponent(selectedService.id)}&date=${encodeURIComponent(selectedDate)}`;
@@ -704,7 +708,7 @@
     if (!selectedService || !selectedDate || !selectedSlot) {
       return;
     }
-    detailsSummary.innerHTML = `${escapeHtml(serviceLabel(selectedService))} · ${escapeHtml(formatFriendlyDate(selectedDate))} · <span class="ltr-isolate" dir="ltr">${escapeHtml(selectedSlot)}</span>`;
+    detailsSummary.innerHTML = `${serviceLabelHtml(selectedService)} · ${escapeHtml(formatFriendlyDate(selectedDate))} · <span class="ltr-isolate" dir="ltr">${escapeHtml(selectedSlot)}</span>`;
     showPipelineStep("details");
   }
 
@@ -775,15 +779,17 @@
         data && data.client_last_name,
         (data && data.client_name) || `${firstName} ${lastName}`,
       );
-      confirmBody.textContent = [
+      confirmBody.innerHTML = [
         "פרטי התור:",
-        serviceLabel(selectedService),
-        `${formatFriendlyDate(selectedDate)} בשעה ${selectedSlot}`,
-        `${displayName} · ${clientPhone}`,
-        data && data.id ? `מספר אישור: ${data.id}` : "",
+        serviceLabelHtml(selectedService),
+        `${escapeHtml(formatFriendlyDate(selectedDate))} בשעה <span class="ltr-isolate" dir="ltr">${escapeHtml(selectedSlot)}</span>`,
+        `${escapeHtml(displayName)} · <span class="ltr-isolate" dir="ltr">${escapeHtml(clientPhone)}</span>`,
+        data && data.id
+          ? `מספר אישור: <span class="ltr-isolate" dir="ltr">${escapeHtml(String(data.id))}</span>`
+          : "",
       ]
         .filter(Boolean)
-        .join("\n");
+        .join("<br />");
       bookingForm.reset();
       clearNameErrors();
       showCancelLink(data && data.cancel_token ? String(data.cancel_token) : "");
